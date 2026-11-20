@@ -1,7 +1,5 @@
 # Quickstart: run the engine yourself
 
-> Agent index: [llms.txt](/llms.txt)
-
 Public CLI release timing
 
 Connected Local requires `am init --local` on the cloud-first CLI. If `am init --help` does not list `--local` (for example on public **`am` 0.2.0**), use plain **`am init`** below instead — that is the Connected Local path on the current public release.

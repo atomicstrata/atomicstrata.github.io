@@ -1,7 +1,5 @@
 # Developer Console
 
-> Agent index: [llms.txt](/llms.txt)
-
 The Atomic Memory developer console at **[memory.atomicstrata.ai](https://memory.atomicstrata.ai)** is a Next.js dashboard for provisioning projects, managing API keys, exploring memories, and inspecting AUDN mutation traces.
 
 All `/app/*` routes require sign-in. The marketing landing page and `/share/*` public memory viewer stay open without an account.

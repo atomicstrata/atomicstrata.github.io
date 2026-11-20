@@ -1,7 +1,5 @@
 # Cascade-delete all data for an entity.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `deleteEntity` from the vendored `atomicmemory-core` spec.
 
 **DELETE** `/v1/entities/{entity_type}/{entity_id}`

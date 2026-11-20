@@ -1,7 +1,5 @@
 # Managing API Keys
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **API Keys** page issues and manages **Atomic Memory** credentials. Every request your application makes to the Atomic Memory memory API is authenticated by a key issued here. Before you rotate or revoke one, make sure you're looking at the right kind of credential — see the table below.
 
 ## Three credentials, three jobs

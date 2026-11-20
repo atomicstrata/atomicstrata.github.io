@@ -1,7 +1,5 @@
 # Resolving Conflicts
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Conflict queue** is where a project admin reviews competing beliefs the memory layer could not reconcile on its own, and applies a resolution. Most contradictions are resolved automatically by AUDN reconciliation at ingest time; the queue exists for the smaller set that need a human call, not as the primary way you manage memory disagreements day to day.
 
 ## What it does

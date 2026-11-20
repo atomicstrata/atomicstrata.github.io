@@ -1,7 +1,5 @@
 # Reference overview
 
-> Agent index: [llms.txt](/llms.txt)
-
 The SDK's reference documentation comes in two shapes: **hand-written** contract pages (here, under `API Reference`) and **generated** type / method docs produced from the SDK's source.
 
 ## What lives here

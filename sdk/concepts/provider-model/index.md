@@ -1,7 +1,5 @@
 # Memory providers
 
-> Agent index: [llms.txt](/llms.txt)
-
 The provider model is what makes `MemoryClient` backend-agnostic. It has three pieces: an interface every backend implements, a registry the client consults at init time, and an extension system for backend-specific capabilities.
 
 ## The interface

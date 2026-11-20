@@ -1,7 +1,5 @@
 # Read an artifact metadata projection.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getStorageArtifact` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/storage/artifacts/{id}`

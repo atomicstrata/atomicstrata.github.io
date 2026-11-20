@@ -1,7 +1,5 @@
 # Switch between Hosted Cloud and Connected Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Yes — you can keep **both** configured on one machine and switch which profile is the default. This FAQ covers the common switch questions after `am init` / `am init --local`.
 
 Verify your CLI

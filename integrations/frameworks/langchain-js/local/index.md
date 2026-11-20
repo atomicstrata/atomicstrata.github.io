@@ -1,7 +1,5 @@
 # LangChain (JS) Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Open Source support for LangChain JS exposes durable semantic memory through helper functions and LangChain-native tools.
 
 ## What you get

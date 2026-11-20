@@ -1,7 +1,5 @@
 # Node.js / server-side
 
-> Agent index: [llms.txt](/llms.txt)
-
 Using the SDK server-side is supported, the package is ESM + CJS, has no browser-only code on its critical path, and the subpath storage primitives run anywhere Node does.
 
 This guide covers the two things that differ from the browser path: storage selection and authorization.

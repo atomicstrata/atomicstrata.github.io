@@ -1,7 +1,5 @@
 # Open Source vs Atomic Memory
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory runs in two modes backed by the **same engine**. The API surface, the AUDN mutation model, the retrieval pipeline, and the observability envelope are identical — what differs is where Core runs and what the console can see.
 
 Start with **Hosted Cloud** for the fastest setup. Choose **Connected Local** when you want Core on your machine.

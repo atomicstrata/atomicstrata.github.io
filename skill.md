@@ -30,13 +30,16 @@ Three discovery surfaces are exposed at the site root:
 | `/llms-full.txt` | Every page's body in one file. Use when you need the full corpus and have a long context window. |
 | `/skill.md` | This file. Operating guide for agents reading the docs. |
 
-Append `.md` to any documentation URL to fetch the markdown form directly. For example:
+Append `.md` to a documentation page URL to fetch just that page as Markdown.
+Append `.txt` for the same Markdown served as plain text. The **Copy page** button
+on each page copies that Markdown; its dropdown can also open the page in an AI tool.
+For example:
 
 - `https://docs.atomicstrata.ai/platform/providers.md`
 - `https://docs.atomicstrata.ai/sdk/overview.md`
 - `https://docs.atomicstrata.ai/api-reference/http/ingest-memory.md`
 
-The HTML form (without the `.md` suffix) is for human readers; cite that URL when linking.
+The HTML form (without the suffix) is for human readers; cite that URL when linking.
 
 ## Authoritative paths
 

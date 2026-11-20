@@ -1,7 +1,5 @@
 # Aggregate mutation statistics for a user's memory store.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getAuditSummary` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/audit/summary`

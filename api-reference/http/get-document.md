@@ -1,7 +1,5 @@
 # Fetch a single document by UUID.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getDocument` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/documents/{id}`

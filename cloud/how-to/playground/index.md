@@ -1,7 +1,5 @@
 # Using the Playground
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Playground** lets you ingest memories and run searches against your project straight from the dashboard - no terminal, no client code. It closes the loop: every result deep-links into the Memory Explorer so you can inspect exactly what happened.
 
 ## What it does

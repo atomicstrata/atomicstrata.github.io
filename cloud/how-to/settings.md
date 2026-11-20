@@ -1,7 +1,5 @@
 # Project Settings
 
-> Agent index: [llms.txt](/llms.txt)
-
 **Project Settings** configures a single project and manages its lifecycle - from renaming it to exporting its data or deleting it outright. Billing and organization controls are surfaced here too, so you can manage the whole project without leaving the page.
 
 ## What it does

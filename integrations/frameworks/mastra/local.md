@@ -1,7 +1,5 @@
 # Mastra Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Open Source support for Mastra exposes durable memory search and ingest as Mastra tools around your SDK `MemoryClient`.
 
 ## What you get

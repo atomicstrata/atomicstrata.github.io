@@ -1,7 +1,5 @@
 # Per-memory version history.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getMemoryAuditTrail` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/{id}/audit`

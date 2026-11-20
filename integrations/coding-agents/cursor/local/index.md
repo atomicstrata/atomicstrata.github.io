@@ -1,7 +1,5 @@
 # Cursor Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Wire MCP manually after Hosted Cloud or Connected Local `am init`. Do **not** use `am integrate` on Hosted Cloud. See [CLI → Agent host MCP](/cli#agent-host-mcp-manual-install).
 
 For Hosted Cloud, export a stable scope and API credentials before opening Cursor:

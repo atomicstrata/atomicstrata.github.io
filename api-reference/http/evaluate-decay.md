@@ -1,7 +1,5 @@
 # Evaluate decay candidates. dry_run=false archives them.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `evaluateDecay` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/decay`

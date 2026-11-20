@@ -1,7 +1,5 @@
 # Browser primitives
 
-> Agent index: [llms.txt](/llms.txt)
-
 note
 
 This guide bypasses `MemoryClient`. You get storage, local embeddings, and semantic search, but no provider, no extensions, no remote sync. If you want a backend-agnostic client, start at [Using the atomicmemory backend](/sdk/guides/atomicmemory-backend) instead.

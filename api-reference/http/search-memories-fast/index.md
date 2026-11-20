@@ -1,7 +1,5 @@
 # Latency-optimized search (skips LLM repair loop). ~88% lower latency than /search.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `searchMemoriesFast` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/search/fast`

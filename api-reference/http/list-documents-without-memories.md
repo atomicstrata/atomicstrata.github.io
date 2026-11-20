@@ -1,7 +1,5 @@
 # Documents WITHOUT non-deleted memories, narrowed by recovery-status filter.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listDocumentsWithoutMemories` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/documents/without-memories`

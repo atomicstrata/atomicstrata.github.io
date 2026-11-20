@@ -1,7 +1,5 @@
 # Reading the Audit Log
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Audit Log** is the administrative record for a **Cloud** project. It captures changes to the project's configuration - API keys, settings, and lifecycle events - so you can answer who did what, and when. It is scoped per project and tracks **Cloud** administrative activity specifically - console actions like creating a key or changing settings. **Local** project memory operations run on your own Core rather than through the console, so check [Traces](/cloud/how-to/traces) for that activity instead.
 
 ## What it does

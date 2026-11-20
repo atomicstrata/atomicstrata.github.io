@@ -1,7 +1,5 @@
 # Soft-delete an artifact (optionally cascading documents).
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `deleteStorageArtifact` from the vendored `atomicmemory-core` spec.
 
 **DELETE** `/v1/storage/artifacts/{id}`

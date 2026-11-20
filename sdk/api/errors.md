@@ -1,7 +1,5 @@
 # Errors
 
-> Agent index: [llms.txt](/llms.txt)
-
 Memory provider operations use the `MemoryProviderError` hierarchy. Other SDK utilities use a separate `AtomicMemoryError` hierarchy. Catching `AtomicMemoryError` does not catch every memory provider failure.
 
 ## The hierarchy

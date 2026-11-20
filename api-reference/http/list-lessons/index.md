@@ -1,7 +1,5 @@
 # List active lessons for a user.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listLessons` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/lessons`

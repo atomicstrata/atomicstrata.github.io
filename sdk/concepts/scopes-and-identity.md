@@ -1,7 +1,5 @@
 # Scopes and identity
 
-> Agent index: [llms.txt](/llms.txt)
-
 Memory requests carry a `scope`. The active provider determines which scope fields it supports and how it maps them to backend requests. The generic type alone does not establish isolation.
 
 > Core is canonical for the HTTP-level scope semantics. See [platform/scope](/platform/scope) for the wire-format view. This page covers what the SDK presents on the client side.

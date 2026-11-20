@@ -1,7 +1,5 @@
 # LangGraph (JS) Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Open Source support for LangGraph JS provides durable semantic memory next to LangGraph's run-scoped checkpointers.
 
 ## What you get

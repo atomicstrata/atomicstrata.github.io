@@ -1,7 +1,5 @@
 # Plans & Billing
 
-> Agent index: [llms.txt](/llms.txt)
-
 **Plans & Billing** shows your workspace's current plan and how much of it you've used. One plan covers every project in the workspace. The account menu and the API call a workspace an organization.
 
 ## Plans

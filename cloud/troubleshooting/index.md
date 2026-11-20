@@ -1,7 +1,5 @@
 # Troubleshooting
 
-> Agent index: [llms.txt](/llms.txt)
-
 Most problems fall into one of the checks below. Each one gives you a symptom to recognize, a way to confirm the cause, and the recovery step.
 
 For Connected Local pipeline checks after `am init --local`, re-run [`am doctor --smoke`](/cli#init--doctor).
@@ -140,3 +138,7 @@ See [Authentication → Local: Core token or `CORE_API_KEY`](/cloud/authenticati
 -   [Atomic Memory CLI](/cli) — full command reference
 -   [Authentication](/cloud/authentication) — which credential goes where
 -   [Migrate to Atomic Memory](/cloud/how-to/migrate) — moving memories from Local to Cloud
+
+## Source sync needs attention
+
+Google Drive, Granola, Slack, and Linear source collection in the desktop app runs locally. It does not use Cloud ingestion allowances or a cloud project. See [Local source troubleshooting](/desktop/local-source-troubleshooting) for authorization, local model, background operation, offline access, and removal failures.

@@ -1,7 +1,5 @@
 # Usage & Limits
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Usage** page is the project's meter. It shows how much traffic the memory API has handled, how much you're storing, and where you stand against your Organization's plan limits - the numbers that drive cost.
 
 ## What it does

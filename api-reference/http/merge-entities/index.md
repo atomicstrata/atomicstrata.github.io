@@ -1,7 +1,5 @@
 # Merge a source entity into a target entity.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `mergeEntities` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/entities/merge`

@@ -188,6 +188,12 @@
 - [Upload managed raw bytes for a registered document.](https://docs.atomicstrata.ai/api-reference/http/upload-raw-document.md): Stores the request body as the document's managed blob via the configured `RawContentStore` adapter (`local_fs` or `s3`), and promotes the document row to `storage_mode='managed_blob'` / `raw_storage_status='blob_stored'`.
 - [Run the backend's verification (head-probe in v1).](https://docs.atomicstrata.ai/api-reference/http/verify-storage-artifact.md): Pointer-mode artifacts always return `kind: 'unsupported'` — the server never fetches the registered URI.
 
+## Other
+
+- [Local source reference](https://docs.atomicstrata.ai/desktop/local-source-reference.md): Supported formats, authorization, storage, scheduling, and access limits for desktop sources.
+- [Local source troubleshooting](https://docs.atomicstrata.ai/desktop/local-source-troubleshooting.md): Resolve provider authorization, local model, scheduling, access, and removal failures.
+- [Import memories from local sources](https://docs.atomicstrata.ai/desktop/local-sources.md): Connect Google Drive, Granola, Slack, and Linear to create source-backed memories on your Mac.
+
 ## Optional
 
 - [skill.md](https://docs.atomicstrata.ai/skill.md): Operating guide for agents reading these docs, when to read, how to navigate, citation conventions.

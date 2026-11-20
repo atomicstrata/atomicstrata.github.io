@@ -1,7 +1,5 @@
 # Update per-entity extraction guidance and pipeline config.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `patchEntitySettings` from the vendored `atomicmemory-core` spec.
 
 **PATCH** `/v1/entities/{entity_type}/{entity_id}/settings`

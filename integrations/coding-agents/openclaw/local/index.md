@@ -1,7 +1,5 @@
 # OpenClaw Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Give OpenClaw persistent, cross-channel memory backed by Open Source. The plugin embeds the shared Atomic Memory MCP server in-process, registers four memory tools, and ships a skill bundle that teaches agents when to search, ingest, and write deterministic session snapshots.
 
 Already ran am init --local?

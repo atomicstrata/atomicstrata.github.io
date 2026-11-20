@@ -1,7 +1,5 @@
 # Architecture
 
-> Agent index: [llms.txt](/llms.txt)
-
 `MemoryClient` is a layered dispatcher. Application code talks to a single class; under the hood, routing and backend calls are separate concerns that compose cleanly.
 
 ## The layers

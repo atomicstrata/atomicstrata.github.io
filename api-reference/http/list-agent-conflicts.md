@@ -1,7 +1,5 @@
 # List open agent conflicts for a user.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listAgentConflicts` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/agents/conflicts`

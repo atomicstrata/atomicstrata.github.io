@@ -1,7 +1,5 @@
 # OpenAI Agents SDK
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory integrates with the OpenAI Agents SDK through an adapter that augments run input with memory and ingests completed turns back into durable storage.
 
 ## Deployment targets

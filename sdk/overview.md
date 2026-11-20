@@ -1,7 +1,5 @@
 # SDK Overview
 
-> Agent index: [llms.txt](/llms.txt)
-
 A TypeScript client for memory and artifact storage, pluggable across backends.
 
 `@atomicmemory/sdk` is a platform utility, not a framework. It gives application code a single, typed API for ingest, search, context assembly, and optional artifact storage, and it stays agnostic to which memory engine sits behind it. The same client can talk to a self-hosted `atomicmemory-core`, a Mem0 or Hindsight service, an llm-wiki-compiler wiki, or a custom backend you wire yourself.

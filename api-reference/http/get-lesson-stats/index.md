@@ -1,7 +1,5 @@
 # Lesson statistics for a user.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getLessonStats` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/lessons/stats`

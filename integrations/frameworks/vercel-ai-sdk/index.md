@@ -1,7 +1,5 @@
 # Vercel AI SDK
 
-> Agent index: [llms.txt](/llms.txt)
-
 Build a model call that can save and recall memory. Start with Vercel AI Gateway, then add result inspection, explicit configuration, and streaming. You can keep your existing model provider.
 
 Unreleased package

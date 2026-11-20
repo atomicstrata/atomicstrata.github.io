@@ -1,7 +1,5 @@
 # LangChain (JS) Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cloud deployment details for the LangChain adapter are coming soon.

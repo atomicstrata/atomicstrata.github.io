@@ -1,7 +1,5 @@
 # Fetch a single memory by caller-owned metadata.externalId.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getMemoryByExternalId` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/by-external-id/{externalId}`

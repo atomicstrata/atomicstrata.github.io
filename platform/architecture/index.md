@@ -1,7 +1,5 @@
 # Architecture
 
-> Agent index: [llms.txt](/llms.txt)
-
 Open Source is a **standardized platform layer for AI memory**, not a monolithic service. The engine is split into five independently replaceable domains (Ingest, Search, CRUD, Lifecycle, Trust) that sit behind explicit TypeScript contracts. You can swap any one of them without touching the others, because each is reachable through a plain function signature over a shared `MemoryServiceDeps` bundle.
 
 This page walks through the five domains, shows where each lives in the real source, and explains why this split matters when you're choosing between Open Source and the single-binary alternatives.

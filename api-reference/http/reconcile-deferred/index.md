@@ -1,7 +1,5 @@
 # Reconcile deferred mutations for a user (or all users when user_id is absent).
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `reconcileDeferred` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/reconcile`

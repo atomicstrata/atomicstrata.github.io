@@ -1,7 +1,5 @@
 # Memory-cap status for a user's store.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `checkMemoryCap` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/cap`

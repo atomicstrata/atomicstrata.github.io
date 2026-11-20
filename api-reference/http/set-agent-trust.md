@@ -1,7 +1,5 @@
 # Set the calling user's trust level for a given agent.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `setAgentTrust` from the vendored `atomicmemory-core` spec.
 
 **PUT** `/v1/agents/trust`

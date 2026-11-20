@@ -1,7 +1,5 @@
 # Read upload + index byte caps and raw-storage capability.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getDocumentLimits` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/documents/limits`

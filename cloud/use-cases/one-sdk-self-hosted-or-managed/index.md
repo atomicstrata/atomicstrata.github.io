@@ -1,7 +1,5 @@
 # One SDK, Local or Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 The same `MemoryClient` talks to your own `atomicmemory-core` running on your machine for a **Local** project, or to the Cloud API for a **Cloud** project. You pick where memory lives per project - and change your mind later without touching a single call site.
 
 ## The problem

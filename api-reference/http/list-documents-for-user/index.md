@@ -1,7 +1,5 @@
 # Cursor-paginated user-scoped document list with status-bucket filter.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listDocumentsForUser` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/documents`

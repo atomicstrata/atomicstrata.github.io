@@ -1,7 +1,5 @@
 # Get the synthesized profile for a user or agent.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getEntityProfile` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/entities/{entity_type}/{entity_id}/profile`

@@ -1,7 +1,5 @@
 # Migrate to Atomic Memory
 
-> Agent index: [llms.txt](/llms.txt)
-
 Already running a **Local** project? `am migrate export` and `am migrate import` move its memories into a **Cloud** project, so you can keep working against the same data from a managed, shared endpoint instead of your own Core.
 
 ## Prerequisites

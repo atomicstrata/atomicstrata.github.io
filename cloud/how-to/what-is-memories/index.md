@@ -1,7 +1,5 @@
 # What is Memories
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Memories** page is the inspector for your project's memory layer. Every fact, preference, or claim the layer has ingested shows up here as a structured **memory** you can read, filter, and trace back to the moment it was written.
 
 ## What it does

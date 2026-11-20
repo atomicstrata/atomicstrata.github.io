@@ -1,7 +1,5 @@
 # Get entity detail — attributes, relations, and recent cards.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getEntity` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/entities/{entity_type}/{entity_id}`

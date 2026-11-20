@@ -1,7 +1,5 @@
 # Quickstart: give an assistant memory
 
-> Agent index: [llms.txt](/llms.txt)
-
 Public CLI release timing
 
 This quickstart assumes a cloud-first CLI where plain `am init` sets up Hosted Cloud. If `am init --help` does not list `--local`, the public installer still serves an older flow — use plain `am init` for Connected Local instead and see [Open Source Quickstart](/open-source/quickstart).

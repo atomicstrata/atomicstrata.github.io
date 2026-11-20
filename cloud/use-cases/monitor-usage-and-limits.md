@@ -1,7 +1,5 @@
 # Monitor usage & limits
 
-> Agent index: [llms.txt](/llms.txt)
-
 Memory usage grows quietly - more users, more ingests, more stored memories. The Usage page puts a project's consumption next to your organization's plan limits so you can see headroom at a glance and act before it runs out.
 
 ## The problem

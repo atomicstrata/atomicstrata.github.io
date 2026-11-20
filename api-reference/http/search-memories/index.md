@@ -1,7 +1,5 @@
 # Full semantic search with optional temporal / retrieval-mode / token-budget controls.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `searchMemories` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/search`

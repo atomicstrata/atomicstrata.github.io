@@ -1,7 +1,5 @@
 # Langflow Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Add durable, cross-session memory to Langflow flows with Atomic Memory custom components.
 
 ## What you get

@@ -1,7 +1,5 @@
 # CLI
 
-> Agent index: [llms.txt](/llms.txt)
-
 Public CLI release timing
 
 These pages describe the **cloud-first** CLI (Hosted Cloud as plain `am init`, Connected Local as `am init --local`). The public installer at [get.atomicstrata.ai](https://get.atomicstrata.ai) must expose those flags before this docs revision ships.

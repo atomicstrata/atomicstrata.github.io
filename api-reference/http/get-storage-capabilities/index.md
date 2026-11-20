@@ -1,7 +1,5 @@
 # Read the direct storage API capability snapshot.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getStorageCapabilities` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/storage/capabilities`

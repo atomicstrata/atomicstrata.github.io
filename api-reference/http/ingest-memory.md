@@ -1,7 +1,5 @@
 # Ingest a conversation transcript with full extraction.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `ingestMemory` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/ingest`

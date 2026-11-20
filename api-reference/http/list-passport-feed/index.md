@@ -1,7 +1,5 @@
 # Memory-backed passport feed: grouped doc rows + standalone memories.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listPassportFeed` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/documents/passport-feed`

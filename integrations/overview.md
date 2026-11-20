@@ -1,7 +1,5 @@
 # Integrations
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory adds durable memory to coding agents, AI frameworks, and terminal workflows through the same provider-backed memory layer. Choose the host you use, install the integration, and point it at your Atomic Memory backend.
 
 ## Wire MCP manually

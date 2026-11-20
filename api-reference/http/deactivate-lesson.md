@@ -1,7 +1,5 @@
 # Deactivate a lesson by id.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `deactivateLesson` from the vendored `atomicmemory-core` spec.
 
 **DELETE** `/v1/memories/lessons/{id}`

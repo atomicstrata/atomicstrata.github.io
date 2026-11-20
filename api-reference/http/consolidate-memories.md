@@ -1,7 +1,5 @@
 # Compute consolidation candidates; optionally execute (execute=true).
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `consolidateMemories` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/consolidate`

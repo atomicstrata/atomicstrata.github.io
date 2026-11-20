@@ -1,7 +1,5 @@
 # Swapping backends
 
-> Agent index: [llms.txt](/llms.txt)
-
 The SDK's provider architecture makes the **capability** of swapping backends real; this guide covers the operational story.
 
 Two scenarios come up in practice: runtime swap (flip providers without restarting the app) and migration (move memories from provider A to provider B).

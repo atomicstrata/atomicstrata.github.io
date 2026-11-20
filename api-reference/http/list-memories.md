@@ -1,7 +1,5 @@
 # List memories for a user (or workspace).
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listMemories` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/list`

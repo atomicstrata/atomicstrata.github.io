@@ -1,7 +1,5 @@
 # Hermes Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Give Hermes Agent persistent, cross-session memory backed by Open Source. Unlike MCP-backed coding-agent plugins, Hermes uses a native Python memory provider that participates directly in prefetch, turn sync, and shutdown hooks. The published npm installer copies the provider into your Hermes profile; the provider then uses the published Atomic Memory Python SDK from the Hermes Python environment.
 
 Already ran am init --local?

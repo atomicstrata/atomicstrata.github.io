@@ -1,7 +1,5 @@
 # Prototype in the Playground
 
-> Agent index: [llms.txt](/llms.txt)
-
 Before you wire the SDK into an app, you want to know how memory behaves: what a query returns, how a write reconciles, whether the scope is right. The Playground lets you run `ingest` and `search` interactively against a real project and inspect the results - no code to write yet.
 
 ## The problem

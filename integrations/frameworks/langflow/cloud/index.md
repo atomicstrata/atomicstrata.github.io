@@ -1,7 +1,5 @@
 # Langflow Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Hosted Langflow setup is not documented yet.

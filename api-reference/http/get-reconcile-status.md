@@ -1,7 +1,5 @@
 # Get deferred-mutation reconciliation status.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getReconcileStatus` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/reconcile/status`

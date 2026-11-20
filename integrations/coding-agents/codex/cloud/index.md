@@ -1,7 +1,5 @@
 # Codex Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cloud deployment details for Codex are coming soon.

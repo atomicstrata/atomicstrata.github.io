@@ -1,7 +1,5 @@
 # Mutate runtime config (dev/test only). 410 when disabled.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `updateConfig` from the vendored `atomicmemory-core` spec.
 
 **PUT** `/v1/memories/config`

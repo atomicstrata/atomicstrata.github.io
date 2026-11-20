@@ -1,7 +1,5 @@
 # Soft-delete (tombstone) a document.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `deleteDocument` from the vendored `atomicmemory-core` spec.
 
 **DELETE** `/v1/documents/{id}`

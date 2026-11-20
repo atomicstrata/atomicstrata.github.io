@@ -1,7 +1,5 @@
 # Artifact Storage
 
-> Agent index: [llms.txt](/llms.txt)
-
 The SDKs expose core's artifact-storage API for applications that need to register external files or upload raw bytes. This is separate from memory ingest/search. Artifact storage is optional on the server: pointer artifacts work without a managed backend, while managed uploads require core to run with `RAW_STORAGE_MODE=managed_blob`.
 
 ## TypeScript

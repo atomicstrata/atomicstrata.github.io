@@ -1,7 +1,5 @@
 # Delete a single memory by UUID.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `deleteMemory` from the vendored `atomicmemory-core` spec.
 
 **DELETE** `/v1/memories/{id}`

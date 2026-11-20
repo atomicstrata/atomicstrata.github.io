@@ -1,7 +1,5 @@
 # Mastra
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory provides Mastra tools that map agent memory search and ingest onto Atomic Memory retrieval and ingest primitives.
 
 ## Deployment targets

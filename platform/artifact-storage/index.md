@@ -1,7 +1,5 @@
 # Artifact Storage
 
-> Agent index: [llms.txt](/llms.txt)
-
 Artifact storage is the optional raw-byte layer behind documents and storage artifacts. Memories, claims, embeddings, and search indexes still live in core's normal stores. Artifact storage is only about external files or raw bytes that a deployment wants to register, upload, verify, retrieve, or delete through Open Source.
 
 By default, core runs in **pointer-only** mode. That means Open Source can record artifact metadata and external URIs without storing the bytes itself. Managed storage providers such as `local_fs`, `s3`, and `filecoin` are enabled only when the operator opts in.

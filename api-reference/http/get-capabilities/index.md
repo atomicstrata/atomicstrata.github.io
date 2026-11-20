@@ -1,7 +1,5 @@
 # Wire capabilities descriptor for protocol-level callers.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getCapabilities` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/capabilities`

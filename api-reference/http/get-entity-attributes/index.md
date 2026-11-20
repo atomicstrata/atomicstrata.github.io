@@ -1,7 +1,5 @@
 # Get structured attribute triples for an entity.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getEntityAttributes` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/entities/{entity_type}/{entity_id}/attributes`

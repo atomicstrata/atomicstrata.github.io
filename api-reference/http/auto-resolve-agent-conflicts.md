@@ -1,7 +1,5 @@
 # Auto-resolve all expired conflicts for a user.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `autoResolveAgentConflicts` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/agents/conflicts/auto-resolve`

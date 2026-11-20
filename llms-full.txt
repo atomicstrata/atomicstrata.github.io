@@ -8,8 +8,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/atomicmemory-http-api
 
 # AtomicMemory HTTP API
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors the OpenAPI `info` block from the vendored `atomicmemory-core` spec.
 
 Version: `1.0.0`
@@ -25,8 +23,6 @@ License: [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0)
 Source: https://docs.atomicstrata.ai/api-reference/http/auto-resolve-agent-conflicts
 
 # Auto-resolve all expired conflicts for a user.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `autoResolveAgentConflicts` from the vendored `atomicmemory-core` spec.
 
@@ -71,8 +67,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/check-memory-cap
 
 # Memory-cap status for a user's store.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `checkMemoryCap` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/cap`
@@ -102,8 +96,6 @@ Memory-cap status for a user's store.
 Source: https://docs.atomicstrata.ai/api-reference/http/consolidate-memories
 
 # Compute consolidation candidates; optionally execute (execute=true).
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `consolidateMemories` from the vendored `atomicmemory-core` spec.
 
@@ -149,8 +141,6 @@ Compute consolidation candidates; optionally execute (execute=true).
 Source: https://docs.atomicstrata.ai/api-reference/http/conventions
 
 # Conventions
-
-> Agent index: [llms.txt](/llms.txt)
 
 General conventions that apply across every `/v1/memories/*` and `/v1/agents/*` route. Per-endpoint request/response details live on the generated pages in the HTTP API section.
 
@@ -213,8 +203,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/deactivate-lesson
 
 # Deactivate a lesson by id.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `deactivateLesson` from the vendored `atomicmemory-core` spec.
 
 **DELETE** `/v1/memories/lessons/{id}`
@@ -245,8 +233,6 @@ Deactivate a lesson by id.
 Source: https://docs.atomicstrata.ai/api-reference/http/delete-admin-scope
 
 # Delete one allowed disposable test scope.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `deleteAdminScope` from the vendored `atomicmemory-core` spec.
 
@@ -289,8 +275,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/delete-document
 
 # Soft-delete (tombstone) a document.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `deleteDocument` from the vendored `atomicmemory-core` spec.
 
 **DELETE** `/v1/documents/{id}`
@@ -322,8 +306,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/delete-entity
 
 # Cascade-delete all data for an entity.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `deleteEntity` from the vendored `atomicmemory-core` spec.
 
 **DELETE** `/v1/entities/{entity_type}/{entity_id}`
@@ -352,8 +334,6 @@ Deletes memories, entity attributes, user profile, entity graph records, entity 
 Source: https://docs.atomicstrata.ai/api-reference/http/delete-memory
 
 # Delete a single memory by UUID.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `deleteMemory` from the vendored `atomicmemory-core` spec.
 
@@ -389,8 +369,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/delete-storage-artifact
 
 # Soft-delete an artifact (optionally cascading documents).
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `deleteStorageArtifact` from the vendored `atomicmemory-core` spec.
 
 **DELETE** `/v1/storage/artifacts/{id}`
@@ -421,8 +399,6 @@ Reference-aware delete. Default `policy=artifact_only` returns 409 `artifact_in_
 Source: https://docs.atomicstrata.ai/api-reference/http/evaluate-decay
 
 # Evaluate decay candidates. dry_run=false archives them.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `evaluateDecay` from the vendored `atomicmemory-core` spec.
 
@@ -468,8 +444,6 @@ Evaluate decay candidates. dry_run=false archives them.
 Source: https://docs.atomicstrata.ai/api-reference/http/expand-memories
 
 # Expand a list of memory IDs into full objects.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `expandMemories` from the vendored `atomicmemory-core` spec.
 
@@ -539,8 +513,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/get-agent-trust
 
 # Look up the trust level for a (user, agent) pair.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getAgentTrust` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/agents/trust`
@@ -572,8 +544,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/get-audit-summary
 
 # Aggregate mutation statistics for a user's memory store.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getAuditSummary` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/audit/summary`
@@ -604,8 +574,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/get-capabilities
 
 # Wire capabilities descriptor for protocol-level callers.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getCapabilities` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/capabilities`
@@ -625,8 +593,6 @@ Unauthenticated. A protocol-level caller (e.g. a control-plane service) GETs thi
 Source: https://docs.atomicstrata.ai/api-reference/http/get-document
 
 # Fetch a single document by UUID.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `getDocument` from the vendored `atomicmemory-core` spec.
 
@@ -660,8 +626,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/get-document-limits
 
 # Read upload + index byte caps and raw-storage capability.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getDocumentLimits` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/documents/limits`
@@ -684,8 +648,6 @@ Public preflight surface. Clients call this to size requests and decide whether 
 Source: https://docs.atomicstrata.ai/api-reference/http/get-entity
 
 # Get entity detail — attributes, relations, and recent cards.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `getEntity` from the vendored `atomicmemory-core` spec.
 
@@ -716,8 +678,6 @@ Pass `?entity_name=<name>` to resolve entity relations for a specific named enti
 Source: https://docs.atomicstrata.ai/api-reference/http/get-entity-attributes
 
 # Get structured attribute triples for an entity.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `getEntityAttributes` from the vendored `atomicmemory-core` spec.
 
@@ -751,8 +711,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/get-entity-profile
 
 # Get the synthesized profile for a user or agent.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getEntityProfile` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/entities/{entity_type}/{entity_id}/profile`
@@ -781,8 +739,6 @@ Returns the auto-synthesized prose profile from `user_profiles` plus top structu
 Source: https://docs.atomicstrata.ai/api-reference/http/get-lesson-stats
 
 # Lesson statistics for a user.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `getLessonStats` from the vendored `atomicmemory-core` spec.
 
@@ -813,8 +769,6 @@ Lesson statistics for a user.
 Source: https://docs.atomicstrata.ai/api-reference/http/get-memory
 
 # Fetch a single memory by UUID.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `getMemory` from the vendored `atomicmemory-core` spec.
 
@@ -850,8 +804,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/get-memory-audit-trail
 
 # Per-memory version history.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getMemoryAuditTrail` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/{id}/audit`
@@ -882,8 +834,6 @@ Per-memory version history.
 Source: https://docs.atomicstrata.ai/api-reference/http/get-memory-by-external-id
 
 # Fetch a single memory by caller-owned metadata.externalId.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `getMemoryByExternalId` from the vendored `atomicmemory-core` spec.
 
@@ -917,8 +867,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/get-memory-health
 
 # Subsystem liveness + current runtime config snapshot.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getMemoryHealth` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/health`
@@ -938,8 +886,6 @@ Subsystem liveness + current runtime config snapshot.
 Source: https://docs.atomicstrata.ai/api-reference/http/get-memory-history
 
 # Get the mutation history of a single memory record.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `getMemoryHistory` from the vendored `atomicmemory-core` spec.
 
@@ -972,8 +918,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/get-recent-audit
 
 # Recent mutations for a user, limit-bounded.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getRecentAudit` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/audit/recent`
@@ -1005,8 +949,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/get-reconcile-status
 
 # Get deferred-mutation reconciliation status.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getReconcileStatus` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/reconcile/status`
@@ -1036,8 +978,6 @@ Get deferred-mutation reconciliation status.
 Source: https://docs.atomicstrata.ai/api-reference/http/get-stats
 
 # Aggregate memory statistics for a user.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `getStats` from the vendored `atomicmemory-core` spec.
 
@@ -1069,8 +1009,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/get-storage-artifact
 
 # Read an artifact metadata projection.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getStorageArtifact` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/storage/artifacts/{id}`
@@ -1098,8 +1036,6 @@ Read an artifact metadata projection.
 Source: https://docs.atomicstrata.ai/api-reference/http/get-storage-artifact-content
 
 # Read the raw bytes for a managed artifact.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `getStorageArtifactContent` from the vendored `atomicmemory-core` spec.
 
@@ -1131,8 +1067,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/get-storage-capabilities
 
 # Read the direct storage API capability snapshot.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getStorageCapabilities` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/storage/capabilities`
@@ -1155,8 +1089,6 @@ Public preflight surface for the storage API. Clients call this before attemptin
 Source: https://docs.atomicstrata.ai/api-reference/http/index-document
 
 # Chunk + embed text for a registered document.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `indexDocument` from the vendored `atomicmemory-core` spec.
 
@@ -1213,8 +1145,6 @@ Deterministic char-window chunking, batched embeddings via the core embedding pr
 Source: https://docs.atomicstrata.ai/api-reference/http/ingest-memory
 
 # Ingest a conversation transcript with full extraction.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `ingestMemory` from the vendored `atomicmemory-core` spec.
 
@@ -1333,8 +1263,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/ingest-memory-quick
 
 # Quick ingest (storeVerbatim when skip_extraction=true).
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `ingestMemoryQuick` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/ingest/quick`
@@ -1452,8 +1380,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/list-agent-conflicts
 
 # List open agent conflicts for a user.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listAgentConflicts` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/agents/conflicts`
@@ -1483,8 +1409,6 @@ List open agent conflicts for a user.
 Source: https://docs.atomicstrata.ai/api-reference/http/list-documents
 
 # List active documents for a user, optionally filtered by source_site.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `listDocuments` from the vendored `atomicmemory-core` spec.
 
@@ -1519,8 +1443,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/list-documents-for-user
 
 # Cursor-paginated user-scoped document list with status-bucket filter.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listDocumentsForUser` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/documents`
@@ -1553,8 +1475,6 @@ Returns active documents for the supplied `user_id`, ordered `(created_at DESC, 
 Source: https://docs.atomicstrata.ai/api-reference/http/list-documents-without-memories
 
 # Documents WITHOUT non-deleted memories, narrowed by recovery-status filter.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `listDocumentsWithoutMemories` from the vendored `atomicmemory-core` spec.
 
@@ -1591,8 +1511,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/list-entities
 
 # List all entities with memory counts.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listEntities` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/entities`
@@ -1623,8 +1541,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/list-lessons
 
 # List active lessons for a user.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listLessons` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/lessons`
@@ -1654,8 +1570,6 @@ List active lessons for a user.
 Source: https://docs.atomicstrata.ai/api-reference/http/list-memories
 
 # List memories for a user (or workspace).
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `listMemories` from the vendored `atomicmemory-core` spec.
 
@@ -1694,8 +1608,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/list-passport-feed
 
 # Memory-backed passport feed: grouped doc rows + standalone memories.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listPassportFeed` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/documents/passport-feed`
@@ -1727,8 +1639,6 @@ Single SQL UNION ALL: one row per documentId-with-memories (grouped on `raw_docu
 Source: https://docs.atomicstrata.ai/api-reference/http/mark-extraction-failure
 
 # Mark the document as extraction-failed.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `markExtractionFailure` from the vendored `atomicmemory-core` spec.
 
@@ -1799,8 +1709,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/mark-index-failure
 
 # Mark the document as index-failed.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `markIndexFailure` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/documents/{id}/index-failure`
@@ -1866,8 +1774,6 @@ Service-owned status transition. The `index_text_too_large` code on a `extractio
 Source: https://docs.atomicstrata.ai/api-reference/http/merge-entities
 
 # Merge a source entity into a target entity.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `mergeEntities` from the vendored `atomicmemory-core` spec.
 
@@ -1947,8 +1853,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/openapi-spec
 
 # OpenAPI Spec
 
-> Agent index: [llms.txt](/llms.txt)
-
 Download the canonical Open Source Core OpenAPI document:
 
 [
@@ -1964,8 +1868,6 @@ Download atomicmemory-core-openapi.yaml
 Source: https://docs.atomicstrata.ai/api-reference/http/patch-entity-settings
 
 # Update per-entity extraction guidance and pipeline config.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `patchEntitySettings` from the vendored `atomicmemory-core` spec.
 
@@ -2019,8 +1921,6 @@ Stores an extraction prompt (up to 1,500 chars) and pipeline overrides for a spe
 Source: https://docs.atomicstrata.ai/api-reference/http/put-storage-artifact
 
 # Register a pointer artifact or upload a managed artifact.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `putStorageArtifact` from the vendored `atomicmemory-core` spec.
 
@@ -2125,8 +2025,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/reconcile-deferred
 
 # Reconcile deferred mutations for a user (or all users when user_id is absent).
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `reconcileDeferred` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/reconcile`
@@ -2163,8 +2061,6 @@ Reconcile deferred mutations for a user (or all users when user_id is absent).
 Source: https://docs.atomicstrata.ai/api-reference/http/register-document
 
 # Register a pointer-only document.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `registerDocument` from the vendored `atomicmemory-core` spec.
 
@@ -2308,8 +2204,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/report-lesson
 
 # Report a new lesson.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `reportLesson` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/lessons/report`
@@ -2365,8 +2259,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/reset-by-source
 
 # Delete all memories for a given user + source_site.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `resetBySource` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/reset-source`
@@ -2414,8 +2306,6 @@ Delete all memories for a given user + source_site.
 Source: https://docs.atomicstrata.ai/api-reference/http/resolve-agent-conflict
 
 # Resolve a specific conflict with one of the three enum variants.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `resolveAgentConflict` from the vendored `atomicmemory-core` spec.
 
@@ -2468,8 +2358,6 @@ Resolve a specific conflict with one of the three enum variants.
 Source: https://docs.atomicstrata.ai/api-reference/http/search-memories
 
 # Full semantic search with optional temporal / retrieval-mode / token-budget controls.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `searchMemories` from the vendored `atomicmemory-core` spec.
 
@@ -2616,8 +2504,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/search-memories-fast
 
 # Latency-optimized search (skips LLM repair loop). ~88% lower latency than /search.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `searchMemoriesFast` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/search/fast`
@@ -2763,8 +2649,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/set-agent-trust
 
 # Set the calling user's trust level for a given agent.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `setAgentTrust` from the vendored `atomicmemory-core` spec.
 
 **PUT** `/v1/agents/trust`
@@ -2824,8 +2708,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/update-config
 
 # Mutate runtime config (dev/test only). 410 when disabled.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `updateConfig` from the vendored `atomicmemory-core` spec.
 
 **PUT** `/v1/memories/config`
@@ -2861,8 +2743,6 @@ Set CORE_RUNTIME_CONFIG_MUTATION_ENABLED=true to enable. Startup-only fields (em
 Source: https://docs.atomicstrata.ai/api-reference/http/upload-raw-document
 
 # Upload managed raw bytes for a registered document.
-
-> Agent index: [llms.txt](/llms.txt)
 
 Mirrors OpenAPI operation `uploadRawDocument` from the vendored `atomicmemory-core` spec.
 
@@ -2902,8 +2782,6 @@ Source: https://docs.atomicstrata.ai/api-reference/http/verify-storage-artifact
 
 # Run the backend's verification (head-probe in v1).
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `verifyStorageArtifact` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/storage/artifacts/{id}/verify`
@@ -2931,8 +2809,6 @@ Pointer-mode artifacts always return `kind: 'unsupported'` — the server never 
 Source: https://docs.atomicstrata.ai/cli
 
 # CLI
-
-> Agent index: [llms.txt](/llms.txt)
 
 Public CLI release timing
 
@@ -3269,8 +3145,6 @@ Source: https://docs.atomicstrata.ai/cloud-vs-open-source
 
 # Open Source vs Atomic Memory
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory runs in two modes backed by the **same engine**. The API surface, the AUDN mutation model, the retrieval pipeline, and the observability envelope are identical — what differs is where Core runs and what the console can see.
 
 Start with **Hosted Cloud** for the fastest setup. Choose **Connected Local** when you want Core on your machine.
@@ -3325,8 +3199,6 @@ The [TypeScript SDK](/sdk/overview) and the [CLI](/cli) work identically against
 Source: https://docs.atomicstrata.ai/cloud/authentication
 
 # Authentication
-
-> Agent index: [llms.txt](/llms.txt)
 
 Atomic Memory and Core each authenticate requests differently. The console labels the two project types **Local** and **Cloud**; this page calls them **Connected Local** (Core running on your machine, connected to the console) and **Atomic Memory** (fully managed hosting) once, then uses the shorter **Local**/**Cloud** labels below. Use the right credential for the surface you're calling — mixing them returns `401`.
 
@@ -3502,8 +3374,6 @@ Source: https://docs.atomicstrata.ai/cloud/console
 
 # Developer Console
 
-> Agent index: [llms.txt](/llms.txt)
-
 The Atomic Memory developer console at **[memory.atomicstrata.ai](https://memory.atomicstrata.ai)** is a Next.js dashboard for provisioning projects, managing API keys, exploring memories, and inspecting AUDN mutation traces.
 
 All `/app/*` routes require sign-in. The marketing landing page and `/share/*` public memory viewer stay open without an account.
@@ -3575,8 +3445,6 @@ Snippets use your project's API base URL automatically for Atomic Memory project
 Source: https://docs.atomicstrata.ai/cloud/faq/switch-cli-profiles
 
 # Switch between Hosted Cloud and Connected Local
-
-> Agent index: [llms.txt](/llms.txt)
 
 Yes — you can keep **both** configured on one machine and switch which profile is the default. This FAQ covers the common switch questions after `am init` / `am init --local`.
 
@@ -3705,8 +3573,6 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/api-keys
 
 # Managing API Keys
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **API Keys** page issues and manages **Atomic Memory** credentials. Every request your application makes to the Atomic Memory memory API is authenticated by a key issued here. Before you rotate or revoke one, make sure you're looking at the right kind of credential — see the table below.
 
 ## Three credentials, three jobs
@@ -3761,8 +3627,6 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/audit-log
 
 # Reading the Audit Log
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Audit Log** is the administrative record for a **Cloud** project. It captures changes to the project's configuration - API keys, settings, and lifecycle events - so you can answer who did what, and when. It is scoped per project and tracks **Cloud** administrative activity specifically - console actions like creating a key or changing settings. **Local** project memory operations run on your own Core rather than through the console, so check [Traces](/cloud/how-to/traces) for that activity instead.
 
 ## What it does
@@ -3800,8 +3664,6 @@ An empty log means no **Cloud** administrative events have been recorded for thi
 Source: https://docs.atomicstrata.ai/cloud/how-to/billing
 
 # Plans & Billing
-
-> Agent index: [llms.txt](/llms.txt)
 
 **Plans & Billing** shows your workspace's current plan and how much of it you've used. One plan covers every project in the workspace. The account menu and the API call a workspace an organization.
 
@@ -3871,8 +3733,6 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/conflicts
 
 # Resolving Conflicts
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Conflict queue** is where a project admin reviews competing beliefs the memory layer could not reconcile on its own, and applies a resolution. Most contradictions are resolved automatically by AUDN reconciliation at ingest time; the queue exists for the smaller set that need a human call, not as the primary way you manage memory disagreements day to day.
 
 ## What it does
@@ -3933,8 +3793,6 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/dashboard
 
 # The Dashboard
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Dashboard** is the first thing you see when you open a project. It answers three questions at a glance: what is stored, how do I connect, and what happened recently. For a **Cloud** project it doubles as the activation path - get a key, wire up a tool, then confirm the traffic lands.
 
 ## What it does
@@ -3978,8 +3836,6 @@ const memory = new MemoryClient({
 Source: https://docs.atomicstrata.ai/cloud/how-to/migrate
 
 # Migrate to Atomic Memory
-
-> Agent index: [llms.txt](/llms.txt)
 
 Already running a **Local** project? `am migrate export` and `am migrate import` move its memories into a **Cloud** project, so you can keep working against the same data from a managed, shared endpoint instead of your own Core.
 
@@ -4034,8 +3890,6 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/playground
 
 # Using the Playground
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Playground** lets you ingest memories and run searches against your project straight from the dashboard - no terminal, no client code. It closes the loop: every result deep-links into the Memory Explorer so you can inspect exactly what happened.
 
 ## What it does
@@ -4085,8 +3939,6 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/projects
 
 # Projects
 
-> Agent index: [llms.txt](/llms.txt)
-
 **Projects** hold your memory layer. Every memory, API key, trace, and usage record belongs to exactly one project, and every project belongs to an Organization. The Projects page is where you create them and open a project's Overview.
 
 ## What it does
@@ -4126,8 +3978,6 @@ A Local project's Core must be reachable from your browser (`am init` wires this
 Source: https://docs.atomicstrata.ai/cloud/how-to/redeem-coupons
 
 # Redeem a coupon
-
-> Agent index: [llms.txt](/llms.txt)
 
 Redeem a coupon from Billing to activate its plan benefit for your workspace. You need an AtomicMemory account and an admin role in the workspace that receives the benefit. If you open a shared coupon link before creating an account, the code stays with you through signup and normal workspace setup. You still review and explicitly redeem the benefit afterward.
 
@@ -4178,8 +4028,6 @@ If you edit a checked code, select **Check code** again before redeeming.
 Source: https://docs.atomicstrata.ai/cloud/how-to/settings
 
 # Project Settings
-
-> Agent index: [llms.txt](/llms.txt)
 
 **Project Settings** configures a single project and manages its lifecycle - from renaming it to exporting its data or deleting it outright. Billing and organization controls are surfaced here too, so you can manage the whole project without leaving the page.
 
@@ -4232,8 +4080,6 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/traces
 
 # Understanding Traces
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Traces** page records what the memory layer did on every request your application made. Each retrieval, mutation, and package call becomes an inspectable **trace** - the memories it touched, the decision it reached, and the payload it returned.
 
 ## What it does
@@ -4283,8 +4129,6 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/usage
 
 # Usage & Limits
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Usage** page is the project's meter. It shows how much traffic the memory API has handled, how much you're storing, and where you stand against your Organization's plan limits - the numbers that drive cost.
 
 ## What it does
@@ -4321,8 +4165,6 @@ Because limits are shared across the Organization, usage on one project counts t
 Source: https://docs.atomicstrata.ai/cloud/how-to/what-is-memories
 
 # What is Memories
-
-> Agent index: [llms.txt](/llms.txt)
 
 The **Memories** page is the inspector for your project's memory layer. Every fact, preference, or claim the layer has ingested shows up here as a structured **memory** you can read, filter, and trace back to the moment it was written.
 
@@ -4367,8 +4209,6 @@ Search reads from this same reconciled state, so what you see on the Memories pa
 Source: https://docs.atomicstrata.ai/cloud/troubleshooting
 
 # Troubleshooting
-
-> Agent index: [llms.txt](/llms.txt)
 
 Most problems fall into one of the checks below. Each one gives you a symptom to recognize, a way to confirm the cause, and the recovery step.
 
@@ -4509,6 +4349,10 @@ See [Authentication → Local: Core token or `CORE_API_KEY`](/cloud/authenticati
 -   [Authentication](/cloud/authentication) — which credential goes where
 -   [Migrate to Atomic Memory](/cloud/how-to/migrate) — moving memories from Local to Cloud
 
+## Source sync needs attention
+
+Google Drive, Granola, Slack, and Linear source collection in the desktop app runs locally. It does not use Cloud ingestion allowances or a cloud project. See [Local source troubleshooting](/desktop/local-source-troubleshooting) for authorization, local model, background operation, offline access, and removal failures.
+
 ---
 
 ## Audit every memory mutation
@@ -4516,8 +4360,6 @@ See [Authentication → Local: Core token or `CORE_API_KEY`](/cloud/authenticati
 Source: https://docs.atomicstrata.ai/cloud/use-cases/audit-every-mutation
 
 # Audit every memory mutation
-
-> Agent index: [llms.txt](/llms.txt)
 
 Memory that changes silently is impossible to defend. When an auditor or an incident asks what your agent remembered - and when it changed - you need a record you can read, not a black box. Atomic Memory captures every change to memory as an inspectable mutation trace.
 
@@ -4564,8 +4406,6 @@ Open [Traces](/cloud/how-to/traces) and filter to mutations, then review the [Au
 Source: https://docs.atomicstrata.ai/cloud/use-cases/debug-retrieval
 
 # Debug retrieval with traces
-
-> Agent index: [llms.txt](/llms.txt)
 
 When an assistant recalls the wrong thing, the bug is usually retrieval, not the model. Atomic Memory records a retrieval trace for every search and lets you replay any query in the Playground - so you can see exactly which memories came back for a query, and narrow down why.
 
@@ -4619,8 +4459,6 @@ Source: https://docs.atomicstrata.ai/cloud/use-cases/deletion-and-retention
 
 # Deletion & retention by scope
 
-> Agent index: [llms.txt](/llms.txt)
-
 When someone asks to be forgotten, you need to remove their memory - and only theirs. Atomic Memory partitions memory by scope, so personal, user-scoped facts can be deleted without touching the shared context your team relies on.
 
 ## The problem
@@ -4670,8 +4508,6 @@ Open the [Memories](/cloud/how-to/what-is-memories) inspector, filter by a user 
 Source: https://docs.atomicstrata.ai/cloud/use-cases/long-term-memory
 
 # Long-term memory across sessions
-
-> Agent index: [llms.txt](/llms.txt)
 
 Most assistants forget everything the moment a conversation ends. The next session starts cold - the user re-explains their preferences, their context, their history. Atomic Memory gives your app a memory that persists across sessions and is scoped to each user.
 
@@ -4727,8 +4563,6 @@ Source: https://docs.atomicstrata.ai/cloud/use-cases/monitor-usage-and-limits
 
 # Monitor usage & limits
 
-> Agent index: [llms.txt](/llms.txt)
-
 Memory usage grows quietly - more users, more ingests, more stored memories. The Usage page puts a project's consumption next to your organization's plan limits so you can see headroom at a glance and act before it runs out.
 
 ## The problem
@@ -4768,8 +4602,6 @@ Open [Usage](/cloud/how-to/usage) from your project's sidebar, compare the stat 
 Source: https://docs.atomicstrata.ai/cloud/use-cases/one-sdk-self-hosted-or-managed
 
 # One SDK, Local or Cloud
-
-> Agent index: [llms.txt](/llms.txt)
 
 The same `MemoryClient` talks to your own `atomicmemory-core` running on your machine for a **Local** project, or to the Cloud API for a **Cloud** project. You pick where memory lives per project - and change your mind later without touching a single call site.
 
@@ -4826,8 +4658,6 @@ Create a **Local** or **Cloud** project on the [Projects](/cloud/how-to/projects
 Source: https://docs.atomicstrata.ai/cloud/use-cases/per-user-personalization
 
 # Per-user personalization with scopes
-
-> Agent index: [llms.txt](/llms.txt)
 
 One deployment of your assistant serves everyone who signs in. Each of those users needs a memory that reflects only their own history - never the person in the next session. Atomic Memory gives you that separation through **scope**: every write and every read is tagged, and the memory layer keeps each scope apart.
 
@@ -4906,8 +4736,6 @@ Source: https://docs.atomicstrata.ai/cloud/use-cases/preferences-without-a-datab
 
 # Store preferences without a database
 
-> Agent index: [llms.txt](/llms.txt)
-
 Preferences are the classic reason to reach for a database: a settings table, a preferences key-value store, a column for every toggle. But the preferences that make an assistant feel personal show up in conversation, change over time, and rarely fit a fixed schema. Atomic Memory lets you capture them through the same `ingest` and `search` you already use - no store to design.
 
 ## The problem
@@ -4974,8 +4802,6 @@ Source: https://docs.atomicstrata.ai/cloud/use-cases/prototype-in-the-playground
 
 # Prototype in the Playground
 
-> Agent index: [llms.txt](/llms.txt)
-
 Before you wire the SDK into an app, you want to know how memory behaves: what a query returns, how a write reconciles, whether the scope is right. The Playground lets you run `ingest` and `search` interactively against a real project and inspect the results - no code to write yet.
 
 ## The problem
@@ -5019,8 +4845,6 @@ Open the [Playground](/cloud/how-to/playground) on any project, run an ingest, t
 Source: https://docs.atomicstrata.ai/cloud/use-cases/reconcile-facts
 
 # Reconcile facts instead of appending
-
-> Agent index: [llms.txt](/llms.txt)
 
 Append-only memory rots. Every time a user restates something it becomes another row, contradictions pile up, and retrieval hands back three versions of the same fact. Atomic Memory reconciles each write against what it already knows, so memory stays consistent as facts change.
 
@@ -5078,8 +4902,6 @@ Source: https://docs.atomicstrata.ai/cloud/use-cases/scoped-api-keys
 
 # Least-privilege scoped API keys
 
-> Agent index: [llms.txt](/llms.txt)
-
 A single shared credential across every service is a blast radius waiting to happen. Atomic Memory issues API keys per project, so each service reaches only that project's memory - and you can revoke or rotate any key on its own.
 
 ## The problem
@@ -5135,8 +4957,6 @@ Source: https://docs.atomicstrata.ai/cloud/use-cases/see-whats-stored
 
 # See what's stored - and why
 
-> Agent index: [llms.txt](/llms.txt)
-
 Most memory systems are a black box: you put data in and hope the right thing comes back out. Atomic Memory is built to be inspected. Every stored fact is visible on the Memories page, and every fact links back to the trace that produced it - so "what does my assistant know, and why" is a page you open, not a question you guess at.
 
 ## The problem
@@ -5191,8 +5011,6 @@ Source: https://docs.atomicstrata.ai/cloud/use-cases/share-a-read-only-view
 
 # Share a read-only memory view
 
-> Agent index: [llms.txt](/llms.txt)
-
 Sometimes the people who most want to see what your assistant remembers are the ones who shouldn't have a console login. The public share view renders a read-only memory list that needs no sign-in and locks every path out of itself.
 
 ## The problem
@@ -5233,13 +5051,242 @@ Point a `/share/memories` link at your memory endpoint, add `&userId=` to scope 
 
 ---
 
+## Local source reference
+
+Source: https://docs.atomicstrata.ai/desktop/local-source-reference
+
+# Local source reference
+
+This reference applies to the local Google Drive, Granola, Slack, and Linear source engine. Cloud ingestion and automatic cloud upload are outside this release.
+
+## Provider authorization
+
+| Provider | Authorization and access |
+| --- | --- |
+| Google Drive | Native OAuth with PKCE and read-only access. Recursive folder collection requires permissions that cover descendants. Public distribution requires the applicable Google verification. |
+| Granola | A user-created Business or Enterprise API key. Granola has no documented identity endpoint; the connection is bound to the saved key and selected accessible resources. |
+| Slack | Native OAuth with PKCE and read-only user scopes. Current user identity and channel membership are checked when reading. |
+| Linear | Native OAuth with PKCE and read permission. Organization and selected team or project membership are checked on reads. |
+
+Slack uses a public PKCE client without a client secret. Google's registered installed-client flow also requires its desktop installation credential; that is not a user token or a confidential server secret. Provider access and refresh tokens and encryption keys stay in Keychain. Credentials travel to the source engine through a private input pipe, never through command-line arguments or the persisted job journal.
+
+## Formats and bounds
+
+| Content | Behavior or limit |
+| --- | --- |
+| Google Docs | Official plain-text export. |
+| Google Sheets | Official XLSX export, converted locally with sheet names and cell boundaries. No spreadsheet recalculation or layout fidelity guarantee. |
+| Google Slides | Official PPTX export, converted locally in slide order. |
+| PDFs | Local text extraction. Image-only, protected, or malformed PDFs can require attention. OCR is not included in this release. |
+| Markdown and text | UTF-8 text normalized locally. |
+| Binary document input | At most 8 MiB per document. |
+| Normalized source text | At most 256 KiB per item. |
+| Drive traversal | At most 500 folders per selected traversal. Exceeding the bound fails explicitly; it does not certify partial coverage. |
+| Selected resources | At most 500 selected IDs per connection. |
+| Slack history | Initial 30-day window, bounded pages, threads, and a paced audit of previously imported items. |
+| Granola transcripts | Separate opt-in, paginated reads, and the same normalized-text bound. |
+
+Drive traversal handles moves and current folder ancestry. A shortcut cannot expand a selected folder into an unselected part of the account. Accessible shared-drive roots can be selected. Unsupported non-document formats do not become memories.
+
+Binary conversion runs in an isolated child process with bounded input, output, and execution time. No remote document converter or inference service is used.
+
+## Scheduling and completed coverage
+
+Connections become due immediately after import confirmation. Subsequent checks run hourly. **Sync now** requests an earlier check of the same scheduled work; the manual request itself is not retained after quitting the app.
+
+All four providers use scheduled retrieval. A provider edit does not trigger an immediate import. **Sync now** requests an earlier check through the same queue and does not bypass provider retry deadlines.
+
+Cursors advance after Core acknowledges the associated source records. Restarting after a lost response reuses the pending operation rather than creating a new memory. Sleep and offline periods delay work; catch-up resumes when the app and provider are available.
+
+An HTTP success, a preview, or an incomplete page is not completed coverage. A timeout, rate limit, or server error is not evidence of deletion. Historical Slack changes are detected through paced point reads; provider limits can delay that audit.
+
+## Local identity and access
+
+A persistent local profile and store identify the source collection. They do not require a cloud project or replica enrollment. Local extraction and embedding models must be ready before importing. There is no remote inference fallback.
+
+Verified provider access grants a bounded 24-hour offline source lease. Known authorization rejection or withdrawal suspends affected support sooner. An offline Mac cannot discover a remote permission change immediately. Pause preserves the current verified lease until its original deadline. Disconnect hides source memories immediately and removes the credential while retaining local data. Neither action renews a lease.
+
+Atomic logout locks the collection, removes access from the selected agent file, and stops the source engine and local runtime. Signing in again does not upload local data or change the selected provider account silently.
+
+## Storage and removal
+
+The source engine persists selections, due times, cursors, operation IDs, and pending content in an encrypted profile journal. Core encrypts pending source content with a separate key. Extracted memories and source evidence use Core's standard local PostgreSQL tables.
+
+A missing encryption key preserves ciphertext and disables access. The app does not generate a replacement key over an existing journal or source store.
+
+Source deletion, confirmed loss of access, selection narrowing, and **Remove source data** retract the affected source support. Other independently supported or user-authored facts remain. Confirmed **Remove source data** also clears the corresponding encrypted pending content and removes the saved provider credential.
+
+---
+
+## Local source troubleshooting
+
+Source: https://docs.atomicstrata.ai/desktop/local-source-troubleshooting
+
+# Local source troubleshooting
+
+## A provider is unavailable
+
+Use a build with that provider's native authorization registration enabled. Google Drive, Slack, and Linear require registered public PKCE clients. Granola requires Business or Enterprise API access.
+
+A browser sign-in to Atomic is separate from provider authorization. Do not paste an Atomic API key into a provider connection.
+
+## A connection requests reconnection
+
+Reconnect the original provider account and confirm the selected resources. A rejected credential, withdrawn permission, or uncertain rotating-token refresh can suspend the affected source. The app does not substitute another account or retry an old refresh token after an uncertain rotation.
+
+For Granola, confirm that the original API key still has access to the selected notes or folders. When reconnecting an existing connection, use the original key.
+
+## An import is incomplete
+
+On the connection card, choose **Inspect → Sync history** and inspect the reported error. A rate limit waits for the provider's retry time. A missing local model must be installed or started before collection continues.
+
+Check [format and size limits](/desktop/local-source-reference#formats-and-bounds) for a failed document. A large traversal or malformed document can fail a page without advancing its cursor. A preview count does not prove a completed import.
+
+Do not delete the encrypted journal to retry an import. Pending operation identities allow safe restart and prevent duplicate commits.
+
+## Nothing updates while the window is closed
+
+Open **Settings → Sources**, enable **Keep running in the background**, and check its macOS registration status. Closing the window continues work only while the registered app process remains available. Explicit **Quit**, a stopped user session, or a sleeping Mac stops collection.
+
+Open the app again and choose **Sync now**. Launch, wake, and network recovery request catch-up; the app does not wake the Mac to meet a deadline.
+
+## Source memories are locked offline
+
+Source access lasts up to 24 hours after verified provider access. Restore network access. For an active connection, choose **Sync now**; for a paused connection, choose **Manage → Resume updates**, then **Sync now**. If the app requests reconnection, choose **Manage → Reconnect…** with the original provider account and allow an authorized read. Pausing does not extend that deadline.
+
+Known revocation can lock affected support immediately. Going offline cannot extend a lease or conceal a previously detected rejection.
+
+## A selected agent cannot read memories
+
+Check the source collection's access state. In **Settings → Sources**, choosing **Use source memories** checks compatible packages; resolve any reported package error. The prepared local-source client versions are CLI 0.5.0, MCP 0.3.0, and SDK 1.3.0. Package publication is required before activation.
+
+A locked selected collection fails closed. Restarting an agent does not permit fallback to personal or cloud memories. To select personal memories instead, sign in to Atomic if signed out, wait for Sources to be ready, then choose **Use personal memories** in **Settings → Sources**. These controls are unavailable while the app account is locked or Sources is not ready.
+
+## Removal is still pending
+
+Retry **Manage → Remove source data…** on the connection card and confirm **Remove source data**. Removal finishes after Core durably acknowledges source withdrawal. A closed window or a queued action does not prove erasure.
+
+A remaining fact can have independent support from another authorized source or from a personal memory. Inspect its evidence before concluding that removal failed.
+
+## An encryption key is unavailable
+
+Unlock Keychain and retry under the original local profile. If the key cannot be recovered, keep the existing encrypted data and use the app's recovery guidance. Do not replace its key or delete the journal to hide the failure.
+
+Diagnostic reports should contain item IDs, safe error codes, and run status. Keep provider credentials and raw source text out of support messages.
+
+## A provider edit has not appeared yet
+
+Sources retrieve changes on hourly checks while the app runs; provider events do not trigger immediate updates. Choose **Sync now** to request an earlier check, then wait for a completed run.
+
+Check the selected resources, provider access, local runtime, and sync history if the edit is still missing. Sleep, offline periods, and provider retry deadlines can delay completion. A queued or partial run is not proof that the edit has been imported.
+
+---
+
+## Import memories from local sources
+
+Source: https://docs.atomicstrata.ai/desktop/local-sources
+
+# Import memories from local sources
+
+Connect a source, choose the content to include, preview the import, and create memories on your Mac. Documents, messages, and meeting notes can produce zero or several memories. Open a resulting memory to inspect its original source.
+
+Release availability
+
+This guide accompanies the local-sources release under verification. Provider authorization, signed Mac packaging, and live import checks must pass before distribution. A provider can remain unavailable in a build whose native authorization registration is not configured.
+
+## Connect a source
+
+1.  Choose **Sources** in the sidebar.
+2.  For your first connection, choose **Connect** on the provider card. To add another connection, choose **Add source**, then Google Drive, Granola, Slack, or Linear. If a provider shows **Setup details**, its authorization registration is not configured in this build.
+3.  Complete authorization with the provider. For Granola, enter a user-created API key with the required access.
+4.  Confirm the displayed provider account.
+5.  Choose the files, folders, channels, teams, projects, or notes to include.
+6.  Choose **Preview** and review the selected content and local destination.
+7.  Enable **Allow importing the selected content**. Import remains disabled until you give this consent; changing the selection requires another preview and consent.
+8.  Choose **Import**.
+9.  Inspect imported items and the resulting memory IDs when the run completes.
+
+Nothing is selected account-wide by default. Selecting a folder includes supported descendants and supported future files. A preview is bounded and can show fewer items than the eventual import.
+
+Provider reads, conversion, extraction, embeddings, pending content, and memory storage stay on the Mac. Signing in to Atomic does not authorize a provider or upload its content. This flow does not create a cloud collection.
+
+## Choose the content
+
+| Source | Selection |
+| --- | --- |
+| Google Drive | Selected files and folders, including accessible shared-drive folders. Supported formats are Google Docs, Sheets, Slides, PDFs with extractable text, Markdown, and plain text. |
+| Granola | Selected folders or notes and their summaries. Enable **Include transcripts** separately to include meeting transcripts. Business or Enterprise API access is required. |
+| Slack | Selected channels accessible to the connected user, including private or shared channels. The initial history window is 30 days. Threads are included; direct messages and file downloads are excluded. |
+| Linear | Selected teams or projects, with issue descriptions, status, and comments. Archived issue history can remain available; trashed issues withdraw their source support. |
+
+See [Supported formats and limits](/desktop/local-source-reference) before importing large folders or extensive channel history.
+
+## Inspect the result
+
+1.  In **Sources**, choose **Inspect** on the connection card.
+2.  Inspect the **Imported items** and **Sync history** tabs.
+3.  Open an item's original source link or resulting memories.
+4.  Open **Memory** to browse and search personal and source-backed memories together. Provider labels and original-source links distinguish source memories.
+
+Personal and source memories share a browsing surface but retain separate storage and access ownership. The source collection is read-only through connected agents. Source edits come from the provider and update only the support supplied by that source.
+
+Facts from different source items can remain as separate memories. Matching whole facts can share independent support. A source that repeats only part of a fact does not keep details supplied only by another source after that other source loses access.
+
+A changed opinion or preference creates a memory for the new value before the app withdraws that item's old support. Another source can keep the older fact visible.
+
+## Update memories
+
+1.  Open **Sources** and check **Last synced**, then choose **Inspect → Sync history** for run details.
+2.  Choose **Sync now** to request an update.
+3.  Wait for a completed run before relying on its coverage time.
+
+Automatic checks run hourly while the app is available. A provider rate limit, sleep, or missing local model can delay completion. Partial, waiting, and throttled runs do not count as completed coverage. While the local runtime finishes an item, retries preserve its pending revision. Repeated updates reuse durable source identities rather than creating a second copy of the same revision.
+
+Google Drive uses the same scheduled retrieval as the other sources. Provider edits do not trigger an immediate import. Choose **Sync now** to request a check before the next hourly run, subject to provider retry limits.
+
+## Keep collection running
+
+1.  Open **Settings → Sources** and enable **Keep running in the background**.
+2.  Approve the registration in macOS Login Items if macOS requests it.
+3.  Check the registration status in the app.
+
+When enabled, closing the window leaves the app collecting in the current user session. **Quit** stops collection until the app opens again or the user next logs in. When background operation is disabled, keep the app running to collect updates.
+
+The app does not wake a sleeping Mac. Launch, wake, and network recovery request incremental catch-up. Missed hourly checks coalesce into one catch-up instead of replaying each missed tick.
+
+## Pause, disconnect, or remove
+
+1.  On the connection card, choose **Manage → Pause updates** to stop updates and retain stored data. Pausing does not renew provider access: memories remain readable only until their current access lease expires, at most 24 hours after verification.
+2.  Choose **Manage → Disconnect and hide memories** to stop collection and remove the saved provider credential. This action takes effect without a confirmation dialog. Source memories hide immediately; stored source data remains until removed. Reconnect and verify provider access before using it again.
+3.  Choose **Manage → Remove source data…**, then confirm **Remove source data** to withdraw the source's evidence, clear its pending content, and remove the saved provider credential.
+4.  Wait for removal to confirm completion. If it remains pending, retry **Manage → Remove source data…**.
+
+A fact supported independently by another authorized source or by your own writing can remain after removal. A pending removal does not prove that source support has been removed.
+
+Narrowing a selection withdraws resources outside the new selection. The app does not silently retain content that the connection is no longer authorized to read.
+
+## Use source memories with agents
+
+1.  Open **Settings → Sources** and choose **Use source memories**.
+2.  The app checks compatible packages when you choose this action. Resolve any reported package error before continuing.
+3.  Restart the supported agent host after its configuration changes.
+4.  Verify that the agent retrieves a source memory and its original-source link.
+
+The prepared release requires CLI 0.5.0, MCP 0.3.0, and SDK 1.3.0. Unpublished packages do not satisfy activation. The selected agent capability permits source reads; it does not permit ingestion, correction, deletion, or source configuration.
+
+A connected agent can receive retrieved memory text and handle it under its own model and privacy settings. Read-only access limits changes to the source collection; it does not promise local-only downstream processing by the agent.
+
+When the collection locks, selected agents wait for it to become available. They cannot silently switch to personal or cloud memory. To change that selection explicitly, sign in to Atomic if signed out, wait for Sources to be ready, then choose **Use personal memories** in **Settings → Sources**. These controls are unavailable while the app account is locked or Sources is not ready.
+
+For access expiry, token errors, incomplete imports, or removal failures, see [Local source troubleshooting](/desktop/local-source-troubleshooting).
+
+---
+
 ## How memory works
 
 Source: https://docs.atomicstrata.ai/how-memory-works
 
 # How memory works
-
-> Agent index: [llms.txt](/llms.txt)
 
 **Outcome:** understand what Atomic Memory stores, how it retrieves useful context, and how you correct a memory without losing its history.
 
@@ -5338,8 +5385,6 @@ Source: https://docs.atomicstrata.ai/integrations/coding-agents/claude-code
 
 # Claude Code
 
-> Agent index: [llms.txt](/llms.txt)
-
 The Claude Code plugin is discovered from the public Atomic Memory monorepo. Source and development live in [`plugins/claude-code`](https://github.com/atomicstrata/atomicmemory/tree/main/plugins/claude-code).
 
 Atomic Memory integrates with Claude Code through the shared MCP server, a memory protocol skill, and Claude-specific lifecycle hooks.
@@ -5366,8 +5411,6 @@ Source: https://docs.atomicstrata.ai/integrations/coding-agents/claude-code/clou
 
 # Claude Code Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cloud deployment details for Claude Code are coming soon.
@@ -5381,8 +5424,6 @@ For the current local workflow, see [Claude Code Local](/integrations/coding-age
 Source: https://docs.atomicstrata.ai/integrations/coding-agents/claude-code/local
 
 # Claude Code Local
-
-> Agent index: [llms.txt](/llms.txt)
 
 Give Claude Code persistent, cross-session memory backed by Open Source.
 
@@ -5727,8 +5768,6 @@ Source: https://docs.atomicstrata.ai/integrations/coding-agents/codex
 
 # Codex
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory integrates with Codex through the shared MCP server and a memory protocol skill that handles retrieval, durable writes, and handoff snapshots.
 
 ## Deployment targets
@@ -5753,8 +5792,6 @@ Source: https://docs.atomicstrata.ai/integrations/coding-agents/codex/cloud
 
 # Codex Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cloud deployment details for Codex are coming soon.
@@ -5768,8 +5805,6 @@ For the current local workflow, see [Codex Local](/integrations/coding-agents/co
 Source: https://docs.atomicstrata.ai/integrations/coding-agents/codex/local
 
 # Codex Local
-
-> Agent index: [llms.txt](/llms.txt)
 
 Give Codex persistent, cross-session memory backed by Open Source.
 
@@ -6034,8 +6069,6 @@ Source: https://docs.atomicstrata.ai/integrations/coding-agents/cursor
 
 # Cursor
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory supports Cursor today through a local MCP integration and Cursor rules.
 
 ## Available today: Local
@@ -6058,8 +6091,6 @@ Source: https://docs.atomicstrata.ai/integrations/coding-agents/cursor/cloud
 
 # Cursor Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cursor Cloud deployment details are coming soon. Local Cursor support is available today through the Atomic Memory MCP server and Cursor rules.
@@ -6073,8 +6104,6 @@ For the current local workflow, see [Cursor Local](/integrations/coding-agents/c
 Source: https://docs.atomicstrata.ai/integrations/coding-agents/cursor/local
 
 # Cursor Local
-
-> Agent index: [llms.txt](/llms.txt)
 
 Wire MCP manually after Hosted Cloud or Connected Local `am init`. Do **not** use `am integrate` on Hosted Cloud. See [CLI → Agent host MCP](/cli#agent-host-mcp-manual-install).
 
@@ -6288,8 +6317,6 @@ Source: https://docs.atomicstrata.ai/integrations/coding-agents/hermes
 
 # Hermes Agent
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory integrates with Hermes as a native Python memory provider. Unlike the MCP-backed coding-agent plugins, Hermes exposes lifecycle hooks directly to memory providers, so the Atomic Memory integration can participate in prefetch, turn sync, and session shutdown without routing through an MCP stdio process.
 
 The provider is backed by the published `atomicmemory` Python SDK, keeping Hermes-specific code focused on registration, lifecycle hooks, and tool schemas while memory semantics stay in the SDK.
@@ -6316,8 +6343,6 @@ Source: https://docs.atomicstrata.ai/integrations/coding-agents/hermes/cloud
 
 # Hermes Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cloud deployment details for Hermes are coming soon.
@@ -6331,8 +6356,6 @@ For the current self-managed workflow, see [Hermes Local](/integrations/coding-a
 Source: https://docs.atomicstrata.ai/integrations/coding-agents/hermes/local
 
 # Hermes Local
-
-> Agent index: [llms.txt](/llms.txt)
 
 Give Hermes Agent persistent, cross-session memory backed by Open Source. Unlike MCP-backed coding-agent plugins, Hermes uses a native Python memory provider that participates directly in prefetch, turn sync, and shutdown hooks. The published npm installer copies the provider into your Hermes profile; the provider then uses the published Atomic Memory Python SDK from the Hermes Python environment.
 
@@ -6533,8 +6556,6 @@ Source: https://docs.atomicstrata.ai/integrations/coding-agents/openclaw
 
 # OpenClaw
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory integrates with OpenClaw as a plugin and skill bundle backed by the same MCP server and SDK primitives used elsewhere in the platform.
 
 ## Deployment targets
@@ -6559,8 +6580,6 @@ Source: https://docs.atomicstrata.ai/integrations/coding-agents/openclaw/cloud
 
 # OpenClaw Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cloud deployment details for OpenClaw are coming soon.
@@ -6574,8 +6593,6 @@ For the current local workflow, see [OpenClaw Local](/integrations/coding-agents
 Source: https://docs.atomicstrata.ai/integrations/coding-agents/openclaw/local
 
 # OpenClaw Local
-
-> Agent index: [llms.txt](/llms.txt)
 
 Give OpenClaw persistent, cross-channel memory backed by Open Source. The plugin embeds the shared Atomic Memory MCP server in-process, registers four memory tools, and ships a skill bundle that teaches agents when to search, ingest, and write deterministic session snapshots.
 
@@ -6749,8 +6766,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/langchain-js
 
 # LangChain (JS)
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory provides LangChain JS helpers and agent tools around an injected Atomic Memory SDK client.
 
 ## Deployment targets
@@ -6775,8 +6790,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/langchain-js/cloud
 
 # LangChain (JS) Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cloud deployment details for the LangChain adapter are coming soon.
@@ -6790,8 +6803,6 @@ For the current local workflow, see [LangChain (JS) Local](/integrations/framewo
 Source: https://docs.atomicstrata.ai/integrations/frameworks/langchain-js/local
 
 # LangChain (JS) Local
-
-> Agent index: [llms.txt](/llms.txt)
 
 Open Source support for LangChain JS exposes durable semantic memory through helper functions and LangChain-native tools.
 
@@ -6875,8 +6886,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/langflow
 
 # Langflow
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory provides Langflow custom components that add durable semantic memory to visual AI workflows through the Python `atomicmemory` SDK.
 
 ## Deployment targets
@@ -6922,8 +6931,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/langflow/cloud
 
 # Langflow Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Hosted Langflow setup is not documented yet.
@@ -6946,8 +6953,6 @@ When you run Langflow separately from Core:
 Source: https://docs.atomicstrata.ai/integrations/frameworks/langflow/local
 
 # Langflow Local
-
-> Agent index: [llms.txt](/llms.txt)
 
 Add durable, cross-session memory to Langflow flows with Atomic Memory custom components.
 
@@ -7122,8 +7127,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/langgraph-js
 
 # LangGraph (JS)
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory provides LangGraph node factories that add durable retrieval and ingest beside graph-scoped checkpointers.
 
 ## Deployment targets
@@ -7148,8 +7151,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/langgraph-js/cloud
 
 # LangGraph (JS) Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cloud deployment details for the LangGraph adapter are coming soon.
@@ -7163,8 +7164,6 @@ For the current local workflow, see [LangGraph (JS) Local](/integrations/framewo
 Source: https://docs.atomicstrata.ai/integrations/frameworks/langgraph-js/local
 
 # LangGraph (JS) Local
-
-> Agent index: [llms.txt](/llms.txt)
 
 Open Source support for LangGraph JS provides durable semantic memory next to LangGraph's run-scoped checkpointers.
 
@@ -7244,8 +7243,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/mastra
 
 # Mastra
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory provides Mastra tools that map agent memory search and ingest onto Atomic Memory retrieval and ingest primitives.
 
 ## Deployment targets
@@ -7270,8 +7267,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/mastra/cloud
 
 # Mastra Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cloud deployment details for the Mastra adapter are coming soon.
@@ -7285,8 +7280,6 @@ For the current local workflow, see [Mastra Local](/integrations/frameworks/mast
 Source: https://docs.atomicstrata.ai/integrations/frameworks/mastra/local
 
 # Mastra Local
-
-> Agent index: [llms.txt](/llms.txt)
 
 Open Source support for Mastra exposes durable memory search and ingest as Mastra tools around your SDK `MemoryClient`.
 
@@ -7355,8 +7348,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/openai-agents
 
 # OpenAI Agents SDK
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory integrates with the OpenAI Agents SDK through an adapter that augments run input with memory and ingests completed turns back into durable storage.
 
 ## Deployment targets
@@ -7381,8 +7372,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/openai-agents/cloud
 
 # OpenAI Agents SDK Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cloud deployment details for the OpenAI Agents SDK adapter are coming soon.
@@ -7396,8 +7385,6 @@ For the current local workflow, see [OpenAI Agents SDK Local](/integrations/fram
 Source: https://docs.atomicstrata.ai/integrations/frameworks/openai-agents/local
 
 # OpenAI Agents SDK Local
-
-> Agent index: [llms.txt](/llms.txt)
 
 Give OpenAI Agents SDK applications persistent memory backed by Open Source. The adapter searches long-term memory before `run()`, injects retrieved context into model-visible input, and ingests the completed turn after the run finishes.
 
@@ -7571,8 +7558,6 @@ For source builds, adapter development, and local testing, see the [integration 
 Source: https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk
 
 # Vercel AI SDK
-
-> Agent index: [llms.txt](/llms.txt)
 
 Build a model call that can save and recall memory. Start with Vercel AI Gateway, then add result inspection, explicit configuration, and streaming. You can keep your existing model provider.
 
@@ -7865,8 +7850,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/cloud
 
 # Vercel AI SDK Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Configure your server-side memory client with the Cloud API endpoint and a project API key. Use the [memory tools guide](/integrations/frameworks/vercel-ai-sdk) for the complete initialized example and unreleased package status.
 
 ## Set server credentials
@@ -7920,8 +7903,6 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/local
 
 # Vercel AI SDK Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Connect your server-side AI SDK application to local Core. Use the [memory tools guide](/integrations/frameworks/vercel-ai-sdk) for installation status and the complete model-call example.
 
 ## Start Core
@@ -7964,8 +7945,6 @@ For direct SDK calls and provider configuration, see [SDK quickstart](/sdk/quick
 Source: https://docs.atomicstrata.ai/integrations/overview
 
 # Integrations
-
-> Agent index: [llms.txt](/llms.txt)
 
 Atomic Memory adds durable memory to coding agents, AI frameworks, and terminal workflows through the same provider-backed memory layer. Choose the host you use, install the integration, and point it at your Atomic Memory backend.
 
@@ -8081,8 +8060,6 @@ Source: https://docs.atomicstrata.ai/introduction
 
 # Atomic Memory, explained
 
-> Agent index: [llms.txt](/llms.txt)
-
 An AI model can use the words in its current context window. **Memory** lets your application carry useful context into the next conversation — deliberately, within the right boundary, and with a record you can inspect later.
 
 Atomic Memory is managed memory for that job. Your application writes a fact in the right scope, retrieves it for the next task, corrects it when it changes, and can inspect every step. You call an API; there is no engine to operate.
@@ -8150,8 +8127,6 @@ Source: https://docs.atomicstrata.ai/open-source/overview
 
 # Atomic Memory Open Source
 
-> Agent index: [llms.txt](/llms.txt)
-
 **Atomic Memory Open Source is the self-hosted alternative.** You run the Core engine yourself, on your own machine or your own infrastructure. You own the stack, the data, and every component, and you choose where each one runs.
 
 It implements the same memory model as the managed product: write a fact in the right scope, retrieve it for the next task, correct it when it changes, and inspect what happened. The difference is who operates it.
@@ -8192,8 +8167,6 @@ See [Cloud vs Open Source](/cloud-vs-open-source) for the side-by-side, or switc
 Source: https://docs.atomicstrata.ai/open-source/quickstart
 
 # Quickstart: run the engine yourself
-
-> Agent index: [llms.txt](/llms.txt)
 
 Public CLI release timing
 
@@ -8269,8 +8242,6 @@ You completed the smallest durable-memory loop: write a preference, retrieve it 
 Source: https://docs.atomicstrata.ai/platform/architecture
 
 # Architecture
-
-> Agent index: [llms.txt](/llms.txt)
 
 Open Source is a **standardized platform layer for AI memory**, not a monolithic service. The engine is split into five independently replaceable domains (Ingest, Search, CRUD, Lifecycle, Trust) that sit behind explicit TypeScript contracts. You can swap any one of them without touching the others, because each is reachable through a plain function signature over a shared `MemoryServiceDeps` bundle.
 
@@ -8547,8 +8518,6 @@ Source: https://docs.atomicstrata.ai/platform/artifact-storage
 
 # Artifact Storage
 
-> Agent index: [llms.txt](/llms.txt)
-
 Artifact storage is the optional raw-byte layer behind documents and storage artifacts. Memories, claims, embeddings, and search indexes still live in core's normal stores. Artifact storage is only about external files or raw bytes that a deployment wants to register, upload, verify, retrieve, or delete through Open Source.
 
 By default, core runs in **pointer-only** mode. That means Open Source can record artifact metadata and external URIs without storing the bytes itself. Managed storage providers such as `local_fs`, `s3`, and `filecoin` are enabled only when the operator opts in.
@@ -8693,8 +8662,6 @@ Do not confuse artifact storage providers with [embedding / LLM providers](/plat
 Source: https://docs.atomicstrata.ai/platform/composition
 
 # Composition
-
-> Agent index: [llms.txt](/llms.txt)
 
 Open Source has an **explicit composition root**, a single function, `createCoreRuntime`, that owns every piece of wiring between config, the Postgres pool, repositories, stores, and services. On top of that root, a three-seam design (`createCoreRuntime` → `createApp` → `bindEphemeral`) lets the same engine boot into production HTTP, in-process TypeScript, and ephemeral test harnesses **without forking code paths**. This is the property that makes Open Source usable as a platform layer and not just a server.
 
@@ -8952,8 +8919,6 @@ Source: https://docs.atomicstrata.ai/platform/consuming-core
 
 # Consuming atomicmemory-core
 
-> Agent index: [llms.txt](/llms.txt)
-
 `atomicmemory-core` can be used as a network service, embedded in a Node process, or booted as a containerized release target. Pick the path based on how much control you need over the runtime boundary.
 
 ## Choose a mode
@@ -9202,8 +9167,6 @@ Source: https://docs.atomicstrata.ai/platform/lessons
 
 # Lessons
 
-> Agent index: [llms.txt](/llms.txt)
-
 A **lesson** is a recorded failure pattern that Open Source has seen for a specific user - a prompt-injection attempt that was blocked, a low-trust source that tried to write a fact, a high-confidence contradiction that forced a SUPERSEDE/DELETE, or a memory the user explicitly flagged as wrong. Each lesson is stored with a vector embedding of the offending text, a severity, and provenance. Before any future retrieval runs for that user, the search pipeline embeds the query and asks: *"have I been burned by something like this before?"* If a match crosses the similarity threshold, the retrieval either annotates the response with a warning or - for `critical` matches - refuses to return anything.
 
 In other words: **lessons are the engine's long-term immune system.** They turn one-off bad inputs into durable per-user filters, without operator intervention.
@@ -9378,8 +9341,6 @@ await client.memory.lessons.delete(lessonId, userId);
 Source: https://docs.atomicstrata.ai/platform/observability
 
 # Observability
-
-> Agent index: [llms.txt](/llms.txt)
 
 Every Open Source retrieval emits a structured, stable observability payload describing *what happened*: which candidates came back from the index, which ones were packaged into the final context, and how the assembled block fit inside the token budget. This is not a debug log, it is a contract surface on the search response, safe to build dashboards, evals, and regression tests against.
 
@@ -9691,8 +9652,6 @@ If you need to answer "what happened on this one request?", use the response's `
 Source: https://docs.atomicstrata.ai/platform/providers
 
 # Providers
-
-> Agent index: [llms.txt](/llms.txt)
 
 Embeddings and LLM calls in Open Source are **pluggable providers behind single-method interfaces**. You pick OpenAI, Anthropic, Claude Code local auth, Google, Groq, Ollama, a local WASM model, or any OpenAI-compatible endpoint at deploy time via environment variables. Nothing above the provider boundary changes, no code, no imports, no service wiring.
 
@@ -10095,8 +10054,6 @@ Source: https://docs.atomicstrata.ai/platform/scope
 
 # Scope
 
-> Agent index: [llms.txt](/llms.txt)
-
 `MemoryScope` is Open Source's canonical read-path contract: a single tagged union that dispatches every search, expand, get, list, and delete between a **user-scoped** world (single human, personal memory) and a **workspace-scoped** world (multiple agents collaborating over shared and private memories, with SQL-enforced visibility).
 
 The scope is the security boundary. Routes parse it, the service layer dispatches on it, and the repository layer enforces it in SQL. There is no path that skips it.
@@ -10326,8 +10283,6 @@ The upshot is that scope is compose-at-the-edges. You don't configure "workspace
 Source: https://docs.atomicstrata.ai/platform/stores
 
 # Stores
-
-> Agent index: [llms.txt](/llms.txt)
 
 Open Source's storage layer is exposed as a family of **narrow, domain-facing store interfaces**, not a monolithic "repository" that every service has to import. Each consumer sees only the methods it actually uses, and every seam is a plain TypeScript interface you can re-implement against your own backend.
 
@@ -10606,8 +10561,6 @@ Source: https://docs.atomicstrata.ai/quickstart
 
 # Quickstart: give an assistant memory
 
-> Agent index: [llms.txt](/llms.txt)
-
 Public CLI release timing
 
 This quickstart assumes a cloud-first CLI where plain `am init` sets up Hosted Cloud. If `am init --help` does not list `--local`, the public installer still serves an older flow — use plain `am init` for Connected Local instead and see [Open Source Quickstart](/open-source/quickstart).
@@ -10719,8 +10672,6 @@ Source: https://docs.atomicstrata.ai/sdk/api/errors
 
 # Errors
 
-> Agent index: [llms.txt](/llms.txt)
-
 Memory provider operations use the `MemoryProviderError` hierarchy. Other SDK utilities use a separate `AtomicMemoryError` hierarchy. Catching `AtomicMemoryError` does not catch every memory provider failure.
 
 ## The hierarchy
@@ -10812,8 +10763,6 @@ For AI SDK calls, inspect `steps[].content` or `fullStream` for `tool-error` par
 Source: https://docs.atomicstrata.ai/sdk/api/memory-provider
 
 # MemoryProvider contract
-
-> Agent index: [llms.txt](/llms.txt)
 
 This is the authoring contract for anyone implementing a `MemoryProvider`. It describes **what you owe the SDK** when you plug a backend in, not the full type surface (for that, see the [reference overview](/sdk/api/overview)).
 
@@ -10907,8 +10856,6 @@ Source: https://docs.atomicstrata.ai/sdk/api/overview
 
 # Reference overview
 
-> Agent index: [llms.txt](/llms.txt)
-
 The SDK's reference documentation comes in two shapes: **hand-written** contract pages (here, under `API Reference`) and **generated** type / method docs produced from the SDK's source.
 
 ## What lives here
@@ -10945,8 +10892,6 @@ Every concept page that mentions a method or type is meant to link into the gene
 Source: https://docs.atomicstrata.ai/sdk/concepts/architecture
 
 # Architecture
-
-> Agent index: [llms.txt](/llms.txt)
 
 `MemoryClient` is a layered dispatcher. Application code talks to a single class; under the hood, routing and backend calls are separate concerns that compose cleanly.
 
@@ -10985,8 +10930,6 @@ Search follows the same shape. Every operation on `MemoryClient` delegates to `M
 Source: https://docs.atomicstrata.ai/sdk/concepts/capabilities
 
 # Capabilities
-
-> Agent index: [llms.txt](/llms.txt)
 
 Not every memory backend supports every operation. `atomicmemory-core` ships context packaging and temporal search; Mem0 supports neither; Hindsight supports packaging and reflection but not temporal search. A custom provider you write might support neither. The SDK's design is to make these differences **runtime-queryable** rather than baked into types, so the same application code can target any configured backend.
 
@@ -11062,8 +11005,6 @@ Source: https://docs.atomicstrata.ai/sdk/concepts/embeddings
 
 # Embeddings
 
-> Agent index: [llms.txt](/llms.txt)
-
 The SDK ships **local** embedding generation through `@huggingface/transformers`. Applications can embed text in the browser, in a worker, or in Node, no API calls, no round trip, no per-token cost.
 
 This is the `/embedding` subpath export. It's independent of `MemoryClient`; the top-level client does not use the embedding module directly (backends embed server-side). The `EmbeddingGenerator` exists for apps that want client-side semantic search over their own data.
@@ -11122,8 +11063,6 @@ If you're using `MemoryClient` with `atomicmemory-core`, Mem0, or Hindsight, you
 Source: https://docs.atomicstrata.ai/sdk/concepts/provider-model
 
 # Memory providers
-
-> Agent index: [llms.txt](/llms.txt)
 
 The provider model is what makes `MemoryClient` backend-agnostic. It has three pieces: an interface every backend implements, a registry the client consults at init time, and an extension system for backend-specific capabilities.
 
@@ -11185,8 +11124,6 @@ On this page "provider" means a **memory backend**, a concrete implementation of
 Source: https://docs.atomicstrata.ai/sdk/concepts/scopes-and-identity
 
 # Scopes and identity
-
-> Agent index: [llms.txt](/llms.txt)
 
 Memory requests carry a `scope`. The active provider determines which scope fields it supports and how it maps them to backend requests. The generic type alone does not establish isolation.
 
@@ -11253,8 +11190,6 @@ Other providers can support different scope dimensions. Check the provider's doc
 Source: https://docs.atomicstrata.ai/sdk/concepts/storage-adapters
 
 # Storage adapters
-
-> Agent index: [llms.txt](/llms.txt)
 
 This page describes the SDK's client-side key/value storage adapters. It is not the artifact-storage API used for raw documents, S3, or Filecoin. For that server-backed artifact workflow, see [Artifact storage](/sdk/guides/artifact-storage).
 
@@ -11361,8 +11296,6 @@ All of this is opt-out, not opt-in. Applications that want stricter failure sema
 Source: https://docs.atomicstrata.ai/sdk/guides/artifact-storage
 
 # Artifact Storage
-
-> Agent index: [llms.txt](/llms.txt)
 
 The SDKs expose core's artifact-storage API for applications that need to register external files or upload raw bytes. This is separate from memory ingest/search. Artifact storage is optional on the server: pointer artifacts work without a managed backend, while managed uploads require core to run with `RAW_STORAGE_MODE=managed_blob`.
 
@@ -11514,8 +11447,6 @@ Source: https://docs.atomicstrata.ai/sdk/guides/atomicmemory-backend
 
 # Using the atomicmemory backend
 
-> Agent index: [llms.txt](/llms.txt)
-
 `AtomicMemoryProvider` is the SDK's HTTP client for [atomicmemory-core](/introduction). It ships with the SDK and is the default backend when you configure `default: 'atomicmemory'`.
 
 ## Wire it up
@@ -11630,8 +11561,6 @@ Source: https://docs.atomicstrata.ai/sdk/guides/browser-helpers
 
 # Browser entry
 
-> Agent index: [llms.txt](/llms.txt)
-
 The SDK ships a slim entry point for applications that run in the browser against a backend-hosted memory engine. This guide covers what that entry exports and when to reach for it over the root package.
 
 ## The ./browser subpath
@@ -11672,8 +11601,6 @@ The SDK does **not** ship a `ChromeStorageAdapter`. If you want to back storage 
 Source: https://docs.atomicstrata.ai/sdk/guides/browser-primitives
 
 # Browser primitives
-
-> Agent index: [llms.txt](/llms.txt)
 
 note
 
@@ -11782,8 +11709,6 @@ Both modes are legitimate. Pick the one that matches the constraint.
 Source: https://docs.atomicstrata.ai/sdk/guides/custom-provider
 
 # Writing a custom provider
-
-> Agent index: [llms.txt](/llms.txt)
 
 The provider interface is deliberately small. If you want to back `MemoryClient` with something other than the shipped backends (`atomicmemory-core`, Mem0, Hindsight, llmwiki), an internal memory service, a Pinecone-fronted store, a SQLite-over-disk prototype, you write a `MemoryProvider` and register it. Application code keeps calling the same client methods.
 
@@ -11912,8 +11837,6 @@ Source: https://docs.atomicstrata.ai/sdk/guides/hindsight-backend
 
 # Using the Hindsight backend
 
-> Agent index: [llms.txt](/llms.txt)
-
 `HindsightProvider` is the SDK's HTTP client for [Hindsight](https://github.com/vectorize-io/hindsight), Vectorize's memory engine built around per-user memory *banks* with retain, recall, and reflect operations. It works with Hindsight Cloud or a self-hosted Hindsight server.
 
 > **Support status.** Hindsight compatibility is available for core operations plus packaging, reflection, and health. Prefer `atomicmemory-core` when you need Open Source-specific capabilities such as temporal search, versioning, audit trails, lessons, and runtime config.
@@ -12016,8 +11939,6 @@ For greenfield deployments where temporal queries, versioning, and verbatim stor
 Source: https://docs.atomicstrata.ai/sdk/guides/llmwiki-backend
 
 # Using the llmwiki backends
-
-> Agent index: [llms.txt](/llms.txt)
 
 `@atomicmemory/llmwiki` connects Open Source to [llm-wiki-compiler](https://github.com/atomicstrata/llm-wiki-compiler) (llmwiki), which compiles raw sources into an interlinked markdown wiki. Unlike the single-client Mem0 and Hindsight backends, the llmwiki integration is **three distinct paths** - pick by what you need:
 
@@ -12139,8 +12060,6 @@ Source: https://docs.atomicstrata.ai/sdk/guides/mem0-backend
 
 # Using the Mem0 backend
 
-> Agent index: [llms.txt](/llms.txt)
-
 `Mem0Provider` is the SDK's HTTP client for [Mem0](https://mem0.ai). It demonstrates the backend-agnostic design in practice: the same client, the same methods, a different engine behind the interface.
 
 > **Support status.** Mem0 compatibility is available for core operations. Prefer `atomicmemory-core` when you need Open Source-specific capabilities such as packaging, temporal search, versioning, audit trails, lessons, and runtime config.
@@ -12207,8 +12126,6 @@ For greenfield deployments where packaging, temporal queries, and versioning mat
 Source: https://docs.atomicstrata.ai/sdk/guides/nodejs-server
 
 # Node.js / server-side
-
-> Agent index: [llms.txt](/llms.txt)
 
 Using the SDK server-side is supported, the package is ESM + CJS, has no browser-only code on its critical path, and the subpath storage primitives run anywhere Node does.
 
@@ -12294,8 +12211,6 @@ Validating `req.params.userId` against the authenticated session is a load-beari
 Source: https://docs.atomicstrata.ai/sdk/guides/swapping-backends
 
 # Swapping backends
-
-> Agent index: [llms.txt](/llms.txt)
 
 The SDK's provider architecture makes the **capability** of swapping backends real; this guide covers the operational story.
 
@@ -12396,8 +12311,6 @@ If your migration job crashes, resume by finding the last successfully-migrated 
 Source: https://docs.atomicstrata.ai/sdk/overview
 
 # SDK Overview
-
-> Agent index: [llms.txt](/llms.txt)
 
 A TypeScript client for memory and artifact storage, pluggable across backends.
 
@@ -12509,8 +12422,6 @@ import { MemoryClient } from '@atomicmemory/sdk/browser';
 Source: https://docs.atomicstrata.ai/sdk/python
 
 # Python SDK
-
-> Agent index: [llms.txt](/llms.txt)
 
 The [`atomicmemory` package on PyPI](https://pypi.org/project/atomicmemory/) is a Python port of the TypeScript SDK. It mirrors the public surface 1:1, so everything in this section's Concepts and Guides applies; this page covers the Python dialect: Pydantic models, `httpx` sync and async clients, snake\_case method names, and context-manager lifecycles.
 
@@ -12629,8 +12540,6 @@ The [provider model](/sdk/concepts/provider-model) and [scopes and identity](/sd
 Source: https://docs.atomicstrata.ai/sdk/quickstart
 
 # SDK quickstart
-
-> Agent index: [llms.txt](/llms.txt)
 
 Save a preference, then retrieve it with `MemoryClient`. Start with the smallest Cloud setup, then configure a local backend or multiple providers.
 

@@ -1,7 +1,5 @@
 # Expand a list of memory IDs into full objects.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `expandMemories` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/expand`

@@ -1,7 +1,5 @@
 # Embeddings
 
-> Agent index: [llms.txt](/llms.txt)
-
 The SDK ships **local** embedding generation through `@huggingface/transformers`. Applications can embed text in the browser, in a worker, or in Node, no API calls, no round trip, no per-token cost.
 
 This is the `/embedding` subpath export. It's independent of `MemoryClient`; the top-level client does not use the embedding module directly (backends embed server-side). The `EmbeddingGenerator` exists for apps that want client-side semantic search over their own data.

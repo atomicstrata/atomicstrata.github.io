@@ -1,7 +1,5 @@
 # Delete one allowed disposable test scope.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `deleteAdminScope` from the vendored `atomicmemory-core` spec.
 
 **DELETE** `/v1/admin/scope`

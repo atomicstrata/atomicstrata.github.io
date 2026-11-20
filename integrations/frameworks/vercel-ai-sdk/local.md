@@ -1,7 +1,5 @@
 # Vercel AI SDK Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Connect your server-side AI SDK application to local Core. Use the [memory tools guide](/integrations/frameworks/vercel-ai-sdk) for installation status and the complete model-call example.
 
 ## Start Core

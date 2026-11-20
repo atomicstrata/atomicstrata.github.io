@@ -1,7 +1,5 @@
 # The Dashboard
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Dashboard** is the first thing you see when you open a project. It answers three questions at a glance: what is stored, how do I connect, and what happened recently. For a **Cloud** project it doubles as the activation path - get a key, wire up a tool, then confirm the traffic lands.
 
 ## What it does

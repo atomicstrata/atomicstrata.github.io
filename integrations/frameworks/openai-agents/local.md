@@ -1,7 +1,5 @@
 # OpenAI Agents SDK Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Give OpenAI Agents SDK applications persistent memory backed by Open Source. The adapter searches long-term memory before `run()`, injects retrieved context into model-visible input, and ingests the completed turn after the run finishes.
 
 Already ran am init?

@@ -1,7 +1,5 @@
 # Stores
 
-> Agent index: [llms.txt](/llms.txt)
-
 Open Source's storage layer is exposed as a family of **narrow, domain-facing store interfaces**, not a monolithic "repository" that every service has to import. Each consumer sees only the methods it actually uses, and every seam is a plain TypeScript interface you can re-implement against your own backend.
 
 That is the point of the platform layer: the engine's business logic depends on `MemoryStore`, `SearchStore`, `ClaimStore`, `EntityStore`, `EpisodeStore`, and friends, never on a Postgres pool. If you want to run the same services on a different database, a different vector backend, or an in-memory mock for tests, you implement the interfaces. Nothing above the store layer changes.

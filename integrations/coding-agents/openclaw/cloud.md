@@ -1,7 +1,5 @@
 # OpenClaw Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Coming Soon
 
 Cloud deployment details for OpenClaw are coming soon.

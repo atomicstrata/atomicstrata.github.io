@@ -1,7 +1,5 @@
 # Register a pointer-only document.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `registerDocument` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/documents`

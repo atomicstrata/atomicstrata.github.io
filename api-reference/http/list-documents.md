@@ -1,7 +1,5 @@
 # List active documents for a user, optionally filtered by source_site.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listDocuments` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/documents/list`

@@ -1,7 +1,5 @@
 # How memory works
 
-> Agent index: [llms.txt](/llms.txt)
-
 **Outcome:** understand what Atomic Memory stores, how it retrieves useful context, and how you correct a memory without losing its history.
 
 **Prerequisite:** finish the [Quickstart](/quickstart), or read its short write-and-retrieve loop first.

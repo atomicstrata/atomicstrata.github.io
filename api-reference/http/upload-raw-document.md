@@ -1,7 +1,5 @@
 # Upload managed raw bytes for a registered document.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `uploadRawDocument` from the vendored `atomicmemory-core` spec.
 
 **PUT** `/v1/documents/{id}/raw`

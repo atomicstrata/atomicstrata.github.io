@@ -1,7 +1,5 @@
 # Composition
 
-> Agent index: [llms.txt](/llms.txt)
-
 Open Source has an **explicit composition root**, a single function, `createCoreRuntime`, that owns every piece of wiring between config, the Postgres pool, repositories, stores, and services. On top of that root, a three-seam design (`createCoreRuntime` → `createApp` → `bindEphemeral`) lets the same engine boot into production HTTP, in-process TypeScript, and ephemeral test harnesses **without forking code paths**. This is the property that makes Open Source usable as a platform layer and not just a server.
 
 This page shows what each seam does, how they compose, and why this shape is a differentiator when you look at the alternatives.

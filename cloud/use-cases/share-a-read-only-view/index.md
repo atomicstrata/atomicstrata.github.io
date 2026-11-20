@@ -1,7 +1,5 @@
 # Share a read-only memory view
 
-> Agent index: [llms.txt](/llms.txt)
-
 Sometimes the people who most want to see what your assistant remembers are the ones who shouldn't have a console login. The public share view renders a read-only memory list that needs no sign-in and locks every path out of itself.
 
 ## The problem

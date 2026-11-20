@@ -1,7 +1,5 @@
 # Report a new lesson.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `reportLesson` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/lessons/report`

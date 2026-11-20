@@ -1,7 +1,5 @@
 # Codex Local
 
-> Agent index: [llms.txt](/llms.txt)
-
 Give Codex persistent, cross-session memory backed by Open Source.
 
 Wire MCP manually after Hosted Cloud or Connected Local `am init`. Do **not** use `am integrate` on Hosted Cloud. See [CLI → Agent host MCP](/cli#agent-host-mcp-manual-install).

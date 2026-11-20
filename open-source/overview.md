@@ -1,7 +1,5 @@
 # Atomic Memory Open Source
 
-> Agent index: [llms.txt](/llms.txt)
-
 **Atomic Memory Open Source is the self-hosted alternative.** You run the Core engine yourself, on your own machine or your own infrastructure. You own the stack, the data, and every component, and you choose where each one runs.
 
 It implements the same memory model as the managed product: write a fact in the right scope, retrieve it for the next task, correct it when it changes, and inspect what happened. The difference is who operates it.

@@ -1,7 +1,5 @@
 # Fetch a single memory by UUID.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getMemory` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/{id}`

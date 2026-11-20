@@ -1,7 +1,5 @@
 # Look up the trust level for a (user, agent) pair.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getAgentTrust` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/agents/trust`

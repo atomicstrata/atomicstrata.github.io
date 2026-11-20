@@ -1,7 +1,5 @@
 # Redeem a coupon
 
-> Agent index: [llms.txt](/llms.txt)
-
 Redeem a coupon from Billing to activate its plan benefit for your workspace. You need an AtomicMemory account and an admin role in the workspace that receives the benefit. If you open a shared coupon link before creating an account, the code stays with you through signup and normal workspace setup. You still review and explicitly redeem the benefit afterward.
 
 ## Redeem your code

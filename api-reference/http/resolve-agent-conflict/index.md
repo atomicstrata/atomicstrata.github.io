@@ -1,7 +1,5 @@
 # Resolve a specific conflict with one of the three enum variants.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `resolveAgentConflict` from the vendored `atomicmemory-core` spec.
 
 **PUT** `/v1/agents/conflicts/{id}/resolve`

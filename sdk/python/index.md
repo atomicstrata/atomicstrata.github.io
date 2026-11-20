@@ -1,7 +1,5 @@
 # Python SDK
 
-> Agent index: [llms.txt](/llms.txt)
-
 The [`atomicmemory` package on PyPI](https://pypi.org/project/atomicmemory/) is a Python port of the TypeScript SDK. It mirrors the public surface 1:1, so everything in this section's Concepts and Guides applies; this page covers the Python dialect: Pydantic models, `httpx` sync and async clients, snake\_case method names, and context-manager lifecycles.
 
 ## Install

@@ -1,7 +1,5 @@
 # Deletion & retention by scope
 
-> Agent index: [llms.txt](/llms.txt)
-
 When someone asks to be forgotten, you need to remove their memory - and only theirs. Atomic Memory partitions memory by scope, so personal, user-scoped facts can be deleted without touching the shared context your team relies on.
 
 ## The problem

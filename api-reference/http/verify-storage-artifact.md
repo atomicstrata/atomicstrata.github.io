@@ -1,7 +1,5 @@
 # Run the backend's verification (head-probe in v1).
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `verifyStorageArtifact` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/storage/artifacts/{id}/verify`

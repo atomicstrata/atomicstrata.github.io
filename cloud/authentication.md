@@ -1,7 +1,5 @@
 # Authentication
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory and Core each authenticate requests differently. The console labels the two project types **Local** and **Cloud**; this page calls them **Connected Local** (Core running on your machine, connected to the console) and **Atomic Memory** (fully managed hosting) once, then uses the shorter **Local**/**Cloud** labels below. Use the right credential for the surface you're calling — mixing them returns `401`.
 
 Callers

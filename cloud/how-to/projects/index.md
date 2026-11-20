@@ -1,7 +1,5 @@
 # Projects
 
-> Agent index: [llms.txt](/llms.txt)
-
 **Projects** hold your memory layer. Every memory, API key, trace, and usage record belongs to exactly one project, and every project belongs to an Organization. The Projects page is where you create them and open a project's Overview.
 
 ## What it does

@@ -1,7 +1,5 @@
 # Recent mutations for a user, limit-bounded.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getRecentAudit` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/audit/recent`

@@ -1,7 +1,5 @@
 # Consuming atomicmemory-core
 
-> Agent index: [llms.txt](/llms.txt)
-
 `atomicmemory-core` can be used as a network service, embedded in a Node process, or booted as a containerized release target. Pick the path based on how much control you need over the runtime boundary.
 
 ## Choose a mode

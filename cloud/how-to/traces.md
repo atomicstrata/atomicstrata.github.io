@@ -1,7 +1,5 @@
 # Understanding Traces
 
-> Agent index: [llms.txt](/llms.txt)
-
 The **Traces** page records what the memory layer did on every request your application made. Each retrieval, mutation, and package call becomes an inspectable **trace** - the memories it touched, the decision it reached, and the payload it returned.
 
 ## What it does

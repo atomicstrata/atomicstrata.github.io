@@ -1,7 +1,5 @@
 # Using the llmwiki backends
 
-> Agent index: [llms.txt](/llms.txt)
-
 `@atomicmemory/llmwiki` connects Open Source to [llm-wiki-compiler](https://github.com/atomicstrata/llm-wiki-compiler) (llmwiki), which compiles raw sources into an interlinked markdown wiki. Unlike the single-client Mem0 and Hindsight backends, the llmwiki integration is **three distinct paths** - pick by what you need:
 
 | Path | What it does | Writable? |

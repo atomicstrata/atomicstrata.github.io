@@ -1,7 +1,5 @@
 # MemoryProvider contract
 
-> Agent index: [llms.txt](/llms.txt)
-
 This is the authoring contract for anyone implementing a `MemoryProvider`. It describes **what you owe the SDK** when you plug a backend in, not the full type surface (for that, see the [reference overview](/sdk/api/overview)).
 
 ## Core obligations

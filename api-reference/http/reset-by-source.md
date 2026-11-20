@@ -1,7 +1,5 @@
 # Delete all memories for a given user + source_site.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `resetBySource` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/reset-source`

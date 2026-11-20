@@ -1,7 +1,5 @@
 # Read the raw bytes for a managed artifact.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getStorageArtifactContent` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/storage/artifacts/{id}/content`

@@ -1,7 +1,5 @@
 # Register a pointer artifact or upload a managed artifact.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `putStorageArtifact` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/storage/artifacts`

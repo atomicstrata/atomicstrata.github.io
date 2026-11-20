@@ -1,7 +1,5 @@
 # Langflow
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory provides Langflow custom components that add durable semantic memory to visual AI workflows through the Python `atomicmemory` SDK.
 
 ## Deployment targets

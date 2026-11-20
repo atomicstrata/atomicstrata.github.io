@@ -1,7 +1,5 @@
 # Aggregate memory statistics for a user.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getStats` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/memories/stats`

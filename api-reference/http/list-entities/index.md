@@ -1,7 +1,5 @@
 # List all entities with memory counts.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `listEntities` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/entities`

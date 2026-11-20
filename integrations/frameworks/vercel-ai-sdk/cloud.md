@@ -1,7 +1,5 @@
 # Vercel AI SDK Cloud
 
-> Agent index: [llms.txt](/llms.txt)
-
 Configure your server-side memory client with the Cloud API endpoint and a project API key. Use the [memory tools guide](/integrations/frameworks/vercel-ai-sdk) for the complete initialized example and unreleased package status.
 
 ## Set server credentials

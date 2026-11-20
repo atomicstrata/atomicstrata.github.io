@@ -1,7 +1,5 @@
 # OpenAPI Spec
 
-> Agent index: [llms.txt](/llms.txt)
-
 Download the canonical Open Source Core OpenAPI document:
 
 [

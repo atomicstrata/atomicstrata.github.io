@@ -1,7 +1,5 @@
 # Browser entry
 
-> Agent index: [llms.txt](/llms.txt)
-
 The SDK ships a slim entry point for applications that run in the browser against a backend-hosted memory engine. This guide covers what that entry exports and when to reach for it over the root package.
 
 ## The ./browser subpath

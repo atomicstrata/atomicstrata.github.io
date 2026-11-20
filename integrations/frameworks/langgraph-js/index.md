@@ -1,7 +1,5 @@
 # LangGraph (JS)
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory provides LangGraph node factories that add durable retrieval and ingest beside graph-scoped checkpointers.
 
 ## Deployment targets

@@ -1,7 +1,5 @@
 # Chunk + embed text for a registered document.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `indexDocument` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/documents/{id}/index`

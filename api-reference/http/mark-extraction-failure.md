@@ -1,7 +1,5 @@
 # Mark the document as extraction-failed.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `markExtractionFailure` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/documents/{id}/extraction-failure`

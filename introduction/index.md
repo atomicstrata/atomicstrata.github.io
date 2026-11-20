@@ -1,7 +1,5 @@
 # Atomic Memory, explained
 
-> Agent index: [llms.txt](/llms.txt)
-
 An AI model can use the words in its current context window. **Memory** lets your application carry useful context into the next conversation — deliberately, within the right boundary, and with a record you can inspect later.
 
 Atomic Memory is managed memory for that job. Your application writes a fact in the right scope, retrieves it for the next task, corrects it when it changes, and can inspect every step. You call an API; there is no engine to operate.

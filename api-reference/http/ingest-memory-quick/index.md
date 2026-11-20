@@ -1,7 +1,5 @@
 # Quick ingest (storeVerbatim when skip_extraction=true).
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `ingestMemoryQuick` from the vendored `atomicmemory-core` spec.
 
 **POST** `/v1/memories/ingest/quick`

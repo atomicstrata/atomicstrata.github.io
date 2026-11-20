@@ -1,7 +1,5 @@
 # Cursor
 
-> Agent index: [llms.txt](/llms.txt)
-
 Atomic Memory supports Cursor today through a local MCP integration and Cursor rules.
 
 ## Available today: Local

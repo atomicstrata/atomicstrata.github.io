@@ -1,7 +1,5 @@
 # Get the mutation history of a single memory record.
 
-> Agent index: [llms.txt](/llms.txt)
-
 Mirrors OpenAPI operation `getMemoryHistory` from the vendored `atomicmemory-core` spec.
 
 **GET** `/v1/entities/{entity_type}/{entity_id}/memories/{memory_id}/history`

@@ -1,7 +1,5 @@
 # SDK quickstart
 
-> Agent index: [llms.txt](/llms.txt)
-
 Save a preference, then retrieve it with `MemoryClient`. Start with the smallest Cloud setup, then configure a local backend or multiple providers.
 
 ## Prerequisites

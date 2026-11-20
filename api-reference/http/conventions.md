@@ -1,7 +1,5 @@
 # Conventions
 
-> Agent index: [llms.txt](/llms.txt)
-
 General conventions that apply across every `/v1/memories/*` and `/v1/agents/*` route. Per-endpoint request/response details live on the generated pages in the HTTP API section.
 
 ## Request and response format
