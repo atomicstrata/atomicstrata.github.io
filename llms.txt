@@ -120,9 +120,10 @@
 - [OpenAI Agents SDK](https://docs.atomicstrata.ai/integrations/frameworks/openai-agents.md): Atomic Memory integrates with the OpenAI Agents SDK through an adapter that augments run input with memory and ingests completed turns back into durable storage.
 - [OpenAI Agents SDK Cloud](https://docs.atomicstrata.ai/integrations/frameworks/openai-agents/cloud.md): Cloud deployment details for the OpenAI Agents SDK adapter are coming soon.
 - [OpenAI Agents SDK Local](https://docs.atomicstrata.ai/integrations/frameworks/openai-agents/local.md): Give OpenAI Agents SDK applications persistent memory backed by Open Source.
-- [Vercel AI SDK](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk.md): Add memory to an existing AI SDK app.
-- [Vercel AI SDK Cloud](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/cloud.md): Use a Cloud project API key to connect the same memory tools to Hosted Cloud.
-- [Vercel AI SDK Local](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/local.md): Connect your server-side AI SDK application to local Core.
+- [Vercel AI SDK](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk.md): Give your AI SDK app access to each user's saved memory.
+- [Vercel AI SDK Cloud](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/cloud.md): Set ATOMICMEMORYAPIKEY to your Cloud project key in the server environment:
+- [Vercel AI SDK Local](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/local.md): Store memory in local Core and keep the AI SDK model provider you already use.
+- [Vercel AI SDK tool reference](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/reference.md): Use this page for a full save-and-recall example, tool results, and error handling.
 - [Integrations](https://docs.atomicstrata.ai/integrations/overview.md): Atomic Memory adds durable memory to coding agents, AI frameworks, and terminal workflows through the same provider-backed memory layer.
 
 ## API Reference
