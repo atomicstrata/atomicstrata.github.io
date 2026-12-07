@@ -54,9 +54,10 @@ async function migrate(
     const page = await source.list({ scope, limit: 100, cursor });
     for (const record of page.memories) {
       await target.ingest({
-        mode: 'memory',
+        mode: 'verbatim',
         content: record.content,
         kind: record.kind,
+        contentClass: 'summary',
         metadata: record.metadata,
         scope,
         provenance: { source: 'migration' },

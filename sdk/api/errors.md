@@ -73,7 +73,7 @@ Memory provider errors carry `name`, `message`, `provider`, and `operation`, wit
 
 ## Cancellation and ingest responses
 
-The SDK 1.1.2 changes required by the unreleased [Vercel AI SDK tools](/integrations/frameworks/vercel-ai-sdk) add per-call cancellation to ingest and search. The AtomicMemory provider forwards the caller's abort signal and combines it with its timeout. This does not promise cancellation support for every provider.
+SDK 1.1.2 adds per-call cancellation to ingest and search, including calls from the [Vercel AI SDK tools](/integrations/frameworks/vercel-ai-sdk). The AtomicMemory provider forwards the caller's abort signal and combines it with its timeout. This does not promise cancellation support for every provider.
 
 Cancellation is not rollback. A backend write that completed before cancellation can remain stored. An unexpected HTTP 202 ingest response is rejected rather than mapped to empty ID arrays. Even a normal ingest result is not a terminal commit receipt or a completed-correction guarantee.
 

@@ -44,3 +44,4 @@ Open your Cloud project in the console under **Memories** and confirm the migrat
 -   [Atomic Memory CLI](/cli) — full command reference, including migration
 -   [Project Settings](/cloud/how-to/settings) — where a Cloud project's own data export lives
 -   [Troubleshooting](/cloud/troubleshooting) — Core and Cloud connection problems
+-   [Migrate from Mem0 to Atomic Memory](/cloud/how-to/migrate-from-mem0), copy memories from Mem0 Platform with a migration script

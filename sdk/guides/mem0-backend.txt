@@ -57,4 +57,5 @@ For greenfield deployments where packaging, temporal queries, and versioning mat
 ## Next
 
 -   [Swapping backends](/sdk/guides/swapping-backends), migrating memories between providers
+-   [Migrate from Mem0 to Atomic Memory](/cloud/how-to/migrate-from-mem0), a tested script that copies Mem0 Platform memories into Atomic Memory
 -   [Capabilities](/sdk/concepts/capabilities), the runtime contract that makes provider differences safe

@@ -43,7 +43,7 @@ await memory.initialize();
 const scope = { user: 'demo-user' };
 ```
 
-This is the smallest currently supported Cloud configuration. The SDK still requires `apiUrl` and does not automatically read the environment key. `new MemoryClient()` without configuration is not supported yet.
+With SDK 1.1.2 or later, you can also use `new MemoryClient()` in Node to use the Cloud URL and read `ATOMICMEMORY_API_KEY` from the server environment. Keep local tokens in `CORE_API_KEY` and use [explicit local configuration](#configure-a-local-backend).
 
 With one configured provider, it becomes the default. You do not need `defaultProvider`. `demo-user` is for this single-user example; use your authenticated server user in an application.
 
@@ -166,7 +166,7 @@ Your application decides which conversations may be saved. For verbatim records 
 
 ## What next
 
--   Let a model choose when to search and save with [Vercel AI SDK memory tools](/integrations/frameworks/vercel-ai-sdk). Check the unreleased-package notice before installation.
+-   Let a model choose when to search and save with [Vercel AI SDK memory tools](/integrations/frameworks/vercel-ai-sdk).
 -   Handle provider failures with [SDK errors](/sdk/api/errors).
 -   Use `AtomicMemoryClient` for [artifact storage](/sdk/guides/artifact-storage). Its Filecoin paths require Node.js 24 or newer.
 -   Look up other operations in the [API reference](/sdk/api/overview).

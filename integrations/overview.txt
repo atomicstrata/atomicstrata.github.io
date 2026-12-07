@@ -51,7 +51,7 @@ Atomic Memoryhosted or self-hosted
 
 | Integration | Best for | Status | Docs |
 | --- | --- | --- | --- |
-| Vercel AI SDK | User-scoped search and ingest tools for `generateText` and `streamText`, plus opt-in retrieval and ingest helpers. | `@atomicmemory/vercel-ai-sdk`: implemented, publish pending. | [Overview](/integrations/frameworks/vercel-ai-sdk) · [Local](/integrations/frameworks/vercel-ai-sdk/local) · [Cloud](/integrations/frameworks/vercel-ai-sdk/cloud) |
+| Vercel AI SDK | User-scoped search and ingest tools for `generateText` and `streamText` with Cloud or local Core, plus opt-in retrieval and ingest helpers. | `@atomicmemory/vercel-ai` (npm); `/tools` available in `0.2.0` and later. | [Overview](/integrations/frameworks/vercel-ai-sdk) · [Local](/integrations/frameworks/vercel-ai-sdk/local) · [Cloud](/integrations/frameworks/vercel-ai-sdk/cloud) |
 | OpenAI Agents SDK | Memory-aware `run()` flows and optional function tools. | Published; hosted mode planned. | [Overview](/integrations/frameworks/openai-agents) · [Local](/integrations/frameworks/openai-agents/local) |
 | LangChain (JS) | Memory search/ingest tools and helper functions around an injected SDK client. | Published; hosted mode planned. | [Overview](/integrations/frameworks/langchain-js) · [Local](/integrations/frameworks/langchain-js/local) |
 | Langflow | Custom visual-flow components for explicit store, prompt-ready search context, read-only chat memory, and scoped deletion. | Published; hosted mode planned. | [Overview](/integrations/frameworks/langflow) · [Local](/integrations/frameworks/langflow/local) |

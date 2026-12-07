@@ -1,46 +1,26 @@
 # Vercel AI SDK Cloud
 
-Configure your server-side memory client with the Cloud API endpoint and a project API key. Use the [memory tools guide](/integrations/frameworks/vercel-ai-sdk) for the complete initialized example and unreleased package status.
+Use a [Cloud project API key](/cloud/how-to/api-keys) to connect the same memory tools to Hosted Cloud. The key identifies the project. Bind the tools to the user ID from your authenticated server session on every request.
 
-## Set server credentials
+## Connect to your Cloud project
 
-Create a Cloud project API key through [Managing API keys](/cloud/how-to/api-keys). Configure your application's server environment:
+Follow the [quickstart for an existing AI SDK app](/integrations/frameworks/vercel-ai-sdk#add-memory-to-an-existing-model-call). For the [standalone save-and-recall walkthrough](/integrations/frameworks/vercel-ai-sdk#run-a-tool-enabled-model-call), create this server-side `.env` instead of the local Core settings:
 
-```bash
-export ATOMICMEMORY_API_KEY='<your Cloud amc_ project key>'
-export AI_GATEWAY_API_KEY='<your Vercel AI Gateway key>'
+```dotenv
+ATOMICMEMORY_API_KEY=<your Cloud project key>
+AI_GATEWAY_API_KEY=<your Vercel AI Gateway key>
 ```
 
-Do not use a Core token at this endpoint. Keep the project key out of browser bundles. The SDK uses the values you pass to its configuration. It does not read an init-managed CLI profile for you. See [Authentication](/cloud/authentication).
-
-Use this client setup before constructing the tools:
+In `memory-tools.mts`, keep the `createMemory` import and replace the `coreKey` check and local connection with:
 
 ```ts
-import { MemoryClient } from '@atomicmemory/sdk';
-
-const memory = new MemoryClient({
-	providers: {
-		atomicmemory: {
-			apiUrl: 'https://api.atomicstrata.ai',
-			apiKey: process.env.ATOMICMEMORY_API_KEY!,
-		},
-	},
-});
-await memory.initialize();
+const memory = await createMemory({ backend: 'cloud' });
 ```
 
-The URL remains explicit because zero-config Cloud initialization is not supported yet. AI SDK reads the Gateway key automatically. For direct model-provider credentials instead, see [Keep your existing model provider](/integrations/frameworks/vercel-ai-sdk#keep-your-existing-model-provider).
+Keep the rest of the walkthrough unchanged. The default Cloud URL is `https://api.atomicstrata.ai`. To use Cloud Dev or another explicitly configured environment, pass a `MemoryClient` initialized for that endpoint to `createMemory({ client })`.
 
-## Bind the authenticated user
+Use `memory.toolsForUser(authenticatedUserId)` to expose search. Only enable ingest for a request your application authorizes by passing `{ allowWrites: true }` as the second argument.
 
-Initialize `MemoryClient`, then pass `memoryTools({ client: memory, scope: { user: serverAuthenticatedUserId } })` as shown in the [canonical guide](/integrations/frameworks/vercel-ai-sdk#run-a-tool-enabled-model-call).
+The tools accept only user scope; they reject `thread`, `namespace`, and `agent`. In direct Cloud v1 SDK calls, a thread ID replaces the requested user subject rather than creating a separate conversation partition. See [Scopes and identity](/sdk/concepts/scopes-and-identity).
 
-The Cloud key selects the project. The user scope selects the memory subject within that project. Resolve the user ID from your authenticated server session. Do not accept a user ID chosen by the model or an unauthenticated request.
-
-Use user-only scope for these tools. Cloud's v1 mapping treats an explicit thread as a replacement for the requested user subject, not an independent conversation partition. The tools reject `thread`, `namespace`, and `agent`. See [Scopes and identity](/sdk/concepts/scopes-and-identity).
-
-## Check the validation limits
-
-The new package is not yet on npm. The local fixture tests pass on Node.js 22.23.3 and 24.21.0 with AI SDK 6.0.300. This configuration is not evidence of a live hosted Cloud or live-model test. Do not infer Edge runtime support, commit guarantees, or completed correction resolution from the example.
-
-For local Core, use [Local setup](/integrations/frameworks/vercel-ai-sdk/local).
+The same-project user isolation check ran against Cloud Dev: one test user saved a synthetic memory, retrieved it in a fresh process, and a second user received no results. The test used a scripted AI SDK model.

@@ -24,6 +24,7 @@
 - [Resolving Conflicts](https://docs.atomicstrata.ai/cloud/how-to/conflicts.md): The Conflict queue is where an admin reviews competing beliefs the memory layer could not reconcile on its own and applies a resolution.
 - [The Dashboard](https://docs.atomicstrata.ai/cloud/how-to/dashboard.md): The Dashboard is a project's landing page - headline stats, copy-ready tool snippets, and recent activity in one view.
 - [Migrate to Atomic Memory](https://docs.atomicstrata.ai/cloud/how-to/migrate.md): Move memories from a Connected Local project into an Atomic Memory project with am migrate export and am migrate import.
+- [Migrate from Mem0 to Atomic Memory](https://docs.atomicstrata.ai/cloud/how-to/migrate-from-mem0.md): Copy memories from Mem0 Platform into an Atomic Memory project with a tested, re-runnable script, then map each Mem0 call to its Atomic Memory SDK call.
 - [Using the Playground](https://docs.atomicstrata.ai/cloud/how-to/playground.md): The Playground lets you ingest memories and run searches against your project straight from the dashboard - no terminal, no client code.
 - [Projects](https://docs.atomicstrata.ai/cloud/how-to/projects.md): Projects are the isolated containers that hold your memories, API keys, and traces - Local (Connected Local, your own Core) or Cloud (Atomic Memory, fully managed).
 - [Redeem a coupon](https://docs.atomicstrata.ai/cloud/how-to/redeem-coupons.md): Apply a coupon to your AtomicMemory workspace without a card or automatic charge.
@@ -119,8 +120,8 @@
 - [OpenAI Agents SDK](https://docs.atomicstrata.ai/integrations/frameworks/openai-agents.md): Atomic Memory integrates with the OpenAI Agents SDK through an adapter that augments run input with memory and ingests completed turns back into durable storage.
 - [OpenAI Agents SDK Cloud](https://docs.atomicstrata.ai/integrations/frameworks/openai-agents/cloud.md): Cloud deployment details for the OpenAI Agents SDK adapter are coming soon.
 - [OpenAI Agents SDK Local](https://docs.atomicstrata.ai/integrations/frameworks/openai-agents/local.md): Give OpenAI Agents SDK applications persistent memory backed by Open Source.
-- [Vercel AI SDK](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk.md): Build a model call that can save and recall memory.
-- [Vercel AI SDK Cloud](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/cloud.md): Configure your server-side memory client with the Cloud API endpoint and a project API key.
+- [Vercel AI SDK](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk.md): Add memory to an existing AI SDK app.
+- [Vercel AI SDK Cloud](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/cloud.md): Use a Cloud project API key to connect the same memory tools to Hosted Cloud.
 - [Vercel AI SDK Local](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/local.md): Connect your server-side AI SDK application to local Core.
 - [Integrations](https://docs.atomicstrata.ai/integrations/overview.md): Atomic Memory adds durable memory to coding agents, AI frameworks, and terminal workflows through the same provider-backed memory layer.
 

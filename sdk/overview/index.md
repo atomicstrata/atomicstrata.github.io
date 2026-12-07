@@ -45,9 +45,9 @@ for (const { memory: record } of page.results) {
 }
 ```
 
-Set `ATOMICMEMORY_API_KEY` to a Cloud project key on the server. The [quickstart](/sdk/quickstart) walks through setup, saving, retrieval, and explicit local configuration. The SDK currently requires the URL and key configuration; zero-config initialization is not available yet. Resolve `scope.user` from your authenticated server session in an application. Text ingest uses extraction, so a single input need not produce one memory.
+Set `ATOMICMEMORY_API_KEY` to a Cloud project key on the server. With SDK 1.1.2 or later, `new MemoryClient()` in Node defaults to the Cloud URL and reads that key from the server environment. The [quickstart](/sdk/quickstart) walks through setup, saving, retrieval, and explicit local configuration. Resolve `scope.user` from your authenticated server session in an application. Text ingest uses extraction, so a single input need not produce one memory.
 
-To expose search and ingest to an AI SDK model, see [Vercel AI SDK memory tools](/integrations/frameworks/vercel-ai-sdk). That guide documents the new package's unreleased status and AI SDK 6 compatibility.
+To expose search and ingest to an AI SDK model, see [Vercel AI SDK memory tools](/integrations/frameworks/vercel-ai-sdk).
 
 `MemoryClient` composes a `MemoryService` under the hood and exposes the pure memory API: `ingest`, `search`, `package`, `get`, `list`, `delete`, plus `capabilities` / `getExtension` / `getProviderStatus` for capability inspection, and an `atomicmemory` getter that returns the full [Open Source namespace handle](/sdk/api/memory-provider) (lifecycle, audit, lessons, config, agents). The surface is intentionally small, application-layer concerns such as identity resolution, capture policy, or injection gating belong in consumer code, not in the SDK.
 
