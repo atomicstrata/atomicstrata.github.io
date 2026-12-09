@@ -105,9 +105,9 @@
 - [OpenClaw](https://docs.atomicstrata.ai/integrations/coding-agents/openclaw.md): Atomic Memory integrates with OpenClaw as a plugin and skill bundle backed by the same MCP server and SDK primitives used elsewhere in the platform.
 - [OpenClaw Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/openclaw/cloud.md): Cloud deployment details for OpenClaw are coming soon.
 - [OpenClaw Local](https://docs.atomicstrata.ai/integrations/coding-agents/openclaw/local.md): Give OpenClaw persistent, cross-channel memory backed by Open Source.
-- [LangChain (JS)](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js.md): Atomic Memory provides LangChain JS helpers and agent tools around an injected Atomic Memory SDK client.
-- [LangChain (JS) Cloud](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js/cloud.md): Cloud deployment details for the LangChain adapter are coming soon.
-- [LangChain (JS) Local](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js/local.md): Open Source support for LangChain JS exposes durable semantic memory through helper functions and LangChain-native tools.
+- [LangChain (JS)](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js.md): Give a LangChain agent access to each user's saved memory.
+- [LangChain (JS) Cloud](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js/cloud.md): Create a Cloud project API key and set it in your server environment:
+- [LangChain (JS) Local](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js/local.md): Store memory in local Core while keeping your LangChain model provider.
 - [Langflow](https://docs.atomicstrata.ai/integrations/frameworks/langflow.md): Atomic Memory provides Langflow custom components that add durable semantic memory to visual AI workflows through the Python atomicmemory SDK.
 - [Langflow Cloud](https://docs.atomicstrata.ai/integrations/frameworks/langflow/cloud.md): Hosted Langflow setup is not documented yet.
 - [Langflow Local](https://docs.atomicstrata.ai/integrations/frameworks/langflow/local.md): Add durable, cross-session memory to Langflow flows with Atomic Memory custom components.

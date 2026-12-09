@@ -1,7 +1,13 @@
 # LangChain (JS) Cloud
 
-Coming Soon
+Create a [Cloud project API key](/cloud/how-to/api-keys) and set it in your server environment:
 
-Cloud deployment details for the LangChain adapter are coming soon.
+```dotenv
+ATOMICMEMORY_API_KEY=<your Cloud project key>
+```
 
-For the current local workflow, see [LangChain (JS) Local](/integrations/frameworks/langchain-js/local).
+Use `createMemory({ backend: 'cloud' })` from the [LangChain quickstart](/integrations/frameworks/langchain-js). The key selects the project. The user ID passed to `toolsForUser` selects the memory subject inside that project.
+
+Cloud uses `https://api.atomicstrata.ai`. Your LangChain model still uses its own provider configuration.
+
+If you already initialize a Cloud client, [pass it to the adapter](/integrations/frameworks/langchain-js#use-your-existing-memory-client).
