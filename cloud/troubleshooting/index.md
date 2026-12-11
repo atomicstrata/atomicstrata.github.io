@@ -53,7 +53,7 @@ To force the env key for one command: `ATOMICMEMORY_API_KEY_FORCE=1 am memory se
 
 **Check:** The limit counts active keys across Cloud and Local projects. In a Cloud project, check **Settings → Usage** for the workspace total and limit. See [Workspace API key limits](/cloud/how-to/api-keys#workspace-api-key-limits) for the Dashboard API lookup. The CLI preserves your previous default profile and prints recovery commands without revoking other keys.
 
-**Recovery:** Check the **API Keys** page in each project and revoke unused keys to free space. In the CLI, `am key list --project <project-id>` shows keys for one project. Once the workspace is below the limit, rerun init with the project you want to use:
+**Recovery:** Check the **API Keys** page in each project and revoke unused keys to free space. In the CLI, `am key list --project <project-id>` shows keys for one project. Once the workspace is below the limit, rerun init for the project you want to use. These commands use the [current CLI](/cli). If your older binary does not have `--local`, see the [Open Source Quickstart](/open-source/quickstart) for Connected Local setup.
 
 ```bash
 # Hosted Cloud

@@ -6,7 +6,7 @@ Cloud and Local projects each have an **API Keys** page. A Cloud project key aut
 
 | Credential | Project type | Used for | Managed here? |
 | --- | --- | --- | --- |
-| Atomic Memory API key (`amc_…`) | Cloud | Memory API calls (ingest, search) from anywhere | Yes — this page |
+| Atomic Memory API key (`amc_…`) | Cloud | Memory API calls (ingest, search) from anywhere | Yes — on the Cloud project's API Keys page |
 | Local project's Cloud key | Local | Heartbeat and trace sync back to the console — never memory calls | Yes — on the Local project's API Keys page |
 | Core token / `CORE_API_KEY` | Local | Memory calls (ingest, search) against your own Core | No — lives in your Core environment |
 
@@ -37,7 +37,7 @@ am auth token --print-token \
       https://api.atomicstrata.ai/api/billing/entitlements
 ```
 
-When the workspace is at its limit, the **Create API key** dialog cannot create a key. Check the **API Keys** page in each project for unused keys. Revoke unused keys until the workspace is below the limit, then create the new key. For a higher limit, see [Plans & Billing](/cloud/how-to/billing). The key limit does not reset monthly. If Hosted Cloud `am init` reports this limit, see [CLI quota recovery](/cloud/troubleshooting#api-key-quota-full-during-am-init).
+When the workspace is at its limit, the **Create API key** dialog cannot create a key. Check the **API Keys** page in each project for unused keys. Revoke unused keys until the workspace is below the limit, then create the new key. For a higher limit, see [Plans & Billing](/cloud/how-to/billing). The key limit does not reset monthly. If `am init` reports this limit, see [CLI quota recovery](/cloud/troubleshooting#api-key-quota-full-during-am-init).
 
 The Dashboard API's `POST /api/projects/{project_id}/api-keys` returns HTTP `429` with `error.code` set to `quota_exceeded` and `error.dimension` set to `max_api_keys`. Check both fields to distinguish the key limit from request rate limiting. Waiting or retrying does not free a slot.
 
