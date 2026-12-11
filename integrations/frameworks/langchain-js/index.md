@@ -1,6 +1,6 @@
 # LangChain (JS)
 
-Give a LangChain agent access to each user's saved memory. Keep the model you already use.
+Give a LangChain agent access to each user's saved facts. Keep the model you already use.
 
 ## Install
 
@@ -40,6 +40,8 @@ Try “What seat preference have I saved?” The model can search the authentica
 ## Let the model save memory
 
 Search is available by default. When your application permits a request to save memory, use `tools: memory.toolsForUser(userId, { allowWrites: true })`. Try “Remember that I prefer aisle seats,” then ask about the preference in a new request with the same user ID. The model decides when to call a tool.
+
+The `memory_ingest` tool sends only the supplied text for fact extraction. This integration does not automatically submit conversations or require a LangChain checkpointer.
 
 ## Use your existing memory client
 

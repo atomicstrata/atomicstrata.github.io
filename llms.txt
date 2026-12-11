@@ -18,7 +18,7 @@
 - [Authentication](https://docs.atomicstrata.ai/cloud/authentication.md): Atomic Memory and Core each authenticate requests differently.
 - [Developer Console](https://docs.atomicstrata.ai/cloud/console.md): The Atomic Memory developer console at memory.atomicstrata.ai is a Next.js dashboard for provisioning projects, managing API keys, exploring memories, and inspecting AUDN mutation traces.
 - [Switch Hosted Cloud and Connected Local](https://docs.atomicstrata.ai/cloud/faq/switch-cli-profiles.md): FAQ for installing both CLI profiles and switching the active default between Hosted Cloud and Connected Local.
-- [Managing API Keys](https://docs.atomicstrata.ai/cloud/how-to/api-keys.md): The API Keys page issues and manages the Atomic Memory credentials your application uses to authenticate against a Cloud project's memory API.
+- [Managing API Keys](https://docs.atomicstrata.ai/cloud/how-to/api-keys.md): Manage Cloud and Local project keys and check your workspace's active API key limit.
 - [Reading the Audit Log](https://docs.atomicstrata.ai/cloud/how-to/audit-log.md): The Audit Log records the administrative actions taken on a Cloud project - key, settings, and lifecycle changes - so you can see who changed what and when.
 - [Plans & Billing](https://docs.atomicstrata.ai/cloud/how-to/billing.md): Plans & Billing shows your workspace's current plan and tracks project and memory-operation usage against it.
 - [Resolving Conflicts](https://docs.atomicstrata.ai/cloud/how-to/conflicts.md): The Conflict queue is where an admin reviews competing beliefs the memory layer could not reconcile on its own and applies a resolution.
@@ -105,7 +105,7 @@
 - [OpenClaw](https://docs.atomicstrata.ai/integrations/coding-agents/openclaw.md): Atomic Memory integrates with OpenClaw as a plugin and skill bundle backed by the same MCP server and SDK primitives used elsewhere in the platform.
 - [OpenClaw Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/openclaw/cloud.md): Cloud deployment details for OpenClaw are coming soon.
 - [OpenClaw Local](https://docs.atomicstrata.ai/integrations/coding-agents/openclaw/local.md): Give OpenClaw persistent, cross-channel memory backed by Open Source.
-- [LangChain (JS)](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js.md): Give a LangChain agent access to each user's saved memory.
+- [LangChain (JS)](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js.md): Give a LangChain agent access to each user's saved facts.
 - [LangChain (JS) Cloud](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js/cloud.md): Create a Cloud project API key and set it in your server environment:
 - [LangChain (JS) Local](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js/local.md): Store memory in local Core while keeping your LangChain model provider.
 - [Langflow](https://docs.atomicstrata.ai/integrations/frameworks/langflow.md): Atomic Memory provides Langflow custom components that add durable semantic memory to visual AI workflows through the Python atomicmemory SDK.

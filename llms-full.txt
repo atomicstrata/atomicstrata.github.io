@@ -3573,17 +3573,17 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/api-keys
 
 # Managing API Keys
 
-The **API Keys** page issues and manages **Atomic Memory** credentials. Every request your application makes to the Atomic Memory memory API is authenticated by a key issued here. Before you rotate or revoke one, make sure you're looking at the right kind of credential — see the table below.
+Cloud and Local projects each have an **API Keys** page. A Cloud project key authenticates memory requests. A Local project's Cloud key connects Core to the console. Check which credential you have before you rotate or revoke it.
 
 ## Three credentials, three jobs
 
 | Credential | Project type | Used for | Managed here? |
 | --- | --- | --- | --- |
 | Atomic Memory API key (`amc_…`) | Cloud | Memory API calls (ingest, search) from anywhere | Yes — this page |
-| Local project's Cloud key | Local | Heartbeat and trace sync back to the console — never memory calls | No — issued automatically by `am init` if one doesn't already exist |
+| Local project's Cloud key | Local | Heartbeat and trace sync back to the console — never memory calls | Yes — on the Local project's API Keys page |
 | Core token / `CORE_API_KEY` | Local | Memory calls (ingest, search) against your own Core | No — lives in your Core environment |
 
-This page only covers the first row. See [Authentication](/cloud/authentication#which-credential-do-i-need) for the full decision guide across all three.
+`am init` can also issue a project key during setup. See [Authentication](/cloud/authentication#which-credential-do-i-need) for the full decision guide across all three.
 
 ## What it does
 
@@ -3591,14 +3591,39 @@ This page only covers the first row. See [Authentication](/cloud/authentication#
 -   Reveals each new secret **exactly once**, then retains only its masked prefix.
 -   Lists every key with its status, prefix, creation time, and last use.
 
+## Workspace API key limits
+
+Your plan limits the number of **active API keys across all projects in the workspace**. Cloud project keys and Local projects' Cloud keys count toward the same limit. Core tokens do not count. The API Keys page shows one project's keys, including revoked keys, which do not count toward the limit.
+
+| Plan | Default active API keys per workspace |
+| --- | --- |
+| Open Source, Basic, Pro, Max, Founding Developer (legacy) | 5 |
+| Scale | 10 |
+| Enterprise | No enforced cap |
+
+If your workspace has a Cloud project, open **Settings → Usage** in that project and find **API keys** under **Plan limits**. For any workspace, including Local-only workspaces, `GET /api/billing/entitlements` on the Dashboard API returns the count in `usage.api_keys` and the limit in `limits.max_api_keys`. Project API keys cannot authenticate to this endpoint. After signing into the workspace with `am auth login`, use the CLI's login token without displaying it:
+
+```bash
+am auth token --print-token \
+  | sed 's/^/Authorization: Bearer /' \
+  | curl --fail --silent --show-error --header @- \
+      https://api.atomicstrata.ai/api/billing/entitlements
+```
+
+When the workspace is at its limit, the **Create API key** dialog cannot create a key. Check the **API Keys** page in each project for unused keys. Revoke unused keys until the workspace is below the limit, then create the new key. For a higher limit, see [Plans & Billing](/cloud/how-to/billing). The key limit does not reset monthly. If Hosted Cloud `am init` reports this limit, see [CLI quota recovery](/cloud/troubleshooting#api-key-quota-full-during-am-init).
+
+The Dashboard API's `POST /api/projects/{project_id}/api-keys` returns HTTP `429` with `error.code` set to `quota_exceeded` and `error.dimension` set to `max_api_keys`. Check both fields to distinguish the key limit from request rate limiting. Waiting or retrying does not free a slot.
+
 ## How it works
 
-The full secret is shown a single time in a reveal banner the moment a key is created or rotated — copy it then, because it is never displayed again. Your application supplies it as an environment variable alongside the API URL:
+The full secret is shown a single time in a reveal banner the moment a key is created or rotated — copy it then, because it is never displayed again. For a **Cloud project**, your application supplies the key alongside the Cloud memory API URL:
 
 ```bash
 export ATOMICMEMORY_API_KEY="<paste-your-secret>"
 export ATOMICMEMORY_API_URL="https://api.atomicstrata.ai"
 ```
+
+For a **Local project**, use [your Core token](/cloud/authentication#which-credential-do-i-need) for memory requests to your Core instance.
 
 **Rotating** a key issues a fresh secret and revokes the old one in the same step; the replacement records which key it superseded (`rotated from`), so the lineage stays auditable. **Revoking** permanently disables a key. Both actions invalidate a live credential, so each asks for inline confirmation before it fires - a misclick must not silently break a production integration.
 
@@ -4490,18 +4515,18 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/usage
 
 # Usage & Limits
 
-The **Usage** page is the project's meter. It shows how much traffic the memory API has handled, how much you're storing, and where you stand against your Organization's plan limits - the numbers that drive cost.
+The **Usage** page is a Cloud project's meter. It shows how much traffic the memory API has handled, how much you're storing, and where you stand against your Organization's plan limits - the numbers that drive cost.
 
 ## What it does
 
 -   Reports **request** counts: ingest, search, and package calls, plus total tokens processed.
 -   Reports **storage**: stored memories, stored traces, embedding operations, and bytes used.
 -   Charts **request volume over the last 30 days**, split by ingest, search, and package.
--   Surfaces your **plan limits**: project counts and monthly memory operations, with a link to manage the plan. Open Source and Basic have separate Local and Cloud project caps; Pro, Max, and Scale use one combined project cap.
+-   Surfaces your **plan limits**: project counts, [active API keys](/cloud/how-to/api-keys#workspace-api-key-limits), and monthly memory operations, with a link to manage the plan. Open Source and Basic have separate Local and Cloud project caps; Pro, Max, and Scale use one combined project cap.
 
 ## How it works
 
-Plan limits are **workspace-scoped**: project counts and the monthly memory-operation allowance apply across your whole workspace. Open Source and Basic cap Local and Cloud projects separately; Pro, Max, and Scale cap the combined count. The MO meter resets each billing period. The stat cards and the volume chart below them are **project-scoped** - they count only this project's traffic and storage. When a project has seen no traffic in the last 30 days, the chart is replaced by an empty state rather than a flat line.
+Plan limits are **workspace-scoped**: project counts, active API key counts, and the monthly memory-operation allowance apply across your whole workspace. Open Source and Basic cap Local and Cloud projects separately; Pro, Max, and Scale cap the combined count. The MO meter resets each billing period. The stat cards and the volume chart below them are **project-scoped** - they count only this project's traffic and storage. When a project has seen no traffic in the last 30 days, the chart is replaced by an empty state rather than a flat line.
 
 info
 
@@ -4620,15 +4645,18 @@ To force the env key for one command: `ATOMICMEMORY_API_KEY_FORCE=1 am memory se
 
 ## API key quota full during am init
 
-**Symptom:** Init reports quota full and does not rotate unrelated keys.
+**Symptom:** Hosted Cloud or Connected Local init cannot create a project key because the workspace is at its API key limit.
 
-**Check:** The CLI preserves your previous default profile and prints recovery commands instead of revoking keys on other machines.
+**Check:** The limit counts active keys across Cloud and Local projects. In a Cloud project, check **Settings → Usage** for the workspace total and limit. See [Workspace API key limits](/cloud/how-to/api-keys#workspace-api-key-limits) for the Dashboard API lookup. The CLI preserves your previous default profile and prints recovery commands without revoking other keys.
 
-**Recovery:** Open the project dashboard, revoke an unused key under **API Keys**, then:
+**Recovery:** Check the **API Keys** page in each project and revoke unused keys to free space. In the CLI, `am key list --project <project-id>` shows keys for one project. Once the workspace is below the limit, rerun init with the project you want to use:
 
 ```bash
-am key list
+# Hosted Cloud
 am init --project <cloud-project-id>
+
+# Connected Local
+am init --local --project <local-project-id>
 ```
 
 ## Docker isn't running (Connected Local)
@@ -7127,7 +7155,7 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/langchain-js
 
 # LangChain (JS)
 
-Give a LangChain agent access to each user's saved memory. Keep the model you already use.
+Give a LangChain agent access to each user's saved facts. Keep the model you already use.
 
 ## Install
 
@@ -7167,6 +7195,8 @@ Try “What seat preference have I saved?” The model can search the authentica
 ## Let the model save memory
 
 Search is available by default. When your application permits a request to save memory, use `tools: memory.toolsForUser(userId, { allowWrites: true })`. Try “Remember that I prefer aisle seats,” then ask about the preference in a new request with the same user ID. The model decides when to call a tool.
+
+The `memory_ingest` tool sends only the supplied text for fact extraction. This integration does not automatically submit conversations or require a LangChain checkpointer.
 
 ## Use your existing memory client
 

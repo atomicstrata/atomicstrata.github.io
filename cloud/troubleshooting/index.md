@@ -49,15 +49,18 @@ To force the env key for one command: `ATOMICMEMORY_API_KEY_FORCE=1 am memory se
 
 ## API key quota full during am init
 
-**Symptom:** Init reports quota full and does not rotate unrelated keys.
+**Symptom:** Hosted Cloud or Connected Local init cannot create a project key because the workspace is at its API key limit.
 
-**Check:** The CLI preserves your previous default profile and prints recovery commands instead of revoking keys on other machines.
+**Check:** The limit counts active keys across Cloud and Local projects. In a Cloud project, check **Settings → Usage** for the workspace total and limit. See [Workspace API key limits](/cloud/how-to/api-keys#workspace-api-key-limits) for the Dashboard API lookup. The CLI preserves your previous default profile and prints recovery commands without revoking other keys.
 
-**Recovery:** Open the project dashboard, revoke an unused key under **API Keys**, then:
+**Recovery:** Check the **API Keys** page in each project and revoke unused keys to free space. In the CLI, `am key list --project <project-id>` shows keys for one project. Once the workspace is below the limit, rerun init with the project you want to use:
 
 ```bash
-am key list
+# Hosted Cloud
 am init --project <cloud-project-id>
+
+# Connected Local
+am init --local --project <local-project-id>
 ```
 
 ## Docker isn't running (Connected Local)
