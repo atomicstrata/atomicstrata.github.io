@@ -2,41 +2,31 @@
 
 Give OpenClaw persistent, cross-channel memory backed by Open Source. The plugin embeds the shared Atomic Memory MCP server in-process, registers four memory tools, and ships a skill bundle that teaches agents when to search, ingest, and write deterministic session snapshots.
 
+This page covers the Connected Local option. Hosted Cloud is the preferred default; see [OpenClaw Cloud](/integrations/coding-agents/openclaw/cloud). For local Core, set `apiUrl` and `apiKey` to the loopback service explicitly.
+
 Already ran am init --local?
 
-`am init --local` starts Core with OpenAI for both extraction and embeddings. If you want this guide's local `transformers` embeddings (embeddings are computed locally; no embedding API calls), keep running Core with the Docker command in step 1 below. Otherwise, skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` instead of `local-dev-key`.
+Skip step 1 and use your instance token in [Configuration](#configuration). The default `am init --local` setup uses OpenAI for both extraction and embeddings. Follow step 1 instead if you want local `transformers` embeddings.
 
 ## Quick start
 
+Allow only your own accounts to contact the memory-enabled agent. Anyone in a shared channel or allowed to DM it could ask it to read or write the same memories.
+
 ### 1. Start Core
 
-Start local core first. It should be reachable at `http://127.0.0.1:17350`.
-
-```bash
-export OPENAI_API_KEY="sk-..."
-
-docker run -d --pull always \
-  --name atomicmemory-core \
-  -p 127.0.0.1:17350:17350 \
-  -e LLM_PROVIDER=openai \
-  -e OPENAI_API_KEY=$OPENAI_API_KEY \
-  -e EMBEDDING_PROVIDER=transformers \
-  -e EMBEDDING_DIMENSIONS=384 \
-  -v $HOME/.atomicstrata/atomicmemory-docker:/var/lib/atomicmemory/postgres \
-  ghcr.io/atomicstrata/atomicmemory-core:latest
-```
-
-For the default local core, no OpenClaw plugin config is required: the embedded MCP server uses the local core URL, local quickstart key, and your local machine user by default.
-
-Important note
-
-This quickstart uses the free local `transformers` embedding model so it can run without a separate embedding API key. For production or higher-recall use, switch core to a stronger paid embedding provider as soon as you are ready.
+[Run Core with local embeddings](/integrations/overview#run-core-with-local-embeddings), then return here to connect OpenClaw.
 
 ### 2. Install the plugin
 
+Before upgrading to 0.2.3
+
+Set `plugins.entries.atomicmemory.config.apiUrl` to your Core URL, for example `http://127.0.0.1:17350`, **before** upgrading a local installation with a configured `apiKey`. Any key without a URL selects Hosted Cloud. The plugin rejects `local-dev-key` there, but can send a custom Core token to Cloud. With neither, it uses local Core.
+
 ```bash
-openclaw plugins install @atomicmemory/openclaw-plugin
+openclaw plugins install @atomicmemory/openclaw-plugin@0.2.3
 ```
+
+Apply the [local configuration](#configuration) before restarting the gateway.
 
 ### 3. Restart OpenClaw if needed
 
@@ -51,7 +41,7 @@ openclaw gateway restart
 -   **Cross-channel memory.** A fact saved in one chat channel can be recalled later from another channel.
 -   **Permission-aware skill.** The skill declares network and credential permissions without filesystem or shell access.
 -   **Four memory tools.** The plugin exposes `memory_search`, `memory_ingest`, `memory_package`, and `memory_list`, backed by the shared MCP server embedded in-process.
--   **Local defaults.** Local `apiUrl`, local quickstart auth, and user scope are inferred when omitted.
+-   **Explicit local Core.** Set loopback `apiUrl` and `apiKey`; user scope is inferred when omitted.
 -   **Backend-agnostic SDK path.** Provider selection uses the Atomic Memory SDK provider registry.
 
 ## Modes of operation
@@ -75,9 +65,9 @@ Use OpenClaw plugin **0.2.x** or newer so `contentClass` is accepted on the clos
 
 ## Configuration
 
-For local Core, plugin config is optional. The embedded MCP server defaults to `http://127.0.0.1:17350`, uses the local quickstart key for that URL, and derives `scope.user` from the local machine user.
+For Connected Local, set a loopback URL and the appropriate Core key. The plugin derives `scope.user` from the local machine user when omitted.
 
-Add config only when you need explicit scoping or a non-default provider:
+Example local Core config:
 
 ```json
 {
@@ -91,9 +81,9 @@ Add config only when you need explicit scoping or a non-default provider:
 }
 ```
 
-OpenClaw passes optional plugin config from `openclaw.plugin.json` into the provider. Set `scope.user` only when the local machine user is not the right channel-agnostic memory identity. Set `apiKey` only when your allowed local service uses a non-default bearer key.
+Put this object under `plugins.entries.atomicmemory.config` in your OpenClaw configuration. Set `scope.user` only when the local machine user is not the right channel-agnostic memory identity. The loopback quickstart accepts `local-dev-key` when `apiKey` is omitted. For `am init --local`, add the literal `"apiKey": "${CORE_API_KEY}"` alongside `apiUrl`. Supply `CORE_API_KEY` in the gateway environment using the token from `am instance status --show-secrets`. For a managed gateway, inject it through the service manager before restarting. An export in a separate terminal does not update the service.
 
-The shipped skill manifest allows only the local Core origins listed below. Do not point this plugin at a remote service unless your OpenClaw administrator also updates and revalidates the plugin skill permissions.
+The shipped skill allows the Atomic Memory Cloud and local Core origins. For a custom remote origin, review the plugin skill permissions before connecting.
 
 For local plugin development, install from a checkout instead:
 
@@ -108,12 +98,14 @@ openclaw plugins install -l ./plugins/openclaw
 | Field | Purpose |
 | --- | --- |
 | `provider` | Atomic Memory SDK provider name. |
-| `apiUrl` | Optional provider base URL. Defaults to local Core for `provider: "atomicmemory"`. The shipped skill manifest allows `http://127.0.0.1:17350` and `http://localhost:17350`. |
-| `apiKey` | Optional bearer credential. Omit it for the default local core; provide it for an allowed local service with a non-default key. |
+| `apiUrl` | Explicit provider URL wins. If omitted, the supplied key selects Hosted Cloud; without a key, the plugin uses `http://127.0.0.1:17350`. |
+| `apiKey` | Required for Hosted Cloud. Always pair a local key with its explicit Core `apiUrl`. |
 | `scope.user` | Stable user identity shared across OpenClaw channels. Defaults to the local machine user. |
 | `scope.agent` | Agent identity. |
-| `scope.namespace` | Project, assistant, or deployment boundary. |
-| `scope.thread` | Optional conversation boundary. |
+| `scope.namespace` | Search filter, not a separate write destination. |
+| `scope.thread` | Optional conversation context. |
+
+[Scope fields](/sdk/concepts/scopes-and-identity) select context. They do not authorize access. Use separate gateways, Core instances and credentials for channels that must not be able to read each other's memory.
 
 ## MCP tools
 
@@ -138,6 +130,7 @@ The skill manifest declares only network and credential access:
 ```yaml
 permissions:
   network:
+    - https://api.atomicstrata.ai
     - http://127.0.0.1:17350
     - http://localhost:17350
   credentials: []
@@ -150,9 +143,11 @@ permissions:
 | Symptom | Fix |
 | --- | --- |
 | Plugin changes do not appear | Restart the OpenClaw host after updating the plugin. |
-| Local core is not running | Start it with the Docker command in the quickstart above, then retry the memory tool call. |
-| Memory crosses unwanted channels | Add `scope.namespace`, `scope.agent`, or `scope.thread`. |
-| Provider connection fails | Verify local core is running at an allowed origin. If you configured `apiUrl` or `apiKey`, confirm both values match the service you are running. |
+| Local memory calls reach Cloud after an upgrade | Set the loopback `apiUrl` alongside your Core key and restart the gateway. Rotate the Core token if it was sent to Cloud. |
+| Docker Core is not running | [Restart the existing container or create it if absent](/integrations/overview#run-core-with-local-embeddings), then retry the memory tool call. |
+| `am init --local` runtime is offline | Check `am instance status` and follow [Connected Local recovery](/cloud/troubleshooting#runtime-shows-offline-connected-local). |
+| Memory crosses unwanted channels | A gateway shares its configured `scope.user` across channels. For private channels, run each gateway and its own Core on a separate host with independent data and credentials. Point each gateway's `apiUrl` and `apiKey` at its local Core. |
+| Provider connection fails | Confirm `apiUrl` / `apiKey` match Hosted Cloud or your local Core service, and that the origin is allowed in the skill manifest. |
 
 ## Development
 

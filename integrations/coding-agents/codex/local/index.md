@@ -2,41 +2,25 @@
 
 Give Codex persistent, cross-session memory backed by Open Source.
 
-Wire MCP manually after Hosted Cloud or Connected Local `am init`. Do **not** use `am integrate` on Hosted Cloud. See [CLI → Agent host MCP](/cli#agent-host-mcp-manual-install).
+This page covers the Connected Local option. For managed memory without Docker or a model-provider key, start with [Codex Cloud](/integrations/coding-agents/codex/cloud).
 
-For Hosted Cloud:
+Check existing MCP registrations, including unpinned npx installs
 
-```bash
-am key create mcp
-export ATOMICMEMORY_API_KEY="amc_..."  # paste from "API key secret (shown once): ..."
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-export ATOMICMEMORY_SCOPE_USER="you@company.com"
-export ATOMICMEMORY_SCOPE_LOCK=true
-# Omit ATOMICMEMORY_SCOPE_NAMESPACE on Hosted Cloud until product fixes land.
-```
-
-Then register MCP with scope lock (no namespace on Hosted Cloud):
-
-```bash
-codex mcp add atomicmemory \
-  --env ATOMICMEMORY_API_URL="$ATOMICMEMORY_API_URL" \
-  --env ATOMICMEMORY_API_KEY="$ATOMICMEMORY_API_KEY" \
-  --env ATOMICMEMORY_SCOPE_USER="$ATOMICMEMORY_SCOPE_USER" \
-  --env ATOMICMEMORY_SCOPE_LOCK=true \
-  -- npx -y --package=@atomicmemory/mcp-server@0.1.5 atomicmemory-mcp
-```
-
-See [Configuration → Hosted Cloud MCP](#hosted-cloud-mcp) below.
+An unversioned `--package=@atomicmemory/mcp-server` can already load 0.1.6. Check `codex mcp get atomicmemory --json` privately: older configurations may show inline secrets. Replace unpinned commands and missing or empty URLs. Set `ATOMICMEMORY_API_URL` to your Core URL in `[mcp_servers.atomicmemory.env]` and every shell or IDE launcher **before** loading a Core token. A key without a URL selects Hosted Cloud. [Generated hooks](#cli-generated-hooks) do not inherit the MCP environment and can send your token and session data there.
 
 Already ran am init --local?
 
-`am init --local` starts Core with OpenAI for both extraction and embeddings (`LLM_PROVIDER=openai`) — not Codex account auth, and not this guide's local `transformers` embeddings. If you want either (account-auth extraction via `LLM_PROVIDER=codex` with no separate OpenAI key, or local embeddings with no OpenAI embedding key), keep running Core with the Docker command in step 1 below instead of the one `am init` started. If OpenAI for both is fine for you, you can skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` in place of `local-dev-key` wherever this guide shows it.
+`am init --local` starts Core with OpenAI for both extraction and embeddings (`LLM_PROVIDER=openai`) — not Codex account auth, and not this guide's local `transformers` embeddings. If you want either (account-auth extraction via `LLM_PROVIDER=codex` with no separate OpenAI key, or local embeddings with no OpenAI embedding key), keep running Core with the Docker command in step 1 below instead of the one `am init` started. If OpenAI for both is fine for you, skip steps 1–3. Follow the [instance token setup](#connected-local-and-self-hosted-core), then resume at step 4.
 
 ## Quick start
 
 ### 1. Start Core
 
-Log in to Codex, then start local core with Codex account auth and local embeddings:
+Check `docker ps -a` and `$HOME/.atomicstrata/atomicmemory-docker` first. **Run the fresh install only if `atomicmemory-core` is absent and the directory is new or empty.** If data remains after removing the container, stop and back it up. Recover the original image and configuration, including embedding settings, or use a separate empty directory for a new installation.
+
+Already have an `atomicmemory-core` container? [Check its configuration](/integrations/overview#run-core-with-local-embeddings) before reusing it. For this setup, confirm `LLM_PROVIDER=codex`, the Codex auth path and read-only mount, and the embedding and data settings below. Restarting a container created for OpenAI keeps using OpenAI. If the container matches, start it if stopped and skip to [step 2](#2-connect-codex). Otherwise follow the replacement steps in the overview first. Preserve the original mount, embedding provider, model and dimensions when reusing data.
+
+Log in to Codex, then start local Core with Codex account auth and local embeddings:
 
 ```bash
 codex login
@@ -48,23 +32,33 @@ docker run -d --pull always \
   -e EMBEDDING_PROVIDER=transformers \
   -e EMBEDDING_DIMENSIONS=384 \
   -e CODEX_AUTH_PATH=/home/appuser/.codex/auth.json \
-  -v $HOME/.codex:/home/appuser/.codex:ro \
-  -v $HOME/.atomicstrata/atomicmemory-docker:/var/lib/atomicmemory/postgres \
+  -v "$HOME/.codex:/home/appuser/.codex:ro" \
+  -v "$HOME/.atomicstrata/atomicmemory-docker:/var/lib/atomicmemory/postgres" \
   ghcr.io/atomicstrata/atomicmemory-core:latest
 ```
 
 ### 2. Connect Codex
 
+If Core uses a custom `CORE_API_KEY`, skip the quickstart registration and launcher in steps 2 and 3. Use [Connected Local and self-hosted Core](#connected-local-and-self-hosted-core) to forward the key through `env_vars`, then return to step 4.
+
 ```bash
 codex mcp add atomicmemory \
-  -- npx -y --package=@atomicmemory/mcp-server@0.1.5 atomicmemory-mcp
+  --env ATOMICMEMORY_PROVIDER=atomicmemory \
+  --env ATOMICMEMORY_API_URL=http://127.0.0.1:17350 \
+  -- npx -y --package=@atomicmemory/mcp-server@0.1.6 atomicmemory-mcp
 ```
 
-The MCP server defaults to the local core URL and local quickstart key.
+This registration uses the Docker quickstart key.
 
 ### 3. Start Codex
 
+For the Docker quickstart only, replace any previous key with `local-dev-key` and set the loopback destination in every launcher, including your IDE:
+
 ```bash
+unset ATOMICMEMORY_API_KEY
+export ATOMICMEMORY_PROVIDER=atomicmemory
+export ATOMICMEMORY_API_URL=http://127.0.0.1:17350
+export ATOMICMEMORY_API_KEY=local-dev-key
 codex
 ```
 
@@ -95,7 +89,7 @@ This quickstart uses the free local `transformers` embedding model so it can run
 -   **Local or external core.** For local use, start Core with the quickstart first. For team deployments, point `ATOMICMEMORY_API_URL` and `ATOMICMEMORY_API_KEY` at the service your team manages.
 -   **Optional memory protocol skill.** The source-distributed plugin teaches Codex when to search, when to ingest, and when to create handoff snapshots.
 -   **Optional lifecycle hooks.** Codex hooks can add prompt-time retrieval and deterministic lifecycle capture when `features.codex_hooks = true`.
--   **Scoped memory.** `user`, `agent`, `namespace`, and `thread` scopes control how memories are shared across projects and sessions.
+-   **Scoped memory.** [Scope fields](/sdk/concepts/scopes-and-identity) select memory context; they do not authorize access.
 -   **Backend-agnostic SDK path.** The MCP server dispatches through the Atomic Memory SDK provider registry.
 
 ## Modes of operation
@@ -125,50 +119,54 @@ Use MCP-only mode when you want explicit memory tools without agent skill instru
 
 ### CLI-generated hooks
 
-Codex can load lifecycle hooks when `features.codex_hooks = true`. Use them only when you want automatic prompt-time retrieval or deterministic lifecycle capture outside explicit tool calls:
+Codex can load lifecycle hooks when `features.codex_hooks = true`. Hooks run outside MCP and do not inherit its `env` table. Only install them if every Codex launcher sets `ATOMICMEMORY_API_URL` to the matching Core URL before loading the Core token. Disable these hooks before switching providers.
 
 ```bash
 atomicmemory hooks install --host codex --runtime node
 ```
 
+To disable the generated hooks, quit Codex and check both `~/.codex/config.toml` and the project's `.codex/config.toml`. Remove only the Atomic Memory command entries under `UserPromptSubmit`, `PostCompact` and `Stop` before switching providers. Setting `codex_hooks = false` under `[features]` in every active config pauses **all** Codex hooks until re-enabled. It does not remove them. Restart Codex after changing the configuration.
+
 Codex stop responses are often shorter than Claude Code responses. Start with `ATOMICMEMORY_STOP_MIN_ASSISTANT_CHARS=40` if shorter turns should be captured.
 
 ## Configuration
 
-### Hosted Cloud MCP
-
-After the Hosted Cloud env exports at the top of this page, register Codex MCP with scope lock. Do **not** set `ATOMICMEMORY_SCOPE_NAMESPACE` on Hosted Cloud.
-
-```bash
-codex mcp add atomicmemory \
-  --env ATOMICMEMORY_API_URL="$ATOMICMEMORY_API_URL" \
-  --env ATOMICMEMORY_API_KEY="$ATOMICMEMORY_API_KEY" \
-  --env ATOMICMEMORY_SCOPE_USER="$ATOMICMEMORY_SCOPE_USER" \
-  --env ATOMICMEMORY_SCOPE_LOCK=true \
-  -- npx -y --package=@atomicmemory/mcp-server@0.1.5 atomicmemory-mcp
-```
-
 ### Connected Local and self-hosted Core
 
-For `provider=atomicmemory`, the MCP server defaults to local Core at `http://127.0.0.1:17350` with the local quickstart key `local-dev-key`. Use provider connection variables when Codex should connect to a different Open Source service or another provider such as Mem0:
+Install the server before loading a key:
 
 ```bash
-export ATOMICMEMORY_PROVIDER="atomicmemory"
-export ATOMICMEMORY_API_URL="https://memory.yourco.com"
-export ATOMICMEMORY_API_KEY="am_live_..."
+unset ATOMICMEMORY_API_KEY
+npm install -g @atomicmemory/mcp-server@0.1.6
 ```
 
-Pass those values to Codex with additional `--env` arguments:
+Replace any existing `atomicmemory` server and its environment table in the active Codex configuration (`$CODEX_HOME/config.toml`, default `~/.codex/config.toml`). Keep the provider and URL in `env`, not `env_vars`, so a new shell or IDE launch cannot drop the destination.
+
+```toml
+[mcp_servers.atomicmemory]
+command = "atomicmemory-mcp"
+env_vars = ["ATOMICMEMORY_API_KEY"]
+
+[mcp_servers.atomicmemory.env]
+ATOMICMEMORY_PROVIDER = "atomicmemory"
+ATOMICMEMORY_API_URL = "http://127.0.0.1:17350"
+```
+
+Remove old key exports from shell and IDE settings. On each launch, run `unset ATOMICMEMORY_API_KEY` or clear it in the IDE launcher, even for a keyless provider. Set the matching destination **before** supplying a token:
+
+-   **Remote Core:** use `atomicmemory` and your trusted HTTPS endpoint in both the MCP table and the launcher. Skip the loopback block below.
+-   **Mem0:** disable the generated hooks. Set `ATOMICMEMORY_PROVIDER` to `mem0` and `ATOMICMEMORY_API_URL` to your Mem0 endpoint in both places. Skip the loopback block below.
+-   **Loopback Core only:** use these launcher settings:
 
 ```bash
-codex mcp add atomicmemory \
-  --env ATOMICMEMORY_PROVIDER="$ATOMICMEMORY_PROVIDER" \
-  --env ATOMICMEMORY_API_URL="$ATOMICMEMORY_API_URL" \
-  --env ATOMICMEMORY_API_KEY="$ATOMICMEMORY_API_KEY" \
-  -- npx -y --package=@atomicmemory/mcp-server atomicmemory-mcp
+unset ATOMICMEMORY_API_KEY
+export ATOMICMEMORY_PROVIDER=atomicmemory
+export ATOMICMEMORY_API_URL=http://127.0.0.1:17350
 ```
 
-Optional scope overrides (**Connected Local / self-hosted only**. Omit `ATOMICMEMORY_SCOPE_NAMESPACE` on Hosted Cloud):
+Only then have your secret manager supply the matching `ATOMICMEMORY_API_KEY`. For `am init --local`, use `CORE_API_KEY` from `am instance status --show-secrets`. Restart Codex. If you enabled hooks, use a synthetic prompt and confirm the request reaches the intended Core instance before entering real data.
+
+Optional scope overrides for Connected Local or self-hosted Core:
 
 ```bash
 export ATOMICMEMORY_SCOPE_USER="pip"
@@ -177,7 +175,7 @@ export ATOMICMEMORY_SCOPE_NAMESPACE="repo-or-project"
 export ATOMICMEMORY_SCOPE_THREAD="thread-id"
 ```
 
-Add optional scope variables with more `--env` arguments, or set them in the shell environment Codex inherits.
+Put stable values such as user and agent in `[mcp_servers.atomicmemory.env]` as well as in each hook launcher. Add only per-launch names such as `ATOMICMEMORY_SCOPE_THREAD` to `env_vars` alongside the key.
 
 ### Default local extraction through Codex login
 
@@ -193,24 +191,19 @@ Set those variables on the Core process before starting it. The MCP setup above 
 
 Core resolves the Codex auth file from `CODEX_AUTH_PATH` when set, otherwise from `CODEX_HOME/auth.json`, otherwise from `$HOME/.codex/auth.json`. The quickstart sets `CODEX_AUTH_PATH` explicitly because Docker runs core as its own container user.
 
-For hosted or team deployments, use an API-key provider instead:
-
-```bash
-export LLM_PROVIDER=openai
-export OPENAI_API_KEY="sk-..."
-```
+For hosted or team deployments, set `LLM_PROVIDER=openai` and have your secret manager supply `OPENAI_API_KEY` to Core.
 
 Optional:
 
 | Env var | Purpose |
 | --- | --- |
 | `ATOMICMEMORY_PROVIDER` | Provider name, usually `atomicmemory`. Defaults to `atomicmemory`. |
-| `ATOMICMEMORY_API_URL` | Provider base URL. Defaults to local Core for `provider=atomicmemory`; required for `provider=mem0` or remote services. |
+| `ATOMICMEMORY_API_URL` | Provider base URL. Set it explicitly for local Core when using a token. Required for `provider=mem0` or remote services. |
 | `ATOMICMEMORY_API_KEY` | API key for the local Docker service or any provider that requires auth. |
 | `ATOMICMEMORY_SCOPE_USER` | Stable user identity for memory scope. Defaults to the local machine user when omitted. On Hosted Cloud, set explicitly with `ATOMICMEMORY_SCOPE_LOCK=true`. |
 | `ATOMICMEMORY_SCOPE_LOCK` | When `true`, MCP tool calls cannot override the configured user scope. **Required** on Hosted Cloud manual installs. |
 | `ATOMICMEMORY_SCOPE_AGENT` | Optional agent identity override. |
-| `ATOMICMEMORY_SCOPE_NAMESPACE` | Project or repository boundary. **Connected Local / self-hosted only.** Omit on Hosted Cloud until product fixes land. |
+| `ATOMICMEMORY_SCOPE_NAMESPACE` | Search filter, not a write partition. Omit on Hosted Cloud. |
 | `ATOMICMEMORY_SCOPE_THREAD` | Session or conversation boundary. |
 | `CODEX_AUTH_PATH` | Core-only path to the auth file created by `codex login`. |
 | `CODEX_HOME` | Core-only Codex home directory used when `CODEX_AUTH_PATH` is unset. |
@@ -238,12 +231,14 @@ The installed skill guides Codex to:
 
 | Symptom | Fix |
 | --- | --- |
-| No memory tools appear | Run `codex mcp list`, restart Codex after changing MCP config, and confirm `npx -y --package=@atomicmemory/mcp-server atomicmemory-mcp` works in the same environment. |
-| Local core is not running | Start it with the Docker command in the quickstart above, then retry the MCP tool call. |
-| `codex` extraction provider fails | Run `codex login` again and confirm the core process can read the auth file. For Docker, keep `-v $HOME/.codex:/home/appuser/.codex:ro` and `-e CODEX_AUTH_PATH=/home/appuser/.codex/auth.json` together. |
+| No memory tools appear | Run `codex mcp list`, confirm the configured command is on Codex's PATH and restart Codex after changing MCP config. |
+| Local calls reach Cloud or unexpectedly fail authentication | Quit Codex and [disable generated hooks](#cli-generated-hooks). Revoke any exposed Core token. Restore the loopback Core URL in the MCP entry and every launcher before loading a replacement token. Confirm the hook environment also points to Core before re-enabling hooks. |
+| `am init --local` runtime is offline | Check `am instance status` and follow [Connected Local recovery](/cloud/troubleshooting#runtime-shows-offline-connected-local). |
+| Docker Core is not running | [Check the container and follow the replacement steps if needed](/integrations/overview#run-core-with-local-embeddings). Reuse data only with the original embedding settings. |
+| `codex` extraction provider fails | Run `codex login` again and confirm the core process can read the auth file. For Docker, keep `-v "$HOME/.codex:/home/appuser/.codex:ro"` and `-e CODEX_AUTH_PATH=/home/appuser/.codex/auth.json` together. |
 | Connection failed | Verify local Core is running at `http://127.0.0.1:17350`, or verify `ATOMICMEMORY_PROVIDER`, `ATOMICMEMORY_API_URL`, and `ATOMICMEMORY_API_KEY` for remote/provider-specific setups. |
 | Plugin not found | Plugin mode is source-distributed today; confirm the marketplace entry points at a local clone of `atomicmemory/plugins/codex`. |
-| Unexpected memory sharing (Connected Local) | Add `ATOMICMEMORY_SCOPE_NAMESPACE`, `ATOMICMEMORY_SCOPE_AGENT`, or `ATOMICMEMORY_SCOPE_THREAD`. On Hosted Cloud, use explicit `ATOMICMEMORY_SCOPE_USER` with `ATOMICMEMORY_SCOPE_LOCK=true` instead of namespace. |
+| Unexpected memory sharing | Check the user ID and [scope semantics](/sdk/concepts/scopes-and-identity#atomicmemory-provider-boundaries) for your backend. |
 
 ## Development
 

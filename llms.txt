@@ -11,7 +11,7 @@
 
 - [How memory works](https://docs.atomicstrata.ai/how-memory-works.md): Outcome: understand what Atomic Memory stores, how it retrieves useful
 - [Atomic Memory, explained](https://docs.atomicstrata.ai/introduction.md): An AI model can use the words in its current context window.
-- [Quickstart: give an assistant memory](https://docs.atomicstrata.ai/quickstart.md): This quickstart assumes a cloud-first CLI where plain am init sets up Hosted
+- [Quickstart: give an assistant memory](https://docs.atomicstrata.ai/quickstart.md): Save a travel preference and retrieve it from a new terminal.
 
 ## Atomic Memory
 
@@ -49,10 +49,9 @@
 
 ## Open Source
 
-- [CLI](https://docs.atomicstrata.ai/cli.md): These pages describe the cloud-first CLI (Hosted Cloud as plain am init,
 - [Open Source vs Atomic Memory](https://docs.atomicstrata.ai/cloud-vs-open-source.md): Atomic Memory runs in two modes backed by the same engine.
 - [Overview](https://docs.atomicstrata.ai/open-source/overview.md): Atomic Memory Open Source is the self-hosted alternative.
-- [Quickstart](https://docs.atomicstrata.ai/open-source/quickstart.md): Connected Local requires am init --local on the cloud-first CLI.
+- [Quickstart](https://docs.atomicstrata.ai/open-source/quickstart.md): Outcome: run Atomic Memory Open Source locally, store one travel preference,
 - [Architecture](https://docs.atomicstrata.ai/platform/architecture.md): Open Source is a standardized platform layer for AI memory, not a monolithic service.
 - [Artifact Storage](https://docs.atomicstrata.ai/platform/artifact-storage.md): Artifact storage is the optional raw-byte layer behind documents and storage
 - [Composition](https://docs.atomicstrata.ai/platform/composition.md): Open Source has an explicit composition root, a single function, createCoreRuntime, that owns every piece of wiring between config, the Postgres pool, repositories, stores, and services.
@@ -88,43 +87,57 @@
 - [Python SDK](https://docs.atomicstrata.ai/sdk/python.md): The atomicmemory package on PyPI is
 - [SDK Quickstart](https://docs.atomicstrata.ai/sdk/quickstart.md): Save a preference, then retrieve it with MemoryClient.
 
-## Integrations
+## CLI
 
+- [Atomic Memory CLI](https://docs.atomicstrata.ai/cli.md): Install am and save and recall your first memory in the terminal.
+- [Memory commands](https://docs.atomicstrata.ai/cli/memory.md): Find, inspect, correct and remove individual memories before working with files or packaging context.
+- [Automate the CLI](https://docs.atomicstrata.ai/cli/automation.md): Read JSON results, handle errors and keep track of the exact records a script creates.
+- [CLI reference](https://docs.atomicstrata.ai/cli/reference.md): Look up am commands, installation options, profile defaults, migration, diagnostics and removal.
+
+## MCP and coding agents
+
+- [Connect an agent with MCP](https://docs.atomicstrata.ai/integrations/mcp.md): Connect a coding agent to Atomic Memory, recall a fact from the CLI, and verify the project and user in a new session.
 - [Claude Code](https://docs.atomicstrata.ai/integrations/coding-agents/claude-code.md): The Claude Code plugin is discovered from the public Atomic Memory monorepo.
-- [Claude Code Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/claude-code/cloud.md): Cloud deployment details for Claude Code are coming soon.
+- [Claude Code Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/claude-code/cloud.md): Connect Claude Code on your computer to Atomic Memory Hosted Cloud.
 - [Claude Code Local](https://docs.atomicstrata.ai/integrations/coding-agents/claude-code/local.md): Give Claude Code persistent, cross-session memory backed by Open Source.
-- [Codex](https://docs.atomicstrata.ai/integrations/coding-agents/codex.md): Atomic Memory integrates with Codex through the shared MCP server and a memory protocol skill that handles retrieval, durable writes, and handoff snapshots.
-- [Codex Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/codex/cloud.md): Cloud deployment details for Codex are coming soon.
+- [Codex](https://docs.atomicstrata.ai/integrations/coding-agents/codex.md): Atomic Memory gives Codex memory tools through the shared MCP server.
+- [Codex Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/codex/cloud.md): Connect Codex on your computer to Atomic Memory Hosted Cloud.
 - [Codex Local](https://docs.atomicstrata.ai/integrations/coding-agents/codex/local.md): Give Codex persistent, cross-session memory backed by Open Source.
-- [Cursor](https://docs.atomicstrata.ai/integrations/coding-agents/cursor.md): Atomic Memory supports Cursor today through a local MCP integration and Cursor
-- [Cursor Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/cursor/cloud.md): Cursor Cloud deployment details are coming soon.
-- [Cursor Local](https://docs.atomicstrata.ai/integrations/coding-agents/cursor/local.md): Wire MCP manually after Hosted Cloud or Connected Local am init.
+- [Cursor](https://docs.atomicstrata.ai/integrations/coding-agents/cursor.md): Atomic Memory supports Cursor through the shared MCP server and Cursor rules.
+- [Cursor Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/cursor/cloud.md): Connect Cursor on your computer to Atomic Memory Hosted Cloud.
+- [Cursor Local](https://docs.atomicstrata.ai/integrations/coding-agents/cursor/local.md): This page covers the Connected Local option.
+- [Gemini CLI](https://docs.atomicstrata.ai/integrations/coding-agents/gemini-cli.md): Give Gemini CLI persistent memory through a local stdio MCP server.
+- [Grok Build](https://docs.atomicstrata.ai/integrations/coding-agents/grok-build.md): Give Grok Build persistent memory over stdio with atomicmemory-mcp.
 - [Hermes Agent](https://docs.atomicstrata.ai/integrations/coding-agents/hermes.md): Atomic Memory integrates with Hermes as a native Python memory provider.
-- [Hermes Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/hermes/cloud.md): Cloud deployment details for Hermes are coming soon.
+- [Hermes Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/hermes/cloud.md): Give Hermes Agent persistent memory backed by Hosted Cloud.
 - [Hermes Local](https://docs.atomicstrata.ai/integrations/coding-agents/hermes/local.md): Give Hermes Agent persistent, cross-session memory backed by Open Source.
 - [OpenClaw](https://docs.atomicstrata.ai/integrations/coding-agents/openclaw.md): Atomic Memory integrates with OpenClaw as a plugin and skill bundle backed by the same MCP server and SDK primitives used elsewhere in the platform.
-- [OpenClaw Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/openclaw/cloud.md): Cloud deployment details for OpenClaw are coming soon.
+- [OpenClaw Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/openclaw/cloud.md): Give OpenClaw persistent, cross-channel memory backed by Hosted Cloud.
 - [OpenClaw Local](https://docs.atomicstrata.ai/integrations/coding-agents/openclaw/local.md): Give OpenClaw persistent, cross-channel memory backed by Open Source.
+- [OpenCode](https://docs.atomicstrata.ai/integrations/coding-agents/opencode.md): Give OpenCode persistent memory with a local stdio MCP server.
+
+## Integrations
+
 - [LangChain (JS)](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js.md): Give a LangChain agent access to each user's saved facts.
 - [LangChain (JS) Cloud](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js/cloud.md): Create a Cloud project API key and set it in your server environment:
 - [LangChain (JS) Local](https://docs.atomicstrata.ai/integrations/frameworks/langchain-js/local.md): Store memory in local Core while keeping your LangChain model provider.
 - [Langflow](https://docs.atomicstrata.ai/integrations/frameworks/langflow.md): Atomic Memory provides Langflow custom components that add durable semantic memory to visual AI workflows through the Python atomicmemory SDK.
-- [Langflow Cloud](https://docs.atomicstrata.ai/integrations/frameworks/langflow/cloud.md): Hosted Langflow setup is not documented yet.
+- [Langflow Cloud](https://docs.atomicstrata.ai/integrations/frameworks/langflow/cloud.md): Connect Langflow's Atomic Memory components to Hosted Cloud.
 - [Langflow Local](https://docs.atomicstrata.ai/integrations/frameworks/langflow/local.md): Add durable, cross-session memory to Langflow flows with Atomic Memory custom components.
 - [LangGraph (JS)](https://docs.atomicstrata.ai/integrations/frameworks/langgraph-js.md): Atomic Memory provides LangGraph node factories that add durable retrieval and ingest beside graph-scoped checkpointers.
-- [LangGraph (JS) Cloud](https://docs.atomicstrata.ai/integrations/frameworks/langgraph-js/cloud.md): Cloud deployment details for the LangGraph adapter are coming soon.
+- [LangGraph (JS) Cloud](https://docs.atomicstrata.ai/integrations/frameworks/langgraph-js/cloud.md): Add managed persistent memory beside LangGraph's run-scoped checkpointers.
 - [LangGraph (JS) Local](https://docs.atomicstrata.ai/integrations/frameworks/langgraph-js/local.md): Open Source support for LangGraph JS provides durable semantic memory next to LangGraph's run-scoped checkpointers.
 - [Mastra](https://docs.atomicstrata.ai/integrations/frameworks/mastra.md): Atomic Memory provides Mastra tools that map agent memory search and ingest onto Atomic Memory retrieval and ingest primitives.
-- [Mastra Cloud](https://docs.atomicstrata.ai/integrations/frameworks/mastra/cloud.md): Cloud deployment details for the Mastra adapter are coming soon.
+- [Mastra Cloud](https://docs.atomicstrata.ai/integrations/frameworks/mastra/cloud.md): Add managed persistent memory tools to a Mastra agent.
 - [Mastra Local](https://docs.atomicstrata.ai/integrations/frameworks/mastra/local.md): Open Source support for Mastra exposes durable memory search and ingest as Mastra tools around your SDK MemoryClient.
 - [OpenAI Agents SDK](https://docs.atomicstrata.ai/integrations/frameworks/openai-agents.md): Atomic Memory integrates with the OpenAI Agents SDK through an adapter that augments run input with memory and ingests completed turns back into durable storage.
-- [OpenAI Agents SDK Cloud](https://docs.atomicstrata.ai/integrations/frameworks/openai-agents/cloud.md): Cloud deployment details for the OpenAI Agents SDK adapter are coming soon.
+- [OpenAI Agents SDK Cloud](https://docs.atomicstrata.ai/integrations/frameworks/openai-agents/cloud.md): Add managed persistent memory to an OpenAI Agents SDK application.
 - [OpenAI Agents SDK Local](https://docs.atomicstrata.ai/integrations/frameworks/openai-agents/local.md): Give OpenAI Agents SDK applications persistent memory backed by Open Source.
 - [Vercel AI SDK](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk.md): Give your AI SDK app access to each user's saved memory.
 - [Vercel AI SDK Cloud](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/cloud.md): Set ATOMICMEMORYAPIKEY to your Cloud project key in the server environment:
 - [Vercel AI SDK Local](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/local.md): Store memory in local Core and keep the AI SDK model provider you already use.
 - [Vercel AI SDK tool reference](https://docs.atomicstrata.ai/integrations/frameworks/vercel-ai-sdk/reference.md): Use this page for a full save-and-recall example, tool results, and error handling.
-- [Integrations](https://docs.atomicstrata.ai/integrations/overview.md): Atomic Memory adds durable memory to coding agents, AI frameworks, and terminal workflows through the same provider-backed memory layer.
+- [Integrations](https://docs.atomicstrata.ai/integrations/overview.md): Choose a coding agent or framework.
 
 ## API Reference
 

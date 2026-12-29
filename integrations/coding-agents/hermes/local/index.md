@@ -2,48 +2,45 @@
 
 Give Hermes Agent persistent, cross-session memory backed by Open Source. Unlike MCP-backed coding-agent plugins, Hermes uses a native Python memory provider that participates directly in prefetch, turn sync, and shutdown hooks. The published npm installer copies the provider into your Hermes profile; the provider then uses the published Atomic Memory Python SDK from the Hermes Python environment.
 
+This page covers the Connected Local option. For managed memory without Docker or a model-provider key, start with [Hermes Cloud](/integrations/coding-agents/hermes/cloud).
+
 Already ran am init --local?
 
-`am init --local` starts Core with OpenAI for both extraction and embeddings. If you want this guide's local `transformers` embeddings (embeddings are computed locally; no embedding API calls), keep running Core with the Docker command in step 1 below. Otherwise, skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` instead of `local-dev-key`.
+Skip step 1 and use your instance token in step 3. The default `am init --local` setup uses OpenAI for both extraction and embeddings. Follow step 1 instead if you want local `transformers` embeddings.
 
 ## Quick start
 
 ### 1. Start Core
 
-Start local core first. It should be reachable at `http://127.0.0.1:17350`.
-
-```bash
-export OPENAI_API_KEY="sk-..."
-
-docker run -d --pull always \
-  --name atomicmemory-core \
-  -p 127.0.0.1:17350:17350 \
-  -e LLM_PROVIDER=openai \
-  -e OPENAI_API_KEY=$OPENAI_API_KEY \
-  -e EMBEDDING_PROVIDER=transformers \
-  -e EMBEDDING_DIMENSIONS=384 \
-  -v $HOME/.atomicstrata/atomicmemory-docker:/var/lib/atomicmemory/postgres \
-  ghcr.io/atomicstrata/atomicmemory-core:latest
-```
-
-Important note
-
-This quickstart uses the free local `transformers` embedding model so it can run without a separate embedding API key. For production or higher-recall use, switch core to a stronger paid embedding provider as soon as you are ready.
+[Run Core with local embeddings](/integrations/overview#run-core-with-local-embeddings), then return here to connect Hermes.
 
 ### 2. Install the provider
 
+Before upgrading to 0.2.3, set `ATOMICMEMORY_API_URL` to your Core URL in every Hermes launcher and gateway service. A key without a URL selects Hosted Cloud and can send your Core token there.
+
+Use the Python 3.10+ environment that runs Hermes:
+
 ```bash
-npx -y @atomicmemory/hermes-plugin install
+unset ATOMICMEMORY_API_KEY
+python -m pip install "atomicmemory>=1.1.2,<2"
+npx -y @atomicmemory/hermes-plugin@0.2.3 install
 ```
 
 By default, the installer writes to `$HERMES_HOME/plugins/atomicmemory`. When `HERMES_HOME` is unset, it uses `$HOME/.hermes/plugins/atomicmemory`.
 
 ### 3. Configure the backend
 
+Remove old Cloud settings from the active Hermes profile's `.env`. In each launch shell, clear any inherited key before selecting Core:
+
 ```bash
+unset ATOMICMEMORY_API_KEY
+export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_API_URL="http://127.0.0.1:17350"
-export ATOMICMEMORY_API_KEY="local-dev-key"
 ```
+
+The Docker quickstart uses `local-dev-key` automatically. For `am init --local`, get `CORE_API_KEY` from `am instance status --show-secrets` in a private terminal. Have your secret manager supply it as `ATOMICMEMORY_API_KEY` to Hermes, or use the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh) after setting the URL.
+
+For a gateway, remove stale Cloud credentials from the service environment, set the Core URL and supply a custom token only if needed. Restart the service; shell changes do not update a running gateway.
 
 ### 4. Select the provider
 
@@ -76,12 +73,7 @@ hermes memory status
 
 ## Configuration
 
-The local Docker service started above requires the development bearer key shown in the quickstart. For a remote Open Source service, use that service's issued key:
-
-```bash
-export ATOMICMEMORY_API_URL="https://memory.yourco.com"
-export ATOMICMEMORY_API_KEY="am_live_..."
-```
+For a remote Open Source service, set `ATOMICMEMORY_API_URL` to its trusted HTTPS endpoint instead of loopback. Load its issued key as in [step 3](#3-configure-the-backend).
 
 Hermes' setup wizard prompts for:
 
@@ -90,19 +82,19 @@ Hermes' setup wizard prompts for:
 | `scope_user` | User identity used for Open Source scope. |
 | `memory_scope` | `shared` or `siloed`. |
 
-Required environment:
+Connection settings:
 
 | Env var | Purpose |
 | --- | --- |
-| `ATOMICMEMORY_API_URL` | Core URL. Required; the Hermes provider intentionally has no default API URL. |
-| `ATOMICMEMORY_API_KEY` | Bearer credential for the local Docker service or any protected Open Source service. |
+| `ATOMICMEMORY_API_URL` | Set the Core URL explicitly for Connected Local, even if it is the default loopback address. In 0.2.3, a key without a URL selects Hosted Cloud. |
+| `ATOMICMEMORY_API_KEY` | Leave unset for the Docker quickstart. Otherwise supply your Core token. |
 
 Optional environment:
 
 | Env var | Purpose |
 | --- | --- |
 | `ATOMICMEMORY_PROVIDER` | SDK provider name. Defaults to `atomicmemory`. |
-| `ATOMICMEMORY_SCOPE_USER` | Hermes user identity. Defaults to `$USER`. |
+| `ATOMICMEMORY_SCOPE_USER` | Fallback when neither the host nor the saved configuration supplies a user. |
 | `ATOMICMEMORY_MEMORY_SCOPE` | `shared` or `siloed`. Defaults to `shared`. |
 | `ATOMICMEMORY_MEMORY_MODE` | `hybrid`, `context`, or `tools`. Defaults to `hybrid`. |
 | `ATOMICMEMORY_PREFETCH_ENABLED` | `true` or `false`. Defaults to `true`. |
@@ -120,7 +112,7 @@ Advanced settings live in `$HERMES_HOME/atomicmemory.json`:
 
 Secrets stay in the environment, not in the Hermes config file.
 
-Set `ATOMICMEMORY_SCOPE_USER` only when the local machine user is not the right memory identity, such as shared machines or cross-machine setups:
+The host's `user_id` overrides saved `scope_user`, which overrides `ATOMICMEMORY_SCOPE_USER`. Remove `scope_user` from the profile's JSON to use the environment fallback, then restart Hermes. For example, set the fallback before starting a new session:
 
 ```bash
 export ATOMICMEMORY_SCOPE_USER="pip"
@@ -174,6 +166,7 @@ See [Integrations overview](/integrations/overview#verbatim-ingest-and-contentcl
 | --- | --- |
 | Provider does not appear | Confirm the provider is installed under `$HERMES_HOME/plugins/atomicmemory`, or under `$HOME/.hermes/plugins/atomicmemory` when `HERMES_HOME` is unset. |
 | Provider unavailable | Confirm `ATOMICMEMORY_API_URL`, `ATOMICMEMORY_API_KEY`, and that Hermes installed the `atomicmemory` Python SDK dependency from `plugin.yaml`. |
+| Local calls reach Cloud after an upgrade | Stop Hermes and the gateway, restore the Core URL and rotate any Core token sent to Cloud before restarting. |
 | Siloed recall fails | Use `ATOMICMEMORY_PROVIDER=atomicmemory` or switch to `shared`. |
 | Calls pause after repeated backend failures | Hermes opens a circuit breaker after five SDK failures and resumes after roughly two minutes. Check the Open Source service before retrying. |
 

@@ -1,6 +1,6 @@
 ---
 name: atomicmemory-docs
-description: Documentation site for Open Source, a pluggable, self-hosted memory engine for AI applications. Read these docs before answering questions about installing, configuring, or integrating Open Source; the generated HTTP API reference; the TypeScript SDK; the CLI and MCP server; coding-agent integrations (Claude Code, OpenClaw, Hermes, Codex, Cursor); or framework adapters (Vercel AI SDK, LangChain, Langflow, Mastra, OpenAI Agents, LangGraph).
+description: Documentation site for Open Source, a pluggable, self-hosted memory engine for AI applications. Read these docs before answering questions about installing, configuring, or integrating Open Source; the generated HTTP API reference; the TypeScript SDK; the CLI and MCP server; coding-agent integrations (Claude Code, Codex, Cursor, OpenCode, Gemini CLI, Grok Build, OpenClaw, Hermes); or framework adapters (Vercel AI SDK, LangChain, Langflow, Mastra, OpenAI Agents, LangGraph).
 ---
 
 # Atomic Memory Docs
@@ -14,7 +14,7 @@ Read before answering when:
 - The user asks how to install, run, or configure Open Source
 - The user asks about HTTP endpoints, request / response shape, or error codes
 - The user asks how to use the TypeScript SDK, CLI, or MCP server
-- The user asks about wiring Atomic Memory into a coding agent (Claude Code, OpenClaw, Hermes, Codex, Cursor) or framework (Vercel AI SDK, LangChain, Langflow, Mastra, OpenAI Agents, LangGraph)
+- The user asks about wiring Atomic Memory into a coding agent (Claude Code, Codex, Cursor, OpenCode, Gemini CLI, Grok Build, OpenClaw, Hermes) or framework (Vercel AI SDK, LangChain, Langflow, Mastra, OpenAI Agents, LangGraph)
 - The user asks about scope (`user` / `workspace` / `agent`), providers (embedding / LLM), stores, observability, AUDN mutation, or claim versioning
 - The user asks "how does Open Source differ from mem0 / letta / zep?"
 
@@ -48,8 +48,11 @@ The HTML form (without the suffix) is for human readers; cite that URL when link
 | HTTP API endpoints | `/api-reference/http/<operation-id>` (kebab-case of OpenAPI `operationId`) |
 | SDK overview, concepts, guides | `/sdk/...` |
 | SDK API reference | `/sdk/api-reference/...` |
-| Cloud CLI (`am init`, Connected Local, Atomic Memory) | `/cloud/cli`, `/quickstart` |
-| npm CLI (advanced self-hosted workflows) | `/cli` |
+| Cloud CLI (`am init`, Connected Local, Atomic Memory) | `/cli`, `/quickstart` |
+| Save, search, inspect and delete memories | `/cli/memory` |
+| JSON output and scripts | `/cli/automation` |
+| Profiles, diagnostics and legacy npm CLI | `/cli/reference` |
+| Connect an agent and verify cross-session recall | `/integrations/mcp` |
 | Cloud console, auth, billing, how-to | `/cloud/...` |
 | Platform concepts (architecture, composition, stores, providers, scope, observability) | `/platform/<topic>` |
 | Coding-agent setup | `/integrations/coding-agents/<tool>` |
@@ -64,17 +67,21 @@ The HTML form (without the suffix) is for human readers; cite that URL when link
 
 ## Source
 
-Source code lives in the public monorepo at `https://github.com/atomicstrata/atomicmemory`, with the engine in `packages/core`, the TypeScript SDK in `packages/sdk`, the CLI in `packages/cli`, the MCP server in `packages/mcp-server`, framework adapters in `adapters/*`, and host plugins in `plugins/*`. The older split repos now redirect to the monorepo.
+Source code lives in the public monorepo at `https://github.com/atomicstrata/atomicmemory`, with the engine in `packages/core`, the TypeScript SDK in `packages/sdk`, `am` in `crates/cli`, the legacy npm CLI in `packages/cli`, the MCP server in `packages/mcp-server`, framework adapters in `adapters/*`, and host plugins in `plugins/*`. The older split repos now redirect to the monorepo.
 
 ## MCP
 
-The Atomic Memory MCP server (`@atomicmemory/mcp-server`) exposes `memory_search`, `memory_ingest`, `memory_package`, and `memory_list` to coding agents. It runs as a published stdio server through `npx -y --package=@atomicmemory/mcp-server atomicmemory-mcp`. Discovery descriptor: `/.well-known/mcp.json`. Setup steps are in `/integrations/coding-agents/<tool>` for each supported agent.
+Start with `/integrations/mcp.md`. Use the host guide for exact settings.
+The stdio server exposes `memory_search`, `memory_ingest`, `memory_package`
+and `memory_list`. Use a dedicated key and the same project and user ID
+across the CLI and MCP. Set the backend URL before loading any credential.
+Discovery descriptor: `/.well-known/mcp.json`.
 
 ## Out of scope for these docs
 
 - Memory contents (what was previously saved) → use the `memory_search` MCP tool
 - Frameworks not listed under `/integrations/frameworks/`, those are not officially supported yet
 
-For hosted console and managed memory, see `/cloud/overview` and
+For hosted console and managed memory, see `/introduction` and
 [memory.atomicstrata.ai](https://memory.atomicstrata.ai). Open Source activation
-starts at `/open-source/quickstart` (`am init`).
+starts at `/open-source/quickstart` (`am init --local`).

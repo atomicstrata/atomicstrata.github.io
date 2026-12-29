@@ -4,16 +4,10 @@ Atomic Memory integrates with Hermes as a native Python memory provider. Unlike 
 
 The provider is backed by the published `atomicmemory` Python SDK, keeping Hermes-specific code focused on registration, lifecycle hooks, and tool schemas while memory semantics stay in the SDK.
 
-## Deployment targets
+## Start with Hosted Cloud
 
-### Local
+Hosted Cloud is the default path and requires no Docker or model-provider key. Complete the [Atomic Memory quickstart](/quickstart), then follow [Hermes Cloud](/integrations/coding-agents/hermes/cloud) to install the provider and connect it to your Cloud project.
 
-See [Hermes Local](/integrations/coding-agents/hermes/local).
+## Or choose Connected Local
 
-### Cloud
-
-Coming Soon
-
-Hosted Hermes setup is not documented yet.
-
-See [Hermes Cloud](/integrations/coding-agents/hermes/cloud).
+To keep memories in Core on your machine, use [Hermes Local](/integrations/coding-agents/hermes/local). Connected Local keeps the same native provider lifecycle and explicit tools while changing the backend URL and credential.

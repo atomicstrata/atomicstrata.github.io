@@ -26,7 +26,7 @@ ATOMICMEMORY_API_KEY=<your Cloud project key>
 
 ## 3. Initialize the client
 
-Create `memory.ts`:
+Create `memory.mts` so top-level `await` works even in a CommonJS project:
 
 ```typescript
 import { MemoryClient } from '@atomicmemory/sdk';
@@ -49,7 +49,7 @@ With one configured provider, it becomes the default. You do not need `defaultPr
 
 ## 4. Save a preference
 
-Add this to `memory.ts`:
+Add this to `memory.mts`:
 
 ```typescript
 const ingestResult = await memory.ingest({
@@ -76,7 +76,7 @@ for (const { memory: record } of page.results) {
 Run the completed file:
 
 ```bash
-node --env-file=.env --import tsx memory.ts
+node --env-file=.env --import tsx memory.mts
 ```
 
 Inspect the returned memories for the tea preference. Extraction and retrieval depend on your backend; an empty search is a valid result.

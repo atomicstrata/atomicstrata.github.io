@@ -1,63 +1,45 @@
 # Cursor Local
 
-Wire MCP manually after Hosted Cloud or Connected Local `am init`. Do **not** use `am integrate` on Hosted Cloud. See [CLI → Agent host MCP](/cli#agent-host-mcp-manual-install).
+This page covers the Connected Local option. For managed memory without Docker or a model-provider key, start with [Cursor Cloud](/integrations/coding-agents/cursor/cloud).
 
-For Hosted Cloud, export a stable scope and API credentials before opening Cursor:
+The steps below configure repo-scoped `.cursor/mcp.json` plus rules for a local Core backend.
 
-```bash
-am key create mcp
-export ATOMICMEMORY_API_KEY="amc_..."  # paste from "API key secret (shown once): ..."
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-export ATOMICMEMORY_SCOPE_USER="you@company.com"
-export ATOMICMEMORY_SCOPE_LOCK=true
-# Omit ATOMICMEMORY_SCOPE_NAMESPACE on Hosted Cloud until product fixes land.
-```
+Before upgrading to MCP server 0.1.6
 
-See [CLI → Agent host MCP](/cli#agent-host-mcp-manual-install) for details.
-
-The steps below configure repo-scoped `.cursor/mcp.json` plus rules (works for Connected Local and Hosted Cloud when env is forwarded).
+Set `ATOMICMEMORY_API_URL` in the active server's `env` object to your Core URL (normally `http://127.0.0.1:17350`) first. A key without a URL selects Hosted Cloud and can send your Core token there.
 
 Already ran am init --local?
 
-`am init --local` starts Core with OpenAI for both extraction and embeddings. If you want this guide's local `transformers` embeddings, keep running Core with the Docker command in step 1 below. Otherwise, skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` instead of `local-dev-key`.
+Skip step 1 and use your instance token in step 2. The default `am init --local` setup uses OpenAI for both extraction and embeddings. Follow step 1 instead if you want local `transformers` embeddings.
 
 ## Quick start
 
 ### 1. Start Core
 
-Start local core first. It should be reachable at `http://127.0.0.1:17350`.
-
-```bash
-export OPENAI_API_KEY="sk-..."
-
-docker run -d --pull always \
-  --name atomicmemory-core \
-  -p 127.0.0.1:17350:17350 \
-  -e LLM_PROVIDER=openai \
-  -e OPENAI_API_KEY=$OPENAI_API_KEY \
-  -e EMBEDDING_PROVIDER=transformers \
-  -e EMBEDDING_DIMENSIONS=384 \
-  -v $HOME/.atomicstrata/atomicmemory-docker:/var/lib/atomicmemory/postgres \
-  ghcr.io/atomicstrata/atomicmemory-core:latest
-```
-
-For the default local core, no Cursor `env` block is required: the MCP server uses the local core URL, local quickstart key, and your local machine user by default.
-
-Important note
-
-This quickstart uses the free local `transformers` embedding model so it can run without a separate embedding API key. For production or higher-recall use, switch core to a stronger paid embedding provider as soon as you are ready.
+[Run Core with local embeddings](/integrations/overview#run-core-with-local-embeddings), then return here to connect Cursor.
 
 ### 2. Register the MCP server
 
-Add this to `.cursor/mcp.json` or `~/.cursor/mcp.json`:
+Install the server before loading a key:
+
+```bash
+unset ATOMICMEMORY_API_KEY CORE_API_KEY
+npm install -g @atomicmemory/mcp-server@0.1.6
+```
+
+Keep one `atomicmemory` entry in `.cursor/mcp.json` or `~/.cursor/mcp.json`, replacing any previous Cloud setup. For `am init --local` or a Docker deployment with a custom Core key, replace `local-dev-key` with the literal `${env:CORE_API_KEY}` placeholder. Have your secret manager supply `CORE_API_KEY` in Cursor's environment using the deployment's key. For `am init --local`, get the token from `am instance status --show-secrets`. Keep it out of the file.
 
 ```json
 {
   "mcpServers": {
     "atomicmemory": {
       "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "--package=@atomicmemory/mcp-server@0.1.5", "atomicmemory-mcp"]
+      "command": "atomicmemory-mcp",
+      "env": {
+        "ATOMICMEMORY_PROVIDER": "atomicmemory",
+        "ATOMICMEMORY_API_URL": "http://127.0.0.1:17350",
+        "ATOMICMEMORY_API_KEY": "local-dev-key"
+      }
     }
   }
 }
@@ -99,7 +81,6 @@ cursor-agent mcp list-tools atomicmemory
 -   **Cross-session recall.** Cursor can retrieve project decisions, user preferences, codebase facts, and prior work.
 -   **MCP memory tools.** Cursor can search, ingest, package, and list scoped memories.
 -   **Project rule guidance.** The rule gives Cursor the same memory behavior as the Claude Code and Codex skills.
--   **Local defaults.** Local core URL, quickstart auth, and user scope are inferred when omitted.
 -   **Backend-agnostic SDK path.** The MCP server dispatches through the Atomic Memory SDK provider registry.
 
 ## Modes of operation
@@ -125,17 +106,9 @@ Use MCP-only mode when you want explicit memory tools without project rules.
 
 ## Configuration
 
-For `provider=atomicmemory`, the MCP server defaults to local Core at `http://127.0.0.1:17350` and uses the local quickstart key for that default URL. Add environment forwarding only when Cursor should use a remote Open Source service, another provider such as Mem0, or explicit scope values:
+Keep the provider and URL as literals in the [step 2](#2-register-the-mcp-server) `env` object, even when launching from a new shell. For remote Core, use your trusted HTTPS endpoint and `${env:CORE_API_KEY}`. For Mem0, set `ATOMICMEMORY_PROVIDER` to `mem0`, `ATOMICMEMORY_API_URL` to your Mem0 endpoint and `ATOMICMEMORY_API_KEY` to `${env:MEM0_API_KEY}`. Supply only the matching secret through Cursor's environment.
 
-```json
-{
-  "ATOMICMEMORY_PROVIDER": "${env:ATOMICMEMORY_PROVIDER}",
-  "ATOMICMEMORY_API_URL": "${env:ATOMICMEMORY_API_URL}",
-  "ATOMICMEMORY_API_KEY": "${env:ATOMICMEMORY_API_KEY}"
-}
-```
-
-Optional scope values use the same `env` object. On **Hosted Cloud**, set `ATOMICMEMORY_SCOPE_LOCK` to `true` so MCP tool calls cannot override the configured user scope:
+Optional scope values use the same `env` object:
 
 ```json
 {
@@ -146,7 +119,7 @@ Optional scope values use the same `env` object. On **Hosted Cloud**, set `ATOMI
 }
 ```
 
-Omit `ATOMICMEMORY_SCOPE_NAMESPACE` on Hosted Cloud until product fixes land. For Connected Local project boundaries, you may set namespace explicitly:
+For a Connected Local search filter, you may set namespace explicitly:
 
 ```json
 {
@@ -159,12 +132,12 @@ Optional:
 | Env var | Purpose |
 | --- | --- |
 | `ATOMICMEMORY_PROVIDER` | Provider name, usually `atomicmemory`. Defaults to `atomicmemory`. |
-| `ATOMICMEMORY_API_URL` | Provider base URL. Defaults to local Core for `provider=atomicmemory`; required for `provider=mem0` or remote services. |
-| `ATOMICMEMORY_API_KEY` | API key for remote services or providers that require auth. Omit it for the default local core. |
+| `ATOMICMEMORY_API_URL` | Provider base URL. Set it explicitly for local Core when using a token. Required for `provider=mem0` or remote services. |
+| `ATOMICMEMORY_API_KEY` | The Docker quickstart uses `local-dev-key`, also the default for the standard loopback URL. For `am init --local`, supply the instance token instead. Always set the matching URL. |
 | `ATOMICMEMORY_SCOPE_USER` | Stable user identity for memory scope. Defaults to the local machine user when omitted. **Required** on Hosted Cloud. Set explicitly with `ATOMICMEMORY_SCOPE_LOCK=true`. |
 | `ATOMICMEMORY_SCOPE_LOCK` | When `true`, MCP tool calls cannot override the configured user scope. **Required** on Hosted Cloud manual installs. |
 | `ATOMICMEMORY_SCOPE_AGENT` | Agent identity. |
-| `ATOMICMEMORY_SCOPE_NAMESPACE` | Project or repository boundary. Omit on Hosted Cloud until product fixes land; optional on Connected Local. |
+| `ATOMICMEMORY_SCOPE_NAMESPACE` | Search filter, not a write partition. Omit on Hosted Cloud. |
 | `ATOMICMEMORY_SCOPE_THREAD` | Session or conversation boundary. |
 
 ## MCP tools
@@ -190,9 +163,11 @@ Cursor uses a rule file instead of a packaged skill. Keep the rule small and exp
 | Symptom | Fix |
 | --- | --- |
 | No memory tools appear | Restart Cursor after changing MCP settings. |
-| Local core is not running | Start it with the Docker command in the quickstart above, then retry the MCP tool call. |
+| Local calls reach Cloud after an upgrade | Quit Cursor, restore the Core URL in the active MCP entry and rotate any Core token sent to Cloud before restarting. |
+| `am init --local` runtime is offline | Check `am instance status` and follow [Connected Local recovery](/cloud/troubleshooting#runtime-shows-offline-connected-local). |
+| Docker Core is not running | [Restart the existing container or create it if absent](/integrations/overview#run-core-with-local-embeddings), then retry the MCP tool call. |
 | MCP server fails | Confirm `@atomicmemory/mcp-server` is reachable from Cursor's environment. |
-| Unexpected memory sharing (Connected Local) | Add `ATOMICMEMORY_SCOPE_NAMESPACE`, `ATOMICMEMORY_SCOPE_AGENT`, or `ATOMICMEMORY_SCOPE_THREAD`. On Hosted Cloud, use explicit `ATOMICMEMORY_SCOPE_USER` with `ATOMICMEMORY_SCOPE_LOCK=true` instead of namespace. |
+| Unexpected memory sharing | Check the user ID and [scope semantics](/sdk/concepts/scopes-and-identity#atomicmemory-provider-boundaries) for your backend. |
 
 ## Development
 

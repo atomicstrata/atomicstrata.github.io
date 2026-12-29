@@ -11,7 +11,7 @@ am --version
 am init --help
 ```
 
-If `am init --help` does not list standalone `--local` / `--cloud`, see the caution on the [CLI](/cli) page for the current public installer behavior.
+If `am init --help` does not list standalone `--local` / `--cloud`, see the [CLI installation instructions](/cli#install) to update your binary.
 
 ## Can I install and configure both?
 
@@ -43,14 +43,17 @@ am config profile show
 
 ## How do I switch back to cloud (and vice versa)?
 
-Change the **default** profile:
+To make Connected Local the **default**:
 
 ```bash
-# Use Connected Local as the default
 am config profile use local
+```
 
-# Use Hosted Cloud as the default (replace with your profile name from list)
-am config profile use hosted-cloud-<project-id>
+To switch back, replace the example with the exact Hosted Cloud profile name from `am config profile list`:
+
+```bash
+cloud_profile="hosted-cloud-example"
+am config profile use "$cloud_profile"
 ```
 
 Re-run init when you need to reselect a project or refresh credentials:
@@ -79,15 +82,16 @@ Also useful after a local setup: `am instance status` (what Connected Local conn
 | One command only | `am --profile <name> …` | No |
 | One shell / process only | `ATOMICMEMORY_PROFILE=<name> am …` | No (env for that process) |
 
-Copy-paste one-offs:
+For a single command, use your saved profile name in place of `hosted-cloud-example`:
 
 ```bash
+cloud_profile="hosted-cloud-example"
 am --profile local memory search "seat preference"
-am --profile hosted-cloud-<project-id> memory search "seat preference"
+am --profile "$cloud_profile" memory search "seat preference"
 
 # or:
 ATOMICMEMORY_PROFILE=local am memory search "seat preference"
-ATOMICMEMORY_PROFILE=hosted-cloud-<project-id> am memory search "seat preference"
+ATOMICMEMORY_PROFILE="$cloud_profile" am memory search "seat preference"
 ```
 
 `--profile` / `ATOMICMEMORY_PROFILE` do **not** change the saved default. Only `am config profile use` (or a later init that selects a path) does.

@@ -2,21 +2,13 @@
 
 Atomic Memory provides Langflow custom components that add durable semantic memory to visual AI workflows through the Python `atomicmemory` SDK.
 
-## Deployment targets
+## Start with Hosted Cloud
 
-### Local
+Hosted Cloud is the default backend path and requires no Docker or memory model-provider key. Complete the [Atomic Memory quickstart](/quickstart), then follow [Langflow Cloud](/integrations/frameworks/langflow/cloud).
 
-Use the local setup when Langflow runs on your laptop, workstation, or self-hosted server and connects to a local Core.
+## Or choose Connected Local
 
-See [Langflow Local](/integrations/frameworks/langflow/local).
-
-### Cloud
-
-Coming Soon
-
-Hosted Langflow setup is not documented yet.
-
-See [Langflow Cloud](/integrations/frameworks/langflow/cloud).
+Use [Langflow Local](/integrations/frameworks/langflow/local) when Langflow runs on your laptop, workstation, or self-hosted server and connects to local Core. The components and flow patterns stay the same.
 
 ## Components
 

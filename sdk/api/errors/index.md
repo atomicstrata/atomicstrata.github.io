@@ -4,24 +4,31 @@ Memory provider operations use the `MemoryProviderError` hierarchy. Other SDK ut
 
 ## The hierarchy
 
+### MemoryProviderError and its subclasses
+
 | Class | Thrown when | Retryable? | Typical handling |
 | --- | --- | --- | --- |
 | `MemoryProviderError` | Provider HTTP failure or operation failure | Depends on operation | Inspect provider and operation in trusted diagnostics |
 | `MemoryTransportError` | Connection failure, timeout, or cancellation | Not automatically | Distinguish abort from transient failure. A failed write can have an uncertain backend outcome |
 | `RateLimitError` | Provider HTTP 429 | After delay, if safe | Inspect `retryAfterMs` when present |
 | `PendingIngestError` | AtomicMemory ingest returns HTTP 202, available in SDK 1.1.2 | Not automatically | The backend outcome is uncertain. Inspect it before resubmitting |
+| `InvalidScopeError` | Request scope missing required fields for the active provider | No | Programmer error; fix the call site |
+| `UnsupportedOperationError` | Called an extension the active provider does not support | No | Guard with `capabilities()` before the call |
+
+### AtomicMemoryError and its subclasses
+
+| Class | Thrown when | Retryable? | Typical handling |
+| --- | --- | --- | --- |
 | `AtomicMemoryError` | Base class for other SDK utility errors | n/a | Does not include the memory provider hierarchy |
 | `ConfigurationError` | Invalid or missing config at construction / init | No | Fix config; do not retry |
 | `NetworkError` | Network failures in other SDK utilities | Depends on operation | Not the memory provider transport error class |
 | `StorageError` | Adapter I/O failure (IndexedDB quota, transaction abort, corruption) | Partially | Retry for transient; escalate for persistent (the resilience layer does this automatically) |
 | `EmbeddingError` | Model download failure, inference error, WASM init | Sometimes | Retry once; fall back to a simpler path if available |
 | `SearchError` | Search-specific failures not attributable to network or storage | Rarely | Surface to caller; inspect cause |
-| `InvalidScopeError` | Request scope missing required fields for the active provider | No | Programmer error; fix the call site |
-| `UnsupportedOperationError` | Called an extension the active provider does not support | No | Guard with `capabilities()` before the call |
 
 ## Handling patterns
 
-**Catch broadly, branch on type:**
+**Catch broadly, branch on type** (SDK 1.1.2 or later for `PendingIngestError`):
 
 ```typescript
 import {
@@ -65,7 +72,7 @@ export async function saveMemory(
 
 The shared memory-provider HTTP client does not automatically retry. Do not infer memory retry behavior from the `RetryEngine` used by other SDK utilities. Retrying an uncertain write can repeat a mutation. Require a backend idempotency contract before adding automatic write retries.
 
-If you need custom retry behaviour, the `RetryPolicy` type is exported from the error-handling module; construct your own `RetryableOperation` around a bare provider call.
+Limit custom retries to reads and operations the backend guarantees are idempotent.
 
 ## Error metadata
 

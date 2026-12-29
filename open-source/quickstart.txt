@@ -1,9 +1,5 @@
 # Quickstart: run the engine yourself
 
-Public CLI release timing
-
-Connected Local requires `am init --local` on the cloud-first CLI. If `am init --help` does not list `--local` (for example on public **`am` 0.2.0**), use plain **`am init`** below instead — that is the Connected Local path on the current public release.
-
 **Outcome:** run Atomic Memory Open Source locally, store one travel preference, retrieve it later, and inspect the activity in the console.
 
 **You need:** Docker, an OpenAI API key, and macOS or Linux.
@@ -20,8 +16,8 @@ This guide uses Connected Local (`am init --local`). Plain `am init` without `--
 curl -fsSL https://get.atomicstrata.ai/install.sh | sh
 source "$HOME/.atomicmemory/env"
 
-export OPENAI_API_KEY="sk-..."
-am init --local   # or plain `am init` on public am 0.2.0
+printf 'OpenAI key: '; IFS= read -rs OPENAI_API_KEY && export OPENAI_API_KEY
+am init --local
 ```
 
 `am init --local` opens a browser for secure sign-in, starts Core in Docker, connects your console, and verifies the memory pipeline. Success looks like **Verified** in the terminal and an **Online** runtime in the dashboard.

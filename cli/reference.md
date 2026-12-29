@@ -1,0 +1,285 @@
+# CLI reference
+
+New to `am`? [Save your first memory](/cli). For a specific command, see the [command tables](#common-commands) or run `am <command> --help`.
+
+## Atomic Memory CLI (am)
+
+The **Atomic Memory CLI** (**`am`**) is the primary CLI for Hosted Cloud and Connected Local: browser login, project management, API keys, memory commands, and agent host MCP wiring.
+
+Install from `get.atomicstrata.ai`. Defaults to `https://api.atomicstrata.ai`.
+
+### Install
+
+For Hosted Cloud, install and run `am init` in one step:
+
+```bash
+unset ATOMICMEMORY_API_KEY ATOMICMEMORY_API_KEY_FORCE
+export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
+curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
+source "$HOME/.atomicmemory/env"
+```
+
+Install only, then choose a backend:
+
+```bash
+curl -fsSL https://get.atomicstrata.ai/install.sh | sh
+source "$HOME/.atomicmemory/env"
+```
+
+Run `am init` for Hosted Cloud or `am init --local` for Connected Local. These examples use `am` 0.5.0. Check `am --version` and `am init --help`. If `--cloud` or `--local` is missing, rerun the installer and check `command -v am` for an older binary on your PATH.
+
+Prebuilt binaries for macOS and Linux (x86\_64 + arm64). Installs to `~/.local/bin` by default and adds the **`am`** symlink. PATH activation lives in `~/.atomicmemory/env`. Credentials are stored separately (see [Defaults](#defaults) below).
+
+Pin a version (for example, `0.5.0`):
+
+```bash
+curl -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --version 0.5.0
+```
+
+Skip PATH modification:
+
+```bash
+curl -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --no-modify-path
+```
+
+Do I need `am init` after install?
+
+**Yes.** Install alone only puts `am` on your PATH. You must run `am init` before memory commands, project linking, or agent MCP install — unless you used the `--init` one-liner above, which runs `am init` for you.
+
+Pick a path in the next two sections:
+
+1.  **[Hosted Cloud (default)](#hosted-cloud-am-init-default)** — plain `am init`
+2.  **[Connected Local](#connected-local-am-init---local-opt-in)** — `am init --local` (opt-in; not the default after a fresh cloud-first install)
+
+### Hosted Cloud: am init (default)
+
+Plain `am init` defaults to **Hosted Cloud**: managed memory with no Docker or OpenAI key. The CLI signs you in, selects a Cloud project, provisions or reuses a per-installation API key (`am-cli-<12-hex>`), saves the active profile, and leaves you ready to run memory commands.
+
+```bash
+am init
+am --scope-user user_001 memory ingest "I prefer aisle seats when flying."
+am --scope-user user_001 memory search "seat preference"
+```
+
+Interactive `am init` offers:
+
+1.  **Hosted Cloud** (default): managed memory, no Docker
+2.  **Connected Local**: Core on this machine (`am init --local`)
+
+Use a private test project for `user_001`. In a shared project replace it with a stable, unique ID. Use the same ID in your agent configuration.
+
+On a remote terminal, use `am init --cloud --device` and follow the sign-in instructions on another device. For automation after login, specify the project:
+
+```bash
+am init --yes --project "<cloud-project-id>"
+```
+
+With zero Cloud projects and `--yes` (or no TTY), init prints the onboarding URL and recovery command and exits nonzero. Complete onboarding in the browser, then run `am init` again.
+
+Full SDK walkthrough: [Quickstart](/quickstart). Something not working? See [Troubleshooting](/cloud/troubleshooting).
+
+### Connected Local: am init --local (opt-in)
+
+Connected Local is the **second** init path, not the default after install. Use it when you want Core on this machine with console visibility. Core runs in Docker. For the default provider, set `OPENAI_API_KEY` in your environment:
+
+```bash
+am init --local
+```
+
+On Apple Silicon Macs, you can instead run the Metal SLM on the host. Core still needs Docker, but this path needs no OpenAI key (`am` 0.4.0+):
+
+```bash
+am init --local --slm
+```
+
+Full walkthrough: [Open Source Quickstart](/open-source/quickstart). Re-check anytime with `am doctor --smoke`.
+
+Already created a Local project in the console? Run `am init --local --project <slug>` instead.
+
+### Instance status
+
+Check what `am init --local` connected and configured:
+
+```bash
+am instance status
+```
+
+In a private terminal only, `am instance status --show-secrets` prints the `CORE_API_KEY` `am init --local` configured for your Core — see [Authentication → Local: Core token or `CORE_API_KEY`](/cloud/authentication#local-core-token-or-core_api_key).
+
+### Migration
+
+Move memories from a Local project into a Cloud project after upgrading to Basic:
+
+```bash
+am migrate export --project "<local-project-slug>"
+am migrate import --file "<path-to-export.jsonl>" --target-project "<cloud-project-slug>"
+```
+
+**Export** requires an **active Connected Local profile**. Switch with `am config profile use <local-profile>` before exporting (see [Switch Hosted Cloud and Connected Local](/cloud/faq/switch-cli-profiles)). Export fails without mutating your profile if the active profile is Hosted Cloud.
+
+**Import** sends records in chunks of 500 per request. v1 supports `--mode merge` only (the default). Imported memories merge with existing scope data; `--mode replace-scope` is rejected by the Cloud API today.
+
+Memory-only — trace history doesn't move. Full walkthrough: [Migrate to Atomic Memory](/cloud/how-to/migrate).
+
+### Agent host MCP: manual install
+
+After `am init`, [connect your agent through MCP](/integrations/mcp). Choose the manual configuration for your host. Do **not** use `am integrate` on **Hosted Cloud** in current CLI releases. See [Known product defects](#known-product-defects-am-integrate) below.
+
+`am init` saves a per-install CLI key for `am memory *`, but it does **not** print that secret. Follow the [host guide](/integrations/overview#coding-agents) to install the server and create a dedicated key. If you already created one for this host, reuse it. Otherwise, for example:
+
+```bash
+am key create mcp
+```
+
+You can also create the key on the project's [API Keys](/cloud/how-to/api-keys) page. Save the one-time secret in a secret manager and have it set `ATOMICMEMORY_API_KEY` for the host process. Keep the Cloud URL, stable per-person user ID and scope lock in your personal MCP configuration.
+
+Use the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh) for a temporary session.
+
+#### Known product defects (am integrate)
+
+Use manual configuration for Hosted Cloud with `am` 0.5.0 for two reasons:
+
+-   **Namespace asymmetry:** the generator sets `ATOMICMEMORY_SCOPE_NAMESPACE=<project_id>` and `ATOMICMEMORY_SCOPE_LOCK=true`, but ingest omits that namespace while search filters by it, so ingested facts can be invisible to recall.
+-   **Scope user lock:** the generator derives `ATOMICMEMORY_SCOPE_USER` from `$USER`, `$USERNAME`, or `default` and locks it. The documented `--scope-user` flag is rejected in the integrate subcommand position and ignored even when passed at the top level, so common OS usernames (`ubuntu`, `runner`, `default`) can collide across people in the same Hosted project.
+
+Use manual MCP with an explicit `ATOMICMEMORY_SCOPE_USER`, `ATOMICMEMORY_SCOPE_LOCK=true`, and **omit** `ATOMICMEMORY_SCOPE_NAMESPACE` on Hosted Cloud.
+
+### Diagnostics
+
+| Command | What it checks |
+| --- | --- |
+| `am doctor` | Auth preflight, connect wiring (skipped for Hosted Cloud profile), optional `--smoke` |
+| `am doctor --smoke` | End-to-end ingest → search → delete (Connected Local pipeline) |
+| `am auth doctor` | OAuth endpoints and API reachability |
+| `am connect doctor` | Local profile, login, Cloud sync key, Core health |
+| `am integrate doctor` | MCP host config vs active profile |
+
+```bash
+am doctor
+am doctor --smoke          # Connected Local round-trip
+am auth doctor
+am connect doctor          # Local only
+am integrate doctor
+```
+
+### Dashboard commands (OAuth)
+
+```bash
+am auth login
+am overview
+```
+
+Uses PKCE + browser — no config file required. The public OAuth `client_id` is baked into the binary.
+
+### Memory commands
+
+After `am init` (Hosted Cloud), the CLI stores your project API key. You do not need to export `ATOMICMEMORY_API_KEY` for normal use:
+
+```bash
+am --scope-user user_001 memory ingest "I prefer aisle seats when flying."
+am --scope-user user_001 memory search "seat preference"
+am --scope-user user_001 memory list
+```
+
+Init-managed Hosted profiles ignore a stale `ATOMICMEMORY_API_KEY` in your shell. To force a one-off override, set `ATOMICMEMORY_API_KEY_FORCE=1`. For hand-created Cloud profiles or SDK/MCP clients outside the CLI, set `ATOMICMEMORY_API_URL=https://api.atomicstrata.ai` and load `ATOMICMEMORY_API_KEY` using a secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh).
+
+See [Memory commands](/cli/memory) for file input, JSON output, automation and safe cleanup. See [Authentication](/cloud/authentication) for credentials.
+
+### Defaults
+
+| Setting | Default |
+| --- | --- |
+| API URL | `https://api.atomicstrata.ai` |
+| Default profile | `cloud` (Hosted Cloud after plain `am init`) |
+| OAuth callback | `http://127.0.0.1:9876/callback` |
+
+Config and credentials live under the OS application support directory:
+
+-   macOS: `~/Library/Application Support/ai.atomicstrata.atomicmemory/`
+-   Linux: `$XDG_CONFIG_HOME/atomicmemory/` (default `~/.config/atomicmemory/`)
+
+`~/.atomicmemory/env` is PATH activation only — not where API keys are stored.
+
+Override the API URL with `ATOMICMEMORY_API_URL`. Use `am --profile <name>` or `ATOMICMEMORY_PROFILE` for one command, or `am config profile use` to change the saved default. See [Switch Hosted Cloud and Connected Local](/cloud/faq/switch-cli-profiles).
+
+### Common commands
+
+Grouped by job — each group links back to the section above.
+
+#### Init & doctor
+
+| Command | Description |
+| --- | --- |
+| `am init` | Hosted Cloud activation (default) |
+| `am init --local` | Connected Local (Docker + OpenAI, or Docker + `--slm` on Apple Silicon Macs) |
+| `am init --project <id-or-slug>` | Connect to an existing console project |
+| `am doctor` | Auth + wiring checks for the active profile |
+| `am doctor --smoke` | End-to-end memory round-trip (Connected Local) |
+| `am integrate doctor` | MCP host config vs active profile |
+
+#### Connect & instance
+
+| Command | Description |
+| --- | --- |
+| `am auth login` | Browser OAuth login for dashboard commands |
+| `am instance status` | Show what `am init --local` connected |
+| `am instance status --show-secrets` | Same, including the local `CORE_API_KEY` |
+
+#### Memory
+
+| Command | Description |
+| --- | --- |
+| `am memory ingest <text>` | Ingest a memory claim |
+| `am memory ingest --file ./note.txt` | Read one input from a file |
+| `am memory search <query>` | Search memories |
+| `am memory list` | List stored memories |
+| `am memory get <id>` | Inspect one record |
+| `am memory package <query> --token-budget 1200` | Prepare context for a prompt |
+| `am memory delete <id>` | Delete the selected record immediately |
+
+#### Migration commands
+
+| Command | Description |
+| --- | --- |
+| `am migrate export --project <slug>` | Export a Local project's memories |
+| `am migrate import --file <path> --target-project <slug>` | Import exported memories into a Cloud project |
+
+#### Cloud administration
+
+| Command | Description |
+| --- | --- |
+| `am overview` | Dashboard overview via your browser session |
+| `am org list` | List organizations |
+| `am project list` | List projects |
+| `am key create <name>` | Create a Cloud API key; prints a one-time `amc_…` secret |
+
+### Uninstall
+
+```bash
+curl -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --uninstall
+```
+
+Removes binaries and PATH blocks. Config and credentials in the application support directory are left intact unless you purge them manually.
+
+### Related docs
+
+-   [Quickstart](/quickstart) — Hosted Cloud first memory loop
+-   [Open Source Quickstart](/open-source/quickstart) — Connected Local via `am init --local`
+-   [Switch Hosted Cloud and Connected Local](/cloud/faq/switch-cli-profiles) — keep both profiles; switch default vs one-off
+-   [Migrate to Atomic Memory](/cloud/how-to/migrate) — move memories with `am migrate`
+-   [Troubleshooting](/cloud/troubleshooting) — recover from a failed init or doctor run
+-   [Authentication](/cloud/authentication) — API key vs OAuth
+-   [npm CLI (deprecated)](#core-cli-atomicmemorycli) — `import --type llmwiki` and Ink TUI only
+
+---
+
+## Core CLI (@atomicmemory/cli)
+
+Deprecated: use `am`
+
+The legacy Node.js `@atomicmemory/cli` (`atomicmemory`) is deprecated and no longer documented here. Use the [Atomic Memory CLI (`am`)](#atomic-memory-cli-am) for sign-in, `am init`, memory commands, and agent MCP install.
+
+The npm package stays published only for two leftover paths:
+
+-   `atomicmemory import --type llmwiki` for importing an LLM wiki.
+-   The Ink terminal UI (run `atomicmemory` in a TTY) for existing power users.

@@ -8,9 +8,9 @@ Open Source support for LangGraph JS provides durable semantic memory next to La
 -   **Ingest node.** `createMemoryIngestNode()` persists the completed turn after the model step.
 -   **Backend-agnostic SDK path.** The adapter uses the Atomic Memory SDK provider registry through your `MemoryClient`.
 
-Already ran am init?
+Already ran am init --local?
 
-`am init`'s Core uses OpenAI for both extraction and embeddings. If you want this guide's local `transformers` embeddings (embeddings are computed locally; no embedding API calls), keep running Core with the Docker command in step 1 below. Otherwise, skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` instead of `local-dev-key`.
+`am init --local` uses OpenAI for both extraction and embeddings. If you want this guide's local `transformers` embeddings (embeddings are computed locally; no embedding API calls), keep running Core with the Docker command in step 1 below. Otherwise, skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` instead of `local-dev-key`.
 
 ## Quick start
 
@@ -38,32 +38,32 @@ This quickstart uses the free local `transformers` embedding model so it can run
 
 ### 2. Install the adapter
 
+Use Node.js 22 or newer.
+
 ```bash
 npm install @atomicmemory/langgraph @atomicmemory/sdk @langchain/langgraph@^0.4.0
 ```
 
 ### 3. Add retrieve and ingest nodes
 
+Set `CORE_API_KEY` in your server environment to the local instance token from `am instance status --show-secrets`, or `local-dev-key` for the Docker example above. Use your instance's loopback URL if it differs.
+
 ```ts
-import {
-  createMemoryIngestNode,
-  createMemoryRetrieveNode,
-} from '@atomicmemory/langgraph';
+import { MemoryClient } from '@atomicmemory/sdk';
 
-const recall = createMemoryRetrieveNode(memoryClient, {
-  scope: { user: userId },
-  getQuery: (state) => state.messages.at(-1)?.content ?? '',
-  applyContext: (_state, context) => ({ memoryContext: context }),
+const memory = new MemoryClient({
+  providers: {
+    atomicmemory: {
+      apiUrl: 'http://127.0.0.1:17350',
+      apiKey: process.env.CORE_API_KEY!,
+      allowPrivateNetworks: true,
+    },
+  },
 });
-
-const remember = createMemoryIngestNode(memoryClient, {
-  scope: { user: userId },
-  getMessages: (state) => state.messages,
-  getCompletion: (state) => state.finalAnswer,
-});
+await memory.initialize();
 ```
 
-The factories emit plain async state-node functions, so they can be registered with your graph without adding runtime framework ownership to Open Source.
+Append only the [scoped nodes example](/integrations/frameworks/langgraph-js/cloud#3-add-scoped-nodes) to this module. Both nodes use the local `memory` client above. You do not need a Cloud project key.
 
 ## See also
 
