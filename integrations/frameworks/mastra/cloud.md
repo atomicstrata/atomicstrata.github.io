@@ -2,44 +2,28 @@
 
 Add managed persistent memory tools to a Mastra agent. You need Node.js 22.13 or newer; Hosted Cloud does not require Docker or a memory model-provider key.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create mastra` instead.
+
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ## 2. Install and configure memory
 
 ```bash
 npm install @atomicmemory/mastra @atomicmemory/sdk @mastra/core@^1.0.0 zod
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create mastra
 ```
 
-Use your secret manager to set these variables for the server process. Save the one-time key there, not in a shell command or source file.
+Use your secret manager to set this variable for the server process.
 
 ```dotenv
-ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 ATOMICMEMORY_API_KEY=<your Cloud project key>
 ```
 
 ```ts
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: process.env.ATOMICMEMORY_API_URL!,
-      apiKey: process.env.ATOMICMEMORY_API_KEY!,
-    },
-  },
-  defaultProvider: 'atomicmemory',
-});
-
+const memory = new MemoryClient();
 await memory.initialize();
 ```
 

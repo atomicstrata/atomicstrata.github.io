@@ -10,9 +10,9 @@ Save a travel preference and retrieve it from a new terminal. If you prefer to s
 
 ## 1. Install and initialize
 
+Start in a fresh shell. If you've used another backend, [clear old settings first](/cli/environment#switch-back-to-cloud).
+
 ```bash
-unset ATOMICMEMORY_API_KEY ATOMICMEMORY_API_KEY_FORCE
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
 ```
 
@@ -24,7 +24,7 @@ If the installer updated PATH, open a new terminal or run:
 source "$HOME/.atomicmemory/env"
 ```
 
-Already installed `am`? Run `am init --cloud` and choose a test project. On a machine without a browser, use `am init --cloud --device`.
+Already installed `am`? Run `am init` and choose a test project. On a machine without a browser, use `am init --device`.
 
 ## 2. Remember a travel preference
 
@@ -50,14 +50,13 @@ Something not working? See [Troubleshooting](/cloud/troubleshooting).
 
 ## Optional: use the same memory in an application
 
-To wire memory into a Node.js app instead of the CLI, install the client and pass an API key explicitly:
+To wire memory into a Node.js app instead of the CLI, install the client and provide a Cloud key in the server environment:
 
 ```bash
 npm install @atomicmemory/sdk
 ```
 
 ```bash
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 printf 'Project key: '; IFS= read -rs ATOMICMEMORY_API_KEY && export ATOMICMEMORY_API_KEY
 ```
 
@@ -66,24 +65,20 @@ In Bash or zsh, paste a dedicated project key from **API Keys** at the hidden pr
 ```typescript
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: process.env.ATOMICMEMORY_API_URL,
-      apiKey: process.env.ATOMICMEMORY_API_KEY,
-    },
-  },
-});
+const memory = new MemoryClient();
+await memory.initialize();
 
 await memory.ingest({
+  mode: 'messages',
   messages: [{ role: 'user', content: 'For trip K72 I prefer a window seat.' }],
   scope: { user: 'user_001' },
 });
 
-const results = await memory.search({
+const page = await memory.search({
   query: 'Which seat should I book for trip K72?',
   scope: { user: 'user_001' },
 });
+console.log(page.results.map(hit => hit.memory.content));
 ```
 
 The `scope` says who this memory belongs to. Derive it from your signed-in user on the server. Anyone with the project key can request other user IDs.

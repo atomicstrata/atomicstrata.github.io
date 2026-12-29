@@ -20,8 +20,6 @@ Yes. Hosted Cloud and Connected Local are separate **profiles**. Running both in
 ```bash
 # Hosted Cloud (default)
 am init
-# or explicitly:
-am init --cloud
 
 # Connected Local (opt-in; needs Docker + OPENAI_API_KEY)
 export OPENAI_API_KEY="sk-..."
@@ -59,7 +57,7 @@ am config profile use "$cloud_profile"
 Re-run init when you need to reselect a project or refresh credentials:
 
 ```bash
-am init --cloud
+am init
 am init --local
 ```
 

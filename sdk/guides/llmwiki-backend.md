@@ -43,7 +43,6 @@ const memory = new MemoryClient({
   providers: {
     llmwiki: { exportData, scope: { user: 'alice' } },
   },
-  defaultProvider: 'llmwiki',
 });
 await memory.initialize({ llmwiki: snapshotLlmwikiProviderFactory });
 
@@ -69,7 +68,6 @@ const memory = new MemoryClient({
   providers: {
     'llmwiki-live': { root: './wiki', projectId: 'my-proj', scope: { user: 'alice' } },
   },
-  defaultProvider: 'llmwiki-live',
 });
 // llm-wiki-compiler loads only now - missing peer throws E_LLMWIKI_COMPILER_MISSING
 await memory.initialize({ 'llmwiki-live': liveLlmwikiLazyEntry() });

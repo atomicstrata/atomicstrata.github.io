@@ -1,6 +1,6 @@
 # Using the atomicmemory backend
 
-`AtomicMemoryProvider` is the SDK's HTTP client for [atomicmemory-core](/introduction). It ships with the SDK and is the default backend when you configure `default: 'atomicmemory'`.
+`AtomicMemoryProvider` is the SDK's HTTP client for [atomicmemory-core](/introduction). For Cloud, [start with `new MemoryClient()`](/sdk/quickstart). The example below connects to a custom server.
 
 ## Wire it up
 
@@ -12,8 +12,6 @@ const memory = new MemoryClient({
     atomicmemory: {
       apiUrl: 'https://core.example.com',
       apiKey: process.env.CORE_API_KEY,   // bearer token for protected core deployments
-      timeout: 30000,                      // ms; optional
-      apiVersion: 'v1',                    // default 'v1'
     },
   },
 });

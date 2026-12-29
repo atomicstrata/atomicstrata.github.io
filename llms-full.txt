@@ -182,9 +182,9 @@ Save a travel preference and retrieve it from a new terminal. If you prefer to s
 
 ## 1. Install and initialize
 
+Start in a fresh shell. If you've used another backend, [clear old settings first](/cli/environment#switch-back-to-cloud).
+
 ```bash
-unset ATOMICMEMORY_API_KEY ATOMICMEMORY_API_KEY_FORCE
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
 ```
 
@@ -196,7 +196,7 @@ If the installer updated PATH, open a new terminal or run:
 source "$HOME/.atomicmemory/env"
 ```
 
-Already installed `am`? Run `am init --cloud` and choose a test project. On a machine without a browser, use `am init --cloud --device`.
+Already installed `am`? Run `am init` and choose a test project. On a machine without a browser, use `am init --device`.
 
 ## 2. Remember a travel preference
 
@@ -222,14 +222,13 @@ Something not working? See [Troubleshooting](/cloud/troubleshooting).
 
 ## Optional: use the same memory in an application
 
-To wire memory into a Node.js app instead of the CLI, install the client and pass an API key explicitly:
+To wire memory into a Node.js app instead of the CLI, install the client and provide a Cloud key in the server environment:
 
 ```bash
 npm install @atomicmemory/sdk
 ```
 
 ```bash
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 printf 'Project key: '; IFS= read -rs ATOMICMEMORY_API_KEY && export ATOMICMEMORY_API_KEY
 ```
 
@@ -238,24 +237,20 @@ In Bash or zsh, paste a dedicated project key from **API Keys** at the hidden pr
 ```typescript
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: process.env.ATOMICMEMORY_API_URL,
-      apiKey: process.env.ATOMICMEMORY_API_KEY,
-    },
-  },
-});
+const memory = new MemoryClient();
+await memory.initialize();
 
 await memory.ingest({
+  mode: 'messages',
   messages: [{ role: 'user', content: 'For trip K72 I prefer a window seat.' }],
   scope: { user: 'user_001' },
 });
 
-const results = await memory.search({
+const page = await memory.search({
   query: 'Which seat should I book for trip K72?',
   scope: { user: 'user_001' },
 });
+console.log(page.results.map(hit => hit.memory.content));
 ```
 
 The `scope` says who this memory belongs to. Derive it from your signed-in user on the server. Anyone with the project key can request other user IDs.
@@ -364,12 +359,7 @@ curl -X POST https://api.atomicstrata.ai/v1/memories/search/fast \
 
 ### SDK and MCP
 
-Point integrations at the Cloud API URL:
-
-```bash
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-export ATOMICMEMORY_API_KEY=amc_dev_xxxxxxxxxxxxxxxx
-```
+Supply `ATOMICMEMORY_API_KEY` from your secret manager to the Node SDK or stdio MCP server. Both select Cloud with a project key. See [environment variables](/cli/environment) for Local and custom servers.
 
 MCP tools (`memory_ingest`, `memory_search`, `memory_list`, `memory_package`) hit the same `/v1/memories/*` routes through this gateway.
 
@@ -548,8 +538,6 @@ Yes. Hosted Cloud and Connected Local are separate **profiles**. Running both in
 ```bash
 # Hosted Cloud (default)
 am init
-# or explicitly:
-am init --cloud
 
 # Connected Local (opt-in; needs Docker + OPENAI_API_KEY)
 export OPENAI_API_KEY="sk-..."
@@ -587,7 +575,7 @@ am config profile use "$cloud_profile"
 Re-run init when you need to reselect a project or refresh credentials:
 
 ```bash
-am init --cloud
+am init
 am init --local
 ```
 
@@ -702,12 +690,7 @@ The Dashboard API's `POST /api/projects/{project_id}/api-keys` returns HTTP `429
 
 ## How it works
 
-The full secret is shown a single time in a reveal banner the moment a key is created or rotated — copy it then, because it is never displayed again. For a **Cloud project**, your application supplies the key alongside the Cloud memory API URL:
-
-```bash
-export ATOMICMEMORY_API_KEY="<paste-your-secret>"
-export ATOMICMEMORY_API_URL="https://api.atomicstrata.ai"
-```
+The full secret is shown a single time in a reveal banner the moment a key is created or rotated — copy it then, because it is never displayed again. For a **Cloud project**, supply the secret as `ATOMICMEMORY_API_KEY` to the [Node SDK](/sdk/quickstart) or [MCP server](/integrations/mcp) through your secret manager. Both use the Cloud address automatically.
 
 For a **Local project**, use [your Core token](/cloud/authentication#which-credential-do-i-need) for memory requests to your Core instance.
 
@@ -915,14 +898,13 @@ The **Dashboard** is the first thing you see when you open a project. It answers
 
 ## How it works
 
-Each stat maps to a concrete API surface - for example, ingest requests count successful `POST /v1/ingest` calls - so the numbers are auditable, not estimates. For a **Cloud** project, the tool snippets are pre-filled with this project's API URL and a Cloud project API key; drop one into the tool you already use:
+Each stat maps to a concrete API surface - for example, ingest requests count successful `POST /v1/ingest` calls - so the numbers are auditable, not estimates. For a **Cloud** project, create a dedicated key and set `ATOMICMEMORY_API_KEY` on your server. The [Node SDK](/sdk/quickstart) connects to the project automatically:
 
 ```ts
 import { MemoryClient } from '@atomicmemory/sdk'
 
-const memory = new MemoryClient({
-  providers: { atomicmemory: { apiUrl: '<your-api-url>', apiKey: process.env.ATOMICMEMORY_API_KEY } },
-})
+const memory = new MemoryClient()
+await memory.initialize()
 ```
 
 **Local projects** render a different overview: a live connection pill that pings your Core directly (not through the Cloud gateway), and the same tool snippets pointed at your local Core URL with your Core token / `CORE_API_KEY` instead of a Cloud API key. Connected Local sends a runtime heartbeat and operation traces to the console for visibility, but memory contents stay on your Core — so stats that would require reading memory content directly (like stored-memory counts) still show `n/a` placeholders.
@@ -2090,24 +2072,16 @@ The SDK contract is identical in both directions. A project is either **Local** 
 
 ## How it works
 
-Only the `apiUrl` differs between Local and Cloud. Everything else - including every `ingest` and `search` call - stays the same:
+For Cloud, set `ATOMICMEMORY_API_KEY` on your Node server. For Local, replace the constructor with the [Core configuration](/sdk/quickstart#configure-a-local-backend) and use your Core token. The calls stay the same.
 
 ```ts
 import { MemoryClient } from "@atomicmemory/sdk";
 
-// Local project → http://localhost:8080
-// Cloud project  → https://api.atomicstrata.ai
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: process.env.ATOMICMEMORY_API_URL,
-      apiKey: process.env.ATOMICMEMORY_API_KEY,
-    },
-  },
-});
-
+const memory = new MemoryClient();
+await memory.initialize();
 await memory.ingest({
-  messages: [{ role: "user", content: "I prefer aisle seats." }],
+  mode: "text",
+  content: "I prefer aisle seats.",
   scope: { user: "user_001" },
 });
 ```
@@ -2124,7 +2098,7 @@ You prototype against a Local project, ship on the Cloud endpoint, and keep the 
 
 ## Get started
 
-Create a **Local** or **Cloud** project on the [Projects](/cloud/how-to/projects) page, grab a key from [API Keys](/cloud/how-to/api-keys), and point `apiUrl` at your endpoint. Try both from the [Playground](/cloud/how-to/playground), or read [Prototype in the Playground](/cloud/use-cases/prototype-in-the-playground).
+Create a **Local** or **Cloud** project on the [Projects](/cloud/how-to/projects) page and choose the [matching credential](/cloud/authentication). Try both from the [Playground](/cloud/how-to/playground), or read [Prototype in the Playground](/cloud/use-cases/prototype-in-the-playground).
 
 ---
 
@@ -2389,17 +2363,13 @@ Keys are scoped to a project. A key created in one project cannot reach another 
 
 ## How it works
 
-Create a key on a project's **API Keys** page with a name. The secret is shown once - store it in your service's configuration:
+Create a key on a project's **API Keys** page with a name. The secret is shown once - set `ATOMICMEMORY_API_KEY` in your Node service through a secret manager:
 
 ```ts
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: "https://api.atomicstrata.ai",
-      apiKey: process.env.ATOMICMEMORY_API_KEY,
-    },
-  },
-});
+import { MemoryClient } from '@atomicmemory/sdk';
+
+const memory = new MemoryClient();
+await memory.initialize();
 ```
 
 That key reaches only its project. Within the project, pass `scope` on each call to isolate memory per user or agent. If a key leaks or a service is decommissioned, revoke it - or rotate it to issue a fresh secret and retire the old one in a single step.
@@ -5653,23 +5623,16 @@ The SDKs expose core's artifact-storage API for applications that need to regist
 
 ## TypeScript
 
-Use `AtomicMemoryClient.storage` for artifact operations:
+Use `AtomicMemoryClient.storage` for artifact operations. This example uses your [local Core token](/sdk/quickstart#configure-a-local-backend). Memory and storage share the same connection by default.
 
 ```ts
 import { AtomicMemoryClient } from '@atomicmemory/sdk';
 
 const client = new AtomicMemoryClient({
   apiUrl: 'http://localhost:17350',
-  apiKey: process.env.ATOMICMEMORY_API_KEY!,
+  apiKey: process.env.CORE_API_KEY!,
+  allowPrivateNetworks: true,
   userId: 'demo-user',
-  memory: {
-    providers: {
-      atomicmemory: {
-        apiUrl: 'http://localhost:17350',
-        apiKey: process.env.ATOMICMEMORY_API_KEY!,
-      },
-    },
-  },
 });
 
 const capabilities = await client.storage.capabilities();
@@ -5799,7 +5762,7 @@ Source: https://docs.atomicstrata.ai/sdk/guides/atomicmemory-backend
 
 # Using the atomicmemory backend
 
-`AtomicMemoryProvider` is the SDK's HTTP client for [atomicmemory-core](/introduction). It ships with the SDK and is the default backend when you configure `default: 'atomicmemory'`.
+`AtomicMemoryProvider` is the SDK's HTTP client for [atomicmemory-core](/introduction). For Cloud, [start with `new MemoryClient()`](/sdk/quickstart). The example below connects to a custom server.
 
 ## Wire it up
 
@@ -5811,8 +5774,6 @@ const memory = new MemoryClient({
     atomicmemory: {
       apiUrl: 'https://core.example.com',
       apiKey: process.env.CORE_API_KEY,   // bearer token for protected core deployments
-      timeout: 30000,                      // ms; optional
-      apiVersion: 'v1',                    // default 'v1'
     },
   },
 });
@@ -6141,7 +6102,6 @@ const memory = new MemoryClient({
   providers: {
     'my-provider': { endpoint: 'https://memory.internal.example.com' },
   },
-  defaultProvider: 'my-provider',
 });
 ```
 
@@ -6335,7 +6295,6 @@ const memory = new MemoryClient({
   providers: {
     llmwiki: { exportData, scope: { user: 'alice' } },
   },
-  defaultProvider: 'llmwiki',
 });
 await memory.initialize({ llmwiki: snapshotLlmwikiProviderFactory });
 
@@ -6361,7 +6320,6 @@ const memory = new MemoryClient({
   providers: {
     'llmwiki-live': { root: './wiki', projectId: 'my-proj', scope: { user: 'alice' } },
   },
-  defaultProvider: 'llmwiki-live',
 });
 // llm-wiki-compiler loads only now - missing peer throws E_LLMWIKI_COMPILER_MISSING
 await memory.initialize({ 'llmwiki-live': liveLlmwikiLazyEntry() });
@@ -6684,14 +6642,7 @@ Working in Python? The same surface ships as the [`atomicmemory` package on PyPI
 ```ts
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-	providers: {
-		atomicmemory: {
-			apiUrl: 'https://api.atomicstrata.ai',
-			apiKey: process.env.ATOMICMEMORY_API_KEY!,
-		},
-	},
-});
+const memory = new MemoryClient();
 await memory.initialize();
 
 await memory.ingest({
@@ -6730,15 +6681,6 @@ const client = new AtomicMemoryClient({
   apiKey: storageApiKey,
   allowPrivateNetworks: true,
   userId: 'u1',
-  memory: {
-    providers: {
-      atomicmemory: {
-        apiUrl: 'http://localhost:17350',
-        apiKey: storageApiKey,
-        allowPrivateNetworks: true,
-      },
-    },
-  },
 });
 
 const artifact = await client.storage.put({
@@ -6782,25 +6724,21 @@ The [`atomicmemory` package on PyPI](https://pypi.org/project/atomicmemory/) is 
 ## Install
 
 ```bash
-pip install atomicmemory                    # core client + local search + SQLite store
-pip install 'atomicmemory[embeddings]'      # adds sentence-transformers for local embeddings
+pip install atomicmemory
 ```
 
 ## Quickstart: Hosted Cloud
 
-Use the API key from `am init` (see the [CLI reference](/cli)) or create one with `am key create`:
+Set `ATOMICMEMORY_API_KEY` in your server environment to a dedicated [Cloud project key](/cloud/how-to/api-keys). Python SDK 1.1.4 requires `api_url`, so keep the address in the client and read the secret at runtime.
 
 ```python
+import os
 from atomicmemory import MemoryClient
 
-with MemoryClient(
-    providers={
-        "atomicmemory": {
-            "api_url": "https://api.atomicstrata.ai",
-            "api_key": "amc_...",
-        }
-    }
-) as memory:
+with MemoryClient(providers={"atomicmemory": {
+    "api_url": "https://api.atomicstrata.ai",
+    "api_key": os.environ["ATOMICMEMORY_API_KEY"],
+}}) as memory:
     memory.initialize()
 
     memory.ingest(
@@ -6822,6 +6760,8 @@ with MemoryClient(
 ```
 
 `MemoryClient` takes the same provider map as the TypeScript client, in snake\_case. For a self-hosted backend, point `api_url` at your Core instance (`http://localhost:17350` after the [Open Source quickstart](/open-source/quickstart)) and use a key from `am connect env`.
+
+For local embeddings, install `pip install 'atomicmemory[embeddings]'`.
 
 ## The full client: memory plus storage
 
@@ -6926,19 +6866,12 @@ Create `memory.mts` so top-level `await` works even in a CommonJS project:
 ```typescript
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-	providers: {
-		atomicmemory: {
-			apiUrl: 'https://api.atomicstrata.ai',
-			apiKey: process.env.ATOMICMEMORY_API_KEY!,
-		},
-	},
-});
+const memory = new MemoryClient();
 await memory.initialize();
 const scope = { user: 'demo-user' };
 ```
 
-With SDK 1.1.2 or later, you can also use `new MemoryClient()` in Node to use the Cloud URL and read `ATOMICMEMORY_API_KEY` from the server environment. Keep local tokens in `CORE_API_KEY` and use [explicit local configuration](#configure-a-local-backend).
+In Node, SDK 1.1.2 and later read `ATOMICMEMORY_API_KEY` and connect to Cloud automatically. See [environment variables](/cli/environment) for overrides. Keep local tokens in `CORE_API_KEY` and use [explicit local configuration](#configure-a-local-backend).
 
 With one configured provider, it becomes the default. You do not need `defaultProvider`. `demo-user` is for this single-user example; use your authenticated server user in an application.
 
@@ -7009,8 +6942,6 @@ The AtomicMemory provider defaults to a 30,000 ms timeout and API version `v1`. 
 const configuredMemory = new MemoryClient({
 	providers: {
 		atomicmemory: {
-			apiUrl: 'https://api.atomicstrata.ai',
-			apiKey: process.env.ATOMICMEMORY_API_KEY!,
 			timeout: 10_000,
 		},
 	},
@@ -7027,10 +6958,7 @@ If you configure multiple providers, use `defaultProvider` to choose which one r
 ```typescript
 const multiProviderMemory = new MemoryClient({
 	providers: {
-		atomicmemory: {
-			apiUrl: 'https://api.atomicstrata.ai',
-			apiKey: process.env.ATOMICMEMORY_API_KEY!,
-		},
+		atomicmemory: {},
 		mem0: { apiUrl: 'http://127.0.0.1:8888', pathPrefix: '', allowPrivateNetworks: true },
 	},
 	defaultProvider: 'atomicmemory',
@@ -7078,16 +7006,14 @@ Use `am` to save a fact and find it later, even from another terminal. You need 
 
 ## Install
 
-Run this in Bash or zsh. Sign in when the browser opens and select a private test project. No Docker or model-provider key is required.
+Run this in Bash or zsh. Sign in when the browser opens and select a private test project. No Docker or model-provider key is required. If you previously used Local, [clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ```bash
-unset ATOMICMEMORY_API_KEY ATOMICMEMORY_API_KEY_FORCE
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
 source "$HOME/.atomicmemory/env"
 ```
 
-Already installed `am`? Run `am init --cloud` to choose a project. If you already selected one, skip straight to the next step.
+Already installed `am`? Run `am init` to choose a project. If you already selected one, skip straight to the next step.
 
 ## Save a memory
 
@@ -7110,6 +7036,7 @@ Look for a result that mentions **K72** and **window seat**. You can use differe
 -   [Connect your coding agent](/integrations/mcp) to recall this preference in a new chat.
 -   [Manage memories](/cli/memory) to inspect a record, correct a fact or delete your test data.
 -   [Automate with JSON](/cli/automation) when you need memory in a script.
+-   [Environment variables](/cli/environment) for custom endpoints, credentials and scope.
 -   [CLI reference](/cli/reference) covers flags, profiles, local instances and migration.
 
 ## Setup help
@@ -7124,7 +7051,7 @@ If `am` is missing, run `source "$HOME/.atomicmemory/env"`. Check `am --version`
 
 #### Load a host key in Bash or zsh
 
-Set the server URL in the agent configuration first. At the hidden prompt, paste the matching Cloud project key or Local Core token:
+For Local only, set the Core URL in the agent configuration first. At the hidden prompt, paste the matching Cloud project key or Local Core token:
 
 ```bash
 printf 'Memory key: '; IFS= read -rs ATOMICMEMORY_API_KEY && export ATOMICMEMORY_API_KEY
@@ -7161,11 +7088,9 @@ am --version
 am config profile show
 ```
 
-For Hosted Cloud, choose a fresh test identity in this shell:
+For Hosted Cloud, use a shell without [scope overrides](/cli/environment#identity-and-scope). Choose a fresh test identity:
 
 ```bash
-unset ATOMICMEMORY_SCOPE_THREAD ATOMICMEMORY_SCOPE_NAMESPACE
-unset ATOMICMEMORY_SCOPE_AGENT_ID ATOMICMEMORY_SCOPE_WORKSPACE
 export ATOMICMEMORY_SCOPE_USER="cli-test-$(date +%s)"
 echo "$ATOMICMEMORY_SCOPE_USER"
 ```
@@ -7429,6 +7354,136 @@ For unattended jobs:
 
 ---
 
+## Environment variables
+
+Source: https://docs.atomicstrata.ai/cli/environment
+
+# Environment variables
+
+**For a new Cloud setup, leave the defaults alone.** [Run `am init`](/cli) to sign in. The CLI saves its own credential. For [stdio MCP](/integrations/mcp) or the [Node SDK](/sdk/quickstart), supply a dedicated project key through your secret manager as `ATOMICMEMORY_API_KEY`.
+
+| Client | How it selects the backend |
+| --- | --- |
+| `am` 0.5.0 | A fresh profile uses `https://api.atomicstrata.ai`. Subsequent commands use the selected profile unless overridden. |
+| MCP 0.1.6 (stdio) | With a key, defaults to Cloud. With neither a key nor a URL, tries Core at `http://127.0.0.1:17350`. Check the key is available before writing. |
+| Node SDK 1.1.2 | `new MemoryClient()` reads the Cloud key. For a different endpoint pass `providers.atomicmemory.apiUrl` in code. It does **not** read `ATOMICMEMORY_API_URL` automatically. |
+| [Python SDK](/sdk/python) 1.1.4 | Pass `api_url` and `api_key` in the provider configuration. Read the secret in your application. |
+
+## Switch back to Cloud
+
+Skip this section on a fresh install. If you've used another backend, quit the agent and remove old overrides from its server entry, hooks, `.env` files and launcher. Shell changes alone won't update an IDE or service. In Bash or zsh, clear previous settings for this session:
+
+```bash
+unset ATOMICMEMORY_API_URL ATOMICMEMORY_API_KEY ATOMICMEMORY_API_KEY_FORCE
+unset ATOMICMEMORY_PROFILE ATOMICMEMORY_ENV ATOMICMEMORY_PROVIDER
+unset ATOMICMEMORY_OAUTH_ISSUER ATOMICMEMORY_OAUTH_CLIENT_ID
+unset ATOMICMEMORY_SCOPE_USER ATOMICMEMORY_SCOPE_AGENT ATOMICMEMORY_SCOPE_THREAD
+unset ATOMICMEMORY_SCOPE_NAMESPACE ATOMICMEMORY_SCOPE_WORKSPACE ATOMICMEMORY_SCOPE_AGENT_ID
+```
+
+If you already have `am`, run `am config profile list`. [Select the Cloud profile](/cloud/faq/switch-cli-profiles) or run `am init` to create one. Confirm the project and base URL with `am config profile show` before creating a key. Restore your agent's intended user ID and scope lock, then supply the matching Cloud key and restart the agent.
+
+## Change the endpoint
+
+For [Connected Local](/open-source/quickstart), use `am init --local`. The agent runs separately. **Set the Core URL in the MCP server entry before supplying the Core token** or the server can send it to Cloud. For example, in a dedicated launcher for local stdio MCP:
+
+```bash
+export ATOMICMEMORY_API_URL=http://127.0.0.1:17350
+export ATOMICMEMORY_API_KEY="${CORE_API_KEY:?Load your Core token first}"
+```
+
+Keep this pair out of your global shell profile. Use a trusted HTTPS URL for a remote server. Never paste keys into chat or commit them to a repository.
+
+| Variable | Effect |
+| --- | --- |
+| `ATOMICMEMORY_API_URL` | Overrides the CLI base URL (`--base-url`), MCP endpoint or supported plugin endpoint. The Mem0 migration script also reads it. |
+| `ATOMICMEMORY_API_KEY` | Project key for Cloud; for Local MCP, the token belonging to the explicit Core URL. |
+| `ATOMICMEMORY_API_KEY_FORCE` | `1` lets an environment key override an `am init` managed Cloud credential. Leave unset otherwise. |
+| `ATOMICMEMORY_PROFILE` | Selects a saved CLI profile (`--profile`) for this process. |
+| `ATOMICMEMORY_ENV` | CLI environment preset (`--environment`); the public binary supports `prod`. |
+| `ATOMICMEMORY_OAUTH_ISSUER`, `ATOMICMEMORY_OAUTH_CLIENT_ID` | OAuth issuer and client ID for a custom Cloud deployment. |
+| `ATOMICMEMORY_PROVIDER` | MCP provider. Defaults to `atomicmemory`; `mem0` requires an explicit URL. |
+
+## Identity and scope
+
+Use the same stable user ID in each client. A project key can access other users in that project. Keep unrelated tenants in separate projects.
+
+| Variable | Effect |
+| --- | --- |
+| `ATOMICMEMORY_SCOPE_USER` | CLI `--scope-user` and MCP user. Cloud CLI falls back to `default`; stdio MCP can infer the OS user from `USER` or `USERNAME`. Set it explicitly for shared recall. |
+| `ATOMICMEMORY_SCOPE_LOCK` | MCP defaults to unlocked. Set `true` to prevent tool calls from switching users. Does not restrict plugin hooks. |
+| `ATOMICMEMORY_SCOPE_THREAD` | CLI `--scope-thread` or MCP session scope. Leave unset for cross-session recall. |
+| `ATOMICMEMORY_SCOPE_NAMESPACE` | MCP namespace or CLI `--scope-namespace` for search and package. Omit on Cloud so writes and reads match. |
+| `ATOMICMEMORY_SCOPE_AGENT` | MCP or plugin agent identity. Leave unset for user-only Cloud scope. |
+| `ATOMICMEMORY_SCOPE_AGENT_ID`, `ATOMICMEMORY_SCOPE_WORKSPACE` | CLI Core workspace pair (`--scope-agent-id`, `--scope-workspace`). The agent ID must be a UUID. |
+
+## CLI and local instances
+
+| Variable | Effect |
+| --- | --- |
+| `ATOMICMEMORY_CORE_API_KEY`, `CORE_API_KEY` | Local Core token override for supported CLI operations. The prefixed name takes precedence. |
+| `ATOMICMEMORY_CORE_IMAGE` | Core Docker image override. |
+| `OPENAI_API_KEY` | Model credential for local configurations using OpenAI. Cloud memory does not need it. |
+| `AM_SLM_MANIFEST_URL` | Overrides the local model manifest location. Use only a trusted source. |
+| `AM_VERIFY_ATTESTATION` | `1` requests release attestation verification during installation or update. |
+| `AM_TELEMETRY` | `0`, `false` or `off` disables CLI activation telemetry. |
+| `AM_POSTHOG_HOST`, `AM_POSTHOG_KEY` | Custom telemetry destination and project token. Fallbacks: `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_POSTHOG_KEY`. |
+| `RUST_LOG` | CLI log filter. Review debug output for secrets before sharing. |
+| `XDG_CONFIG_HOME` | Configuration root on systems that use XDG directories. |
+
+For the self-hosted server's database, storage, model and embedding settings, see the [Core environment example](https://github.com/atomicstrata/atomicmemory/blob/cli-v0.5.0/packages/core/.env.example). These are server settings, separate from your agent's environment.
+
+| Other names in the guides | Where they apply |
+| --- | --- |
+| `CORE_API_URL`, `CORE_URL` | Application variables in Local examples. Pass the value to the SDK as `apiUrl`. |
+| `CORE_ADMIN_API_KEY`, `CORE_TEST_SCOPE_ALLOW_PATTERN` | Server-only controls for cleanup of test scopes. Never supply the admin key to an agent. |
+| `CORE_RUNTIME_CONFIG_MUTATION_ENABLED` | Enables runtime configuration changes for development or tests. Leave off in production. |
+| `AM_API_URL`, `AM_CORE_API_KEY` | [Managed infrastructure settings](/cloud/authentication). Cloud operators supply these. |
+
+## MCP HTTP server
+
+Coding agents in the [MCP guide](/integrations/mcp) use stdio. The following settings are for operators running the HTTP transport. HTTP requires `ATOMICMEMORY_API_URL` and authenticates requests individually. Bind to loopback for private testing; the default listener accepts all interfaces.
+
+| Variable | Default and purpose |
+| --- | --- |
+| `ATOMICMEMORY_MCP_TRANSPORT` | `stdio`; select `http` for Streamable HTTP. |
+| `ATOMICMEMORY_MCP_HOST`, `ATOMICMEMORY_MCP_PORT` | `0.0.0.0` and `3100`. |
+| `ATOMICMEMORY_MCP_ALLOWED_HOSTS` | Comma-separated allowed hostnames. |
+| `ATOMICMEMORY_MCP_ENABLE_SSE` | `true`; set `false` to disable server-sent events. |
+| `ATOMICMEMORY_MCP_SESSION_IDLE_TTL_MS` | `1800000` (30 minutes) until idle sessions expire. |
+| `ATOMICMEMORY_MCP_MAX_SESSIONS`, `ATOMICMEMORY_MCP_MAX_SESSIONS_PER_KEY` | `1000` total and `50` per key. |
+| `ATOMICMEMORY_MCP_AUTH_TIMEOUT_MS`, `ATOMICMEMORY_MCP_AUTH_CACHE_TTL_MS` | `5000` for authentication and `60000` for cached results. |
+
+## Plugins and frameworks
+
+### Claude Code hooks
+
+Review [what the plugin captures](/integrations/coding-agents/claude-code/cloud#plugin-with-automatic-capture) before enabling it. These settings apply to the 0.2.3 hooks.
+
+| Variable | Default and purpose |
+| --- | --- |
+| `ATOMICMEMORY_CAPTURE_LEVEL` | `balanced`; `minimal` skips Stop capture. |
+| `ATOMICMEMORY_PROMPT_SEARCH_ENABLED`, `ATOMICMEMORY_SEMANTIC_PROMPTS_ENABLED` | Both `true`. Control prompt retrieval and semantic prompt capture. |
+| `ATOMICMEMORY_PROMPT_SEARCH_MIN_CHARS`, `ATOMICMEMORY_PROMPT_SEARCH_LIMIT` | Search from `20` characters, up to `5` results. |
+| `ATOMICMEMORY_PROMPT_CONTEXT_PER_HIT_CHARS`, `ATOMICMEMORY_PROMPT_CONTEXT_TOTAL_CHARS` | `800` characters per hit and `4000` total. |
+| `ATOMICMEMORY_STOP_MIN_ASSISTANT_CHARS`, `ATOMICMEMORY_STOP_MAX_SUMMARY_CHARS` | Minimum response length `200`; summary limit `600` characters. |
+| `ATOMICMEMORY_COMPACT_MAX_SUMMARY_CHARS` | Compaction summary limit `2400` characters. |
+| `ATOMICMEMORY_TASK_MIN_TOOL_CALLS`, `ATOMICMEMORY_TASK_MAX_DESCRIPTION_CHARS` | Task threshold `5` calls and description limit `600` characters. |
+| `ATOMICMEMORY_SEARCH_TIMEOUT_SECONDS`, `ATOMICMEMORY_WRITE_TIMEOUT_SECONDS` | `3` for searches and `8` for writes. |
+| `ATOMICMEMORY_DEBUG` | `1` enables hook diagnostics. |
+
+### Hermes and Langflow
+
+| Variable | Effect |
+| --- | --- |
+| `ATOMICMEMORY_MEMORY_MODE` | [Hermes](/integrations/coding-agents/hermes/cloud) defaults to `hybrid`. Choose `tools` for explicit calls or `context` for contextual memory. |
+| `ATOMICMEMORY_MEMORY_SCOPE` | `shared` by default; `siloed` separates contexts. |
+| `ATOMICMEMORY_PREFETCH_ENABLED`, `ATOMICMEMORY_PREFETCH_METHOD` | Prefetch defaults to `true` with `context` retrieval. `fast` is also available. |
+| `ATOMICMEMORY_SEARCH_LIMIT`, `ATOMICMEMORY_TOKEN_BUDGET` | Hermes defaults to `5` hits and `4000` tokens. |
+| `ATOMICMEMORY_LANGFLOW_ALLOWED_HOSTS`, `ATOMICMEMORY_LANGFLOW_ALLOW_REMOTE` | [Langflow](/integrations/frameworks/langflow/cloud) blocks remote connections by default. Allow only the intended hostname and leave the broad override unset. |
+
+---
+
 ## CLI reference
 
 Source: https://docs.atomicstrata.ai/cli/reference
@@ -7445,11 +7500,11 @@ Install from `get.atomicstrata.ai`. Defaults to `https://api.atomicstrata.ai`.
 
 ### Install
 
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
+
 For Hosted Cloud, install and run `am init` in one step:
 
 ```bash
-unset ATOMICMEMORY_API_KEY ATOMICMEMORY_API_KEY_FORCE
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
 source "$HOME/.atomicmemory/env"
 ```
@@ -7503,7 +7558,7 @@ Interactive `am init` offers:
 
 Use a private test project for `user_001`. In a shared project replace it with a stable, unique ID. Use the same ID in your agent configuration.
 
-On a remote terminal, use `am init --cloud --device` and follow the sign-in instructions on another device. For automation after login, specify the project:
+On a remote terminal, use `am init --device` and follow the sign-in instructions on another device. For automation after login, specify the project:
 
 ```bash
 am init --yes --project "<cloud-project-id>"
@@ -7566,7 +7621,7 @@ After `am init`, [connect your agent through MCP](/integrations/mcp). Choose the
 am key create mcp
 ```
 
-You can also create the key on the project's [API Keys](/cloud/how-to/api-keys) page. Save the one-time secret in a secret manager and have it set `ATOMICMEMORY_API_KEY` for the host process. Keep the Cloud URL, stable per-person user ID and scope lock in your personal MCP configuration.
+You can also create the key on the project's [API Keys](/cloud/how-to/api-keys) page. Save the one-time secret in a secret manager and have it set `ATOMICMEMORY_API_KEY` for the host process. Keep a stable per-person user ID and scope lock in your personal MCP configuration.
 
 Use the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh) for a temporary session.
 
@@ -7616,7 +7671,7 @@ am --scope-user user_001 memory search "seat preference"
 am --scope-user user_001 memory list
 ```
 
-Init-managed Hosted profiles ignore a stale `ATOMICMEMORY_API_KEY` in your shell. To force a one-off override, set `ATOMICMEMORY_API_KEY_FORCE=1`. For hand-created Cloud profiles or SDK/MCP clients outside the CLI, set `ATOMICMEMORY_API_URL=https://api.atomicstrata.ai` and load `ATOMICMEMORY_API_KEY` using a secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh).
+Init-managed Hosted profiles ignore a stale `ATOMICMEMORY_API_KEY` in your shell. To force a one-off override, set `ATOMICMEMORY_API_KEY_FORCE=1`. For hand-created Cloud profiles or SDK/MCP clients outside the CLI, load `ATOMICMEMORY_API_KEY` using a secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh).
 
 See [Memory commands](/cli/memory) for file input, JSON output, automation and safe cleanup. See [Authentication](/cloud/authentication) for credentials.
 
@@ -7635,7 +7690,7 @@ Config and credentials live under the OS application support directory:
 
 `~/.atomicmemory/env` is PATH activation only — not where API keys are stored.
 
-Override the API URL with `ATOMICMEMORY_API_URL`. Use `am --profile <name>` or `ATOMICMEMORY_PROFILE` for one command, or `am config profile use` to change the saved default. See [Switch Hosted Cloud and Connected Local](/cloud/faq/switch-cli-profiles).
+See [environment variables](/cli/environment) for endpoint and credential overrides. Use `am --profile <name>` or `ATOMICMEMORY_PROFILE` for one command, or `am config profile use` to change the saved default. See [Switch Hosted Cloud and Connected Local](/cloud/faq/switch-cli-profiles).
 
 ### Common commands
 
@@ -7731,7 +7786,7 @@ Tell your agent a preference once. In a new chat, ask it to look up that prefere
 
 ## 1. Choose your agent
 
-Start with **Hosted Cloud** for managed storage. Choose **Connected Local** if you already run Core on your machine. Both options use an agent on your computer and Node.js 22 or newer.
+Start with **Hosted Cloud** for managed storage. Choose **Connected Local** if you already run Core on your machine. Both options use an agent on your computer and Node.js 22 or newer. For Cloud, get a dedicated [project key](/cloud/how-to/api-keys). You can skip installing `am`. Make sure the agent can read the key before saving anything. Without a key or URL, the server tries local Core.
 
 | Agent | Hosted Cloud | Connected Local |
 | --- | --- | --- |
@@ -7808,16 +7863,18 @@ MCP makes tools available. To guide when the agent uses them, add a short instru
 
 ## Connection reference
 
+A project key selects Hosted Cloud automatically. See [environment variables](/cli/environment) for custom endpoints, scope controls and switching backends.
+
 The agent launches `atomicmemory-mcp` from `@atomicmemory/mcp-server@0.1.6` over standard input and output (stdio). Cloud refers to the storage backend. An HTTP-only client cannot launch this local process.
 
 | Setting | Hosted Cloud | Connected Local |
 | --- | --- | --- |
-| `ATOMICMEMORY_API_URL` | `https://api.atomicstrata.ai` | Core URL, usually `http://127.0.0.1:17350` |
+| `ATOMICMEMORY_API_URL` | Omit it | Core URL, usually `http://127.0.0.1:17350` |
 | `ATOMICMEMORY_API_KEY` | Dedicated key for your Cloud project | Instance token (`CORE_API_KEY`) |
 | `ATOMICMEMORY_SCOPE_USER` | Stable, unique ID for this person | User ID for the local instance |
 | `ATOMICMEMORY_SCOPE_LOCK` | `"true"` | `"true"` for a fixed user |
 
-Set the URL **before** supplying a key. A key without a URL can send a Local token to Cloud. Keep secrets out of chat, version control and command arguments. Use a trusted workspace: other processes launched by the agent may inherit environment variables.
+For Local, set the Core URL **before** supplying a token. A key without a URL can send a Local token to Cloud. Keep secrets out of chat, version control and command arguments. Use a trusted workspace: other processes launched by the agent may inherit environment variables.
 
 `am init` saves a credential for the CLI. Changing the active CLI profile leaves existing MCP registrations in place. For Hosted Cloud, use the [manual configuration](/cli#agent-host-mcp-manual-install) and leave agent, thread and namespace unset. A scope lock limits the tools on this server. A project key can still access other users in that project.
 
@@ -7869,28 +7926,13 @@ For the first run, choose **tools only**. The [optional plugin](#plugin-with-aut
 
 Both paths need Node.js 22 or newer and `curl`. The plugin also needs `jq` and a dedicated single-person project.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-Choose a test project for verification. If the Quickstart already selected it and `am` is available in this shell, continue to step 2.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create mcp` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
-Plain `am init` signs you in, selects a Cloud project, and stores the CLI's project credential. See the [Quickstart](/quickstart) if you want to verify an ingest and search before connecting Claude Code.
-
-## 2. Create a host credential
-
-Check that you selected the right project for your setup. Clear any old key before installation and save the new one-time secret in your secret manager.
-
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create mcp
-```
+## 2. Choose a user ID
 
 In your chosen setup, replace `you@company.com` with a stable, unique user ID. Clear any old agent, thread or namespace overrides from your launcher to keep [user-only scope](/sdk/concepts/scopes-and-identity).
 
@@ -7906,7 +7948,6 @@ Disable the plugin and remove standalone Atomic Memory hooks **before** register
 
 ```bash
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
 ```
 
 From your project root, create a personal registration. `--scope local` means private to you in this directory; the backend is Cloud. Keep the single quotes so the shell stores the key placeholder, not the secret.
@@ -7915,8 +7956,6 @@ From your project root, create a personal registration. `--scope local` means pr
 claude mcp add-json --scope local atomicmemory '{
   "command": "atomicmemory-mcp",
   "env": {
-    "ATOMICMEMORY_PROVIDER": "atomicmemory",
-    "ATOMICMEMORY_API_URL": "https://api.atomicstrata.ai",
     "ATOMICMEMORY_API_KEY": "${ATOMICMEMORY_API_KEY:-}",
     "ATOMICMEMORY_SCOPE_USER": "you@company.com",
     "ATOMICMEMORY_SCOPE_LOCK": "true"
@@ -7954,8 +7993,6 @@ claude plugin install claude-code@atomicmemory --scope local
 Save these non-secret settings in your personal Cloud launcher so they apply on every start. They reduce capture but still allow compaction summaries and qualifying task records:
 
 ```bash
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_SCOPE_USER="you@company.com"
 export ATOMICMEMORY_SCOPE_LOCK=true
 unset ATOMICMEMORY_SCOPE_NAMESPACE ATOMICMEMORY_SCOPE_THREAD ATOMICMEMORY_SCOPE_AGENT
@@ -8044,7 +8081,6 @@ The Claude Code plugin is discovered from the public Atomic Memory monorepo. Sou
 The plugin reads its environment on **every launch**. The install-time `unset` affects only that shell. Remove Cloud credentials and URL overrides from shell profiles, `.envrc`, Claude Code `env` settings and IDE launchers used for Local. Set the URL in the same launcher that supplies the token, before loading it on every start:
 
 ```bash
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_API_URL=http://127.0.0.1:17350
 ```
 
@@ -8127,7 +8163,6 @@ For Docker, use this `.mcp.json`. For `am init --local`, replace `local-dev-key`
     "atomicmemory": {
       "command": "atomicmemory-mcp",
       "env": {
-        "ATOMICMEMORY_PROVIDER": "atomicmemory",
         "ATOMICMEMORY_API_URL": "http://127.0.0.1:17350",
         "ATOMICMEMORY_API_KEY": "local-dev-key"
       }
@@ -8347,30 +8382,17 @@ Already installed `atomicmemory-mcp` and saved a dedicated project key? Skip to 
 
 You need Node.js 22 or newer for the published MCP server.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-Choose a test project. If the Quickstart already selected it and `am` is available in this shell, continue to step 2.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create codex` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
-Plain `am init` signs you in, selects a Cloud project, and stores the CLI's project credential. See the [Quickstart](/quickstart) if you want to verify an ingest and search before connecting Codex.
-
-## 2. Install the server and create a host credential
+## 2. Install the server
 
 ```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
-am key create codex
 ```
-
-Save the one-time secret in your secret manager.
 
 ## 3. Register the MCP server
 
@@ -8386,30 +8408,30 @@ command = "atomicmemory-mcp"
 env_vars = ["ATOMICMEMORY_API_KEY"]
 
 [mcp_servers.atomicmemory.env]
-ATOMICMEMORY_PROVIDER = "atomicmemory"
-ATOMICMEMORY_API_URL = "https://api.atomicstrata.ai"
 ATOMICMEMORY_SCOPE_USER = "you@company.com"
 ATOMICMEMORY_SCOPE_LOCK = "true"
 ```
 
 On every launch, supply `ATOMICMEMORY_API_KEY` through your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh). Only the key is forwarded. The server locks tool calls to the configured user. Keep `agent`, `thread` and `namespace` out of the Cloud scope.
 
-## 4. Optional: add the memory protocol skill
-
-MCP provides tools. The skill guides Codex to search at task start and save decisions and handoffs to Cloud. To enable that behavior, review the [published skill](https://github.com/atomicstrata/atomicmemory/blob/a5e1060c38b7dc786983988d4d66fa818a98e2de/plugins/codex/skills/atomicmemory/SKILL.md) and save its raw contents as `~/.agents/skills/atomicmemory/SKILL.md`. Create the directory if needed. If you already have that skill, compare it before replacing anything. You don't need a second MCP registration.
-
-## 5. Verify
+## 4. Verify
 
 ```bash
 codex mcp get atomicmemory --json
 codex
 ```
 
-Check that `transport.command` is `atomicmemory-mcp`. In `transport.env`, confirm the Cloud URL, your exact user ID and `ATOMICMEMORY_SCOPE_LOCK` set to `"true"`. `transport.env_vars` should list only the key's name. If you installed the skill, type `$` in a fresh Codex session and confirm `atomicmemory` appears in the skill picker.
+Check that `transport.command` is `atomicmemory-mcp`. In `transport.env`, confirm your exact user ID and `ATOMICMEMORY_SCOPE_LOCK` set to `"true"`. `transport.env_vars` should list only the key's name.
 
 Check `/mcp` for `memory_search`, `memory_ingest`, `memory_package`, and `memory_list`. Use a fresh trip code in place of `C17` for each test. In a test project, ask Codex to call `memory_ingest` in `text` mode with “For test trip C17 I prefer an aisle seat.” Start a new session with the same user scope, call `memory_search` for “Which seat for test trip C17?” and check the tool result for the aisle preference.
 
 Before using real data, [verify the new code and preference in Cloud](/integrations/overview#verify-the-cloud-user) under the user ID from `transport.env`.
+
+## Optional: add the memory protocol skill
+
+MCP provides tools. The skill guides Codex to search at task start and save decisions and handoffs to Cloud. To enable that behavior, review the [published skill](https://github.com/atomicstrata/atomicmemory/blob/a5e1060c38b7dc786983988d4d66fa818a98e2de/plugins/codex/skills/atomicmemory/SKILL.md) and save its raw contents as `~/.agents/skills/atomicmemory/SKILL.md`. Create the directory if needed. If you already have that skill, compare it before replacing anything. You don't need a second MCP registration.
+
+If you installed the skill, type `$` in a fresh Codex session and confirm `atomicmemory` appears in the skill picker.
 
 ## Use a memory you saved with the CLI
 
@@ -8470,7 +8492,6 @@ If Core uses a custom `CORE_API_KEY`, skip the quickstart registration and launc
 
 ```bash
 codex mcp add atomicmemory \
-  --env ATOMICMEMORY_PROVIDER=atomicmemory \
   --env ATOMICMEMORY_API_URL=http://127.0.0.1:17350 \
   -- npx -y --package=@atomicmemory/mcp-server@0.1.6 atomicmemory-mcp
 ```
@@ -8483,7 +8504,6 @@ For the Docker quickstart only, replace any previous key with `local-dev-key` an
 
 ```bash
 unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_API_URL=http://127.0.0.1:17350
 export ATOMICMEMORY_API_KEY=local-dev-key
 codex
@@ -8575,7 +8595,6 @@ command = "atomicmemory-mcp"
 env_vars = ["ATOMICMEMORY_API_KEY"]
 
 [mcp_servers.atomicmemory.env]
-ATOMICMEMORY_PROVIDER = "atomicmemory"
 ATOMICMEMORY_API_URL = "http://127.0.0.1:17350"
 ```
 
@@ -8587,7 +8606,6 @@ Remove old key exports from shell and IDE settings. On each launch, run `unset A
 
 ```bash
 unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_API_URL=http://127.0.0.1:17350
 ```
 
@@ -8709,30 +8727,17 @@ Already installed `atomicmemory-mcp` and saved a dedicated project key? Skip to 
 
 You need Node.js 22 or newer for the published MCP server.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-Choose a test project. If the Quickstart already selected it and `am` is available in this shell, continue to step 2.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create cursor` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
-Plain `am init` signs you in, selects a Cloud project, and stores the CLI's project credential. See the [Quickstart](/quickstart) if you want to verify an ingest and search before connecting Cursor.
-
-## 2. Install the server and create a host credential
+## 2. Install the server
 
 ```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
-am key create cursor
 ```
-
-Save the one-time secret in your secret manager.
 
 ## 3. Register the MCP server
 
@@ -8747,8 +8752,6 @@ Merge this entry into your personal `~/.cursor/mcp.json`. Replace `you@company.c
       "type": "stdio",
       "command": "atomicmemory-mcp",
       "env": {
-        "ATOMICMEMORY_PROVIDER": "atomicmemory",
-        "ATOMICMEMORY_API_URL": "https://api.atomicstrata.ai",
         "ATOMICMEMORY_API_KEY": "${env:ATOMICMEMORY_API_KEY}",
         "ATOMICMEMORY_SCOPE_USER": "you@company.com",
         "ATOMICMEMORY_SCOPE_LOCK": "true"
@@ -8760,11 +8763,7 @@ Merge this entry into your personal `~/.cursor/mcp.json`. Replace `you@company.c
 
 Supply `ATOMICMEMORY_API_KEY` on every launch through your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh). Clear any old `ATOMICMEMORY_SCOPE_AGENT`, `ATOMICMEMORY_SCOPE_THREAD` and `ATOMICMEMORY_SCOPE_NAMESPACE` from Cursor's environment. If using a shell, quit Cursor and run `cursor .` there. Dock or Finder launches may miss the key. If Cursor can't find the server, set `command` to the absolute path printed by `command -v atomicmemory-mcp`.
 
-## 4. Add the memory rule
-
-Add the rule from [Cursor Local → Add a Cursor rule](/integrations/coding-agents/cursor/local#3-add-a-cursor-rule) to `.cursor/rules/atomicmemory.mdc`. The same rule applies to Cloud and Local.
-
-## 5. Verify
+## 4. Verify
 
 Open **Settings → Tools & MCP** and confirm `atomicmemory` is enabled. With the Cursor CLI, you can also run:
 
@@ -8776,6 +8775,10 @@ cursor-agent mcp list-tools atomicmemory
 You should see `memory_search`, `memory_ingest`, `memory_package`, and `memory_list`. Use a fresh trip code in place of `R52` for each test. In a test project, ask Cursor to call `memory_ingest` in `text` mode with “For test trip R52 I prefer a window seat.” Open a fresh chat with the same user scope and ask it to call `memory_search` for “Which seat for test trip R52?” Check that the tool result contains the window preference.
 
 Before using real data, [verify the new code and preference in Cloud](/integrations/overview#verify-the-cloud-user) under the `ATOMICMEMORY_SCOPE_USER` saved in your personal config.
+
+## Optional: add the memory rule
+
+Add the rule from [Cursor Local → Add a Cursor rule](/integrations/coding-agents/cursor/local#3-add-a-cursor-rule) to `.cursor/rules/atomicmemory.mdc`. The same rule applies to Cloud and Local.
 
 ## Use a memory you saved with the CLI
 
@@ -8829,7 +8832,6 @@ Keep one `atomicmemory` entry in `.cursor/mcp.json` or `~/.cursor/mcp.json`, rep
       "type": "stdio",
       "command": "atomicmemory-mcp",
       "env": {
-        "ATOMICMEMORY_PROVIDER": "atomicmemory",
         "ATOMICMEMORY_API_URL": "http://127.0.0.1:17350",
         "ATOMICMEMORY_API_KEY": "local-dev-key"
       }
@@ -8991,10 +8993,7 @@ Upgrading an existing Local setup
 Set `ATOMICMEMORY_API_URL` to your Core URL in the active server entry before upgrading. With a key and no URL, MCP server 0.1.6 defaults to Hosted Cloud and can send your Core token there.
 
 ```bash
-unset ATOMICMEMORY_API_KEY ATOMICMEMORY_API_URL CORE_API_KEY
-unset ATOMICMEMORY_SCOPE_AGENT ATOMICMEMORY_SCOPE_THREAD ATOMICMEMORY_SCOPE_NAMESPACE
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
 ```
 
 ## 2. Choose one backend
@@ -9005,22 +9004,9 @@ Replace `you@company.com` with a stable, unique test user ID. Keep `${ATOMICMEMO
 
 ### Hosted Cloud
 
-Choose a disposable Cloud project during setup. If the [Quickstart](/quickstart) already selected it and `am` is in your shell, skip this first block.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create gemini-cli` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
-
-`am init` stores the CLI's own credential. Create a dedicated Gemini CLI key for the selected project and save the one-time secret in your secret manager.
-
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create gemini-cli
-```
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ```json
 {
@@ -9028,8 +9014,6 @@ am key create gemini-cli
     "atomicmemory": {
       "command": "atomicmemory-mcp",
       "env": {
-        "ATOMICMEMORY_PROVIDER": "atomicmemory",
-        "ATOMICMEMORY_API_URL": "https://api.atomicstrata.ai",
         "ATOMICMEMORY_API_KEY": "${ATOMICMEMORY_API_KEY}",
         "ATOMICMEMORY_SCOPE_USER": "you@company.com",
         "ATOMICMEMORY_SCOPE_LOCK": "true"
@@ -9049,7 +9033,6 @@ Follow the [Connected Local quickstart](/open-source/quickstart) to run `am init
     "atomicmemory": {
       "command": "atomicmemory-mcp",
       "env": {
-        "ATOMICMEMORY_PROVIDER": "atomicmemory",
         "ATOMICMEMORY_API_URL": "http://127.0.0.1:17350",
         "ATOMICMEMORY_API_KEY": "${ATOMICMEMORY_API_KEY}",
         "ATOMICMEMORY_SCOPE_USER": "you@company.com",
@@ -9064,7 +9047,7 @@ In a private terminal, use `am instance status --show-secrets` to get the `CORE_
 
 ## 3. Launch and verify recall
 
-When switching backends, quit Gemini CLI and run `unset ATOMICMEMORY_API_KEY` before changing the URL. On each launch, check the saved URL and supply only the matching key as `ATOMICMEMORY_API_KEY` through your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh). Start Gemini CLI from that shell in a trusted test folder.
+When switching backends, quit Gemini CLI and run `unset ATOMICMEMORY_API_KEY` before changing the URL. On each launch, check the selected backend and supply only the matching key as `ATOMICMEMORY_API_KEY` through your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh). Start Gemini CLI from that shell in a trusted test folder.
 
 ```bash
 gemini mcp list
@@ -9110,32 +9093,19 @@ You need Node.js 22 or newer for the published MCP server.
 
 ## Hosted Cloud
 
-### 1. Initialize Hosted Cloud
+### 1. Get a project key
 
-Choose a test project. If the Quickstart already selected it and `am` is available in this shell, continue to step 2.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create grok` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
-Plain `am init` signs you in, selects a Cloud project, and stores the CLI's project credential. See the [Quickstart](/quickstart) if you want to verify an ingest and search before connecting Grok Build.
-
-Set the Cloud URL before you load any host key.
-
-### 2. Install the server and create a host credential
+### 2. Install the server
 
 ```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
-am key create grok
 ```
 
-Save the one-time secret in your secret manager. Use this setup instead of [`am integrate` on Hosted Cloud](/cli#known-product-defects-am-integrate).
+Use this setup instead of [`am integrate` on Hosted Cloud](/cli#known-product-defects-am-integrate).
 
 Remove stale Core credentials and any `ATOMICMEMORY_SCOPE_AGENT`, `ATOMICMEMORY_SCOPE_THREAD` or `ATOMICMEMORY_SCOPE_NAMESPACE` from shell and IDE launchers before supplying the Cloud key.
 
@@ -9145,8 +9115,6 @@ Register a user-scoped stdio server. Pass only non-secret assignments with `-e`.
 
 ```bash
 grok mcp add --scope user atomicmemory \
-  -e ATOMICMEMORY_PROVIDER=atomicmemory \
-  -e ATOMICMEMORY_API_URL=https://api.atomicstrata.ai \
   -e ATOMICMEMORY_SCOPE_USER=you@company.com \
   -e ATOMICMEMORY_SCOPE_LOCK=true \
   -- atomicmemory-mcp
@@ -9155,7 +9123,6 @@ grok mcp add --scope user atomicmemory \
 On every launch, load `ATOMICMEMORY_API_KEY` through your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh), then start Grok Build from that same shell so the server inherits the key:
 
 ```bash
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 # Load ATOMICMEMORY_API_KEY with the hidden prompt, then:
 grok
 ```
@@ -9182,14 +9149,12 @@ Quit Grok Build, remove the previous registration if present, and follow the [Co
 unset ATOMICMEMORY_API_KEY CORE_API_KEY
 export ATOMICMEMORY_API_URL=http://127.0.0.1:17350
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
 ```
 
 In a private terminal, `am instance status --show-secrets` reveals your `CORE_API_KEY`. Use this token for Local. Set the URL in the registration before loading the token: a key without a URL can select Hosted Cloud. Replace `you@company.com` with your user ID.
 
 ```bash
 grok mcp add --scope user atomicmemory \
-  -e ATOMICMEMORY_PROVIDER=atomicmemory \
   -e ATOMICMEMORY_API_URL=http://127.0.0.1:17350 \
   -e ATOMICMEMORY_SCOPE_USER=you@company.com \
   -e ATOMICMEMORY_SCOPE_LOCK=true \
@@ -9208,7 +9173,7 @@ Repeat the same ingest, fresh-session recall, and trip-code check used for Hoste
 ## Troubleshoot
 
 -   `atomicmemory-mcp` is missing: reinstall `@atomicmemory/mcp-server@0.1.6` and confirm `command -v atomicmemory-mcp`.
--   `grok mcp list-tools atomicmemory` fails: confirm the user-scoped registration, restart Grok Build from a shell that inherited `ATOMICMEMORY_API_KEY`, and check that the URL was set before the key.
+-   `grok mcp list-tools atomicmemory` fails: confirm the user-scoped registration, restart Grok Build from a shell that inherited `ATOMICMEMORY_API_KEY`, and check for a stale URL override. For Local, set the Core URL before loading the token.
 -   Tools run as the wrong user: set a unique `ATOMICMEMORY_SCOPE_USER` and `ATOMICMEMORY_SCOPE_LOCK=true`, then start a fresh session.
 -   The key appears in `~/.grok/config.toml`: remove that assignment, revoke the exposed key, create a new host credential, and load it only through the hidden prompt or your secret manager.
 -   Recall misses after ingest: start a new Grok Build session with the same user scope and search again with the same trip code.
@@ -9259,35 +9224,24 @@ Choose what Hermes sends to Cloud
 
 The default `hybrid` mode sends queries for background recall and syncs both the user's message and the assistant's response to Cloud after a turn. `context` does the same but hides the tools. Start in `tools` mode for explicit tool calls only, with no background recall or turn sync.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-Select a test project for the gateway checks and use a dedicated test identity. If the Quickstart already selected that project and `am` is available in this shell, continue to step 2.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create hermes` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
-Plain `am init` signs you in, selects a Cloud project, and stores the CLI's project credential. See the [Quickstart](/quickstart) if you want to verify an ingest and search before connecting Hermes.
-
-## 2. Install the provider and create a credential
+## 2. Install the provider
 
 The npm installer copies provider files. In the Python 3.10+ environment that runs Hermes, install the provider's SDK dependency if it's missing:
 
 ```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 python -m pip install "atomicmemory>=1.1.2,<2"
 npx -y @atomicmemory/hermes-plugin@0.2.3 install
-am key create hermes
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_SCOPE_USER="hermes-test-a"
 export ATOMICMEMORY_MEMORY_MODE=tools
 ```
 
-Use your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh) to set `ATOMICMEMORY_API_KEY` to the one-time secret printed by `am key create`.
+Use your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh) to set `ATOMICMEMORY_API_KEY` to the project key from step 1.
 
 ## 3. Select the provider
 
@@ -9298,7 +9252,7 @@ hermes memory status
 
 Select `atomicmemory`, enter the test identity for `scope_user` and choose `shared` (the setup default) for `memory_scope`. Check that `hermes memory status` shows the provider as available. This checks the CLI profile, not the identity of a gateway session.
 
-For a gateway, set all five variables from step 2 in the service environment or the active profile's `.env` **if the service loads it**. Protect that file. Shell exports do not update a running service. Keep the key out of JSON.
+For a gateway, set the key, user ID and memory mode from step 2 in the service environment or the active profile's `.env` **if the service loads it**. Protect that file. Shell exports do not update a running service. Keep the key out of JSON.
 
 ## 4. Check the effective user and mode before starting a session
 
@@ -9366,7 +9320,6 @@ Remove old Cloud settings from the active Hermes profile's `.env`. In each launc
 
 ```bash
 unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_API_URL="http://127.0.0.1:17350"
 ```
 
@@ -9550,33 +9503,19 @@ Use a dedicated user gateway
 
 Allow only your own accounts to contact the agent. Anyone in a shared channel or permitted to send it a DM could ask it to read or write your memories. For separate users, use separate gateway processes and Cloud projects with their own keys. `scope.user` sets the default user; it is not an authorization boundary for a shared gateway.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-Choose a test project. If the Quickstart already selected it and `am` is available in this shell, continue to step 2.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create openclaw` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
-
-Plain `am init` signs you in, selects a Cloud project, and stores the CLI's project credential. See the [Quickstart](/quickstart) if you want to verify an ingest and search before connecting OpenClaw.
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ## 2. Install the plugin
 
 ```bash
-unset ATOMICMEMORY_API_KEY
 openclaw plugins install @atomicmemory/openclaw-plugin@0.2.3
 ```
 
-## 3. Create a host credential
-
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create openclaw
-```
+## 3. Supply the key
 
 Configure your service manager to inject the one-time `amc_…` secret as `ATOMICMEMORY_API_KEY` into the gateway process. For example, use a protected `EnvironmentFile` for a systemd service. Check that the service can read it before restarting. Setting or clearing a variable in a separate shell does not update a running gateway.
 
@@ -9590,9 +9529,7 @@ Merge this entry into your [OpenClaw configuration](https://docs.openclaw.ai/gat
     "entries": {
       "atomicmemory": {
         "config": {
-          "apiUrl": "https://api.atomicstrata.ai",
           "apiKey": "${ATOMICMEMORY_API_KEY}",
-          "provider": "atomicmemory",
           "scope": { "user": "you@company.com" }
         }
       }
@@ -9694,7 +9631,6 @@ Example local Core config:
 
 ```json
 {
-  "provider": "atomicmemory",
   "apiUrl": "http://127.0.0.1:17350",
   "scope": {
     "user": "pip",
@@ -9790,12 +9726,10 @@ Source: https://docs.atomicstrata.ai/integrations/coding-agents/opencode
 
 # OpenCode
 
-Give OpenCode persistent memory with a local stdio MCP server. The server runs on your machine for both Hosted Cloud and Connected Local. You need Node.js 22 or newer. Install the server before supplying credentials:
+Give OpenCode persistent memory with a local stdio MCP server. The server runs on your machine for both Hosted Cloud and Connected Local. You need Node.js 22 or newer. If you already use Local, keep the Core URL set before upgrading. Install the server before supplying credentials:
 
 ```bash
-unset ATOMICMEMORY_API_KEY CORE_API_KEY
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
 ```
 
 ## 1. Choose one backend
@@ -9804,15 +9738,9 @@ Before switching backends, close OpenCode, run `unset ATOMICMEMORY_API_KEY` and 
 
 ### Hosted Cloud
 
-Complete the [Quickstart](/quickstart) with a disposable Cloud project. Reuse a dedicated OpenCode project key or create one:
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create opencode` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create opencode
-```
-
-Save the one-time secret in your secret manager. Use the manual setup below because [`am integrate` can filter out Cloud memories](/cli#known-product-defects-am-integrate).
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ### Connected Local
 
@@ -9833,7 +9761,7 @@ A key with a missing or empty URL can select Hosted Cloud. Set the loopback URL 
 
 Merge the following [MCP server](https://opencode.ai/docs/mcp-servers/) into your [user config](https://opencode.ai/docs/config/) at `~/.config/opencode/opencode.json` or `opencode.jsonc`. Preserve other servers and replace any existing `atomicmemory` entry. Check for project overrides before opening a workspace with a key.
 
-Replace `you@company.com` with a stable, unique test user ID. For **Connected Local**, change `ATOMICMEMORY_API_URL` below to `http://127.0.0.1:17350` before saving. Leave the key reference exactly as shown.
+Replace `you@company.com` with a stable, unique test user ID. For **Connected Local**, add `"ATOMICMEMORY_API_URL": "http://127.0.0.1:17350",` as the first line inside `environment` before saving. Leave the key reference exactly as shown.
 
 ```json
 {
@@ -9844,8 +9772,6 @@ Replace `you@company.com` with a stable, unique test user ID. For **Connected Lo
         "type": "local",
         "command": ["atomicmemory-mcp"],
         "environment": {
-          "ATOMICMEMORY_PROVIDER": "atomicmemory",
-          "ATOMICMEMORY_API_URL": "https://api.atomicstrata.ai",
           "ATOMICMEMORY_API_KEY": "{env:ATOMICMEMORY_API_KEY}",
           "ATOMICMEMORY_SCOPE_USER": "you@company.com",
           "ATOMICMEMORY_SCOPE_LOCK": "true"
@@ -10049,15 +9975,11 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/langflow/cloud
 
 Connect Langflow's Atomic Memory components to Hosted Cloud. Cloud does not require Docker or a memory model-provider key.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-am key create langflow
-```
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create langflow` instead.
+
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 Copy the one-time `amc_…` key. Store it in Langflow's secret field, not in an exported flow definition.
 
@@ -10342,44 +10264,28 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/langgraph-js/cloud
 
 Add managed persistent memory beside LangGraph's run-scoped checkpointers. You need Node.js 22 or newer; Hosted Cloud does not require Docker or a memory model-provider key.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create langgraph` instead.
+
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ## 2. Install and configure memory
 
 ```bash
 npm install @atomicmemory/langgraph @atomicmemory/sdk @langchain/langgraph@^0.4.0
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create langgraph
 ```
 
-Use your secret manager to set these variables for the server process. Save the one-time key there, not in a shell command or source file.
+Use your secret manager to set this variable for the server process.
 
 ```dotenv
-ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 ATOMICMEMORY_API_KEY=<your Cloud project key>
 ```
 
 ```ts
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: process.env.ATOMICMEMORY_API_URL!,
-      apiKey: process.env.ATOMICMEMORY_API_KEY!,
-    },
-  },
-  defaultProvider: 'atomicmemory',
-});
-
+const memory = new MemoryClient();
 await memory.initialize();
 ```
 
@@ -10531,44 +10437,28 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/mastra/cloud
 
 Add managed persistent memory tools to a Mastra agent. You need Node.js 22.13 or newer; Hosted Cloud does not require Docker or a memory model-provider key.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create mastra` instead.
+
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ## 2. Install and configure memory
 
 ```bash
 npm install @atomicmemory/mastra @atomicmemory/sdk @mastra/core@^1.0.0 zod
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create mastra
 ```
 
-Use your secret manager to set these variables for the server process. Save the one-time key there, not in a shell command or source file.
+Use your secret manager to set this variable for the server process.
 
 ```dotenv
-ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 ATOMICMEMORY_API_KEY=<your Cloud project key>
 ```
 
 ```ts
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: process.env.ATOMICMEMORY_API_URL!,
-      apiKey: process.env.ATOMICMEMORY_API_KEY!,
-    },
-  },
-  defaultProvider: 'atomicmemory',
-});
-
+const memory = new MemoryClient();
 await memory.initialize();
 ```
 
@@ -10695,44 +10585,28 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/openai-agents/cloud
 
 Add managed persistent memory to an OpenAI Agents SDK application. You need Node.js 22 or newer; Hosted Cloud does not require Docker or a separate memory model-provider key.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create openai-agents` instead.
+
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ## 2. Install and configure memory
 
 ```bash
 npm install @atomicmemory/openai-agents @atomicmemory/sdk @openai/agents@^0.8.5
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create openai-agents
 ```
 
-Use your secret manager to set these variables for the server process. Save the one-time key there, not in a shell command or source file.
+Use your secret manager to set this variable for the server process.
 
 ```dotenv
-ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 ATOMICMEMORY_API_KEY=<your Cloud project key>
 ```
 
 ```ts
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: process.env.ATOMICMEMORY_API_URL!,
-      apiKey: process.env.ATOMICMEMORY_API_KEY!,
-    },
-  },
-  defaultProvider: 'atomicmemory',
-});
-
+const memory = new MemoryClient();
 await memory.initialize();
 const userId = 'openai-agents-test-user'; // Use a dedicated test subject.
 const scope = { user: userId };
@@ -10823,7 +10697,6 @@ const memory = new MemoryClient({
       apiKey: 'local-dev-key',
     },
   },
-  defaultProvider: 'atomicmemory',
 });
 
 await memory.initialize();
@@ -11027,14 +10900,7 @@ Create the client once on the server. Derive `userId` from the authenticated ses
 import { MemoryClient } from '@atomicmemory/sdk';
 import { ingestTurn, retrieve } from '@atomicmemory/vercel-ai';
 
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: 'https://api.atomicstrata.ai',
-      apiKey: process.env.ATOMICMEMORY_API_KEY!,
-    },
-  },
-});
+const memory = new MemoryClient();
 await memory.initialize();
 
 export async function recall(userId: string, query: string) {
@@ -11406,15 +11272,15 @@ Choose a [coding agent](#coding-agents) or [framework](#frameworks). To save a m
 
 ## Start with Hosted Cloud
 
-Hosted Cloud is the default and fastest path. Complete the [Atomic Memory quickstart](/quickstart), then follow your host's guide to install its integration and connect the Cloud backend.
+Choose your agent or framework and create a dedicated [Cloud project key](/cloud/how-to/api-keys). You can connect directly without installing the CLI.
 
 ## Wire MCP manually
 
-Run `am init` and select the Hosted Cloud project you want before creating the host key. You can also create the key directly on the project's [API Keys page](/cloud/how-to/api-keys). Each active key counts toward the [workspace limit](/cloud/how-to/api-keys#workspace-api-key-limits).
+If you already use [the CLI](/cli), you can also run `am key create mcp` in the selected Cloud project. Each active key counts toward the [workspace limit](/cloud/how-to/api-keys#workspace-api-key-limits).
 
 **Do not use `am integrate` on Hosted Cloud** in current CLI releases. It sets a namespace filter that ingest does not write, so recall can miss new facts, and it locks scope to the OS username with no working override. See [CLI → Agent host MCP](/cli#agent-host-mcp-manual-install).
 
-The [host guides](#coding-agents) pin `@atomicmemory/mcp-server@0.1.6` for manual installs. Save `ATOMICMEMORY_API_URL=https://api.atomicstrata.ai`, your unique `ATOMICMEMORY_SCOPE_USER` and `ATOMICMEMORY_SCOPE_LOCK=true` in your personal server configuration. Supply only the matching key at launch. The lock restricts tool calls on that server. Anyone with a project key can query other user IDs in the project. Use separate projects for privacy.
+The [host guides](#coding-agents) pin `@atomicmemory/mcp-server@0.1.6` for manual installs. A project key selects Hosted Cloud. Save your unique `ATOMICMEMORY_SCOPE_USER` and `ATOMICMEMORY_SCOPE_LOCK=true` in your personal server configuration. Supply only the matching key at launch. The lock restricts tool calls on that server. Anyone with a project key can query other user IDs in the project. Use separate projects for privacy.
 
 The [Claude Code plugin](/integrations/coding-agents/claude-code/cloud#plugin-with-automatic-capture) manages its own server and requires a dedicated single-person Cloud project and key.
 

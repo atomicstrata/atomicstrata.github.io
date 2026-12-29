@@ -1,11 +1,9 @@
 # OpenCode
 
-Give OpenCode persistent memory with a local stdio MCP server. The server runs on your machine for both Hosted Cloud and Connected Local. You need Node.js 22 or newer. Install the server before supplying credentials:
+Give OpenCode persistent memory with a local stdio MCP server. The server runs on your machine for both Hosted Cloud and Connected Local. You need Node.js 22 or newer. If you already use Local, keep the Core URL set before upgrading. Install the server before supplying credentials:
 
 ```bash
-unset ATOMICMEMORY_API_KEY CORE_API_KEY
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
 ```
 
 ## 1. Choose one backend
@@ -14,15 +12,9 @@ Before switching backends, close OpenCode, run `unset ATOMICMEMORY_API_KEY` and 
 
 ### Hosted Cloud
 
-Complete the [Quickstart](/quickstart) with a disposable Cloud project. Reuse a dedicated OpenCode project key or create one:
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create opencode` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create opencode
-```
-
-Save the one-time secret in your secret manager. Use the manual setup below because [`am integrate` can filter out Cloud memories](/cli#known-product-defects-am-integrate).
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ### Connected Local
 
@@ -43,7 +35,7 @@ A key with a missing or empty URL can select Hosted Cloud. Set the loopback URL 
 
 Merge the following [MCP server](https://opencode.ai/docs/mcp-servers/) into your [user config](https://opencode.ai/docs/config/) at `~/.config/opencode/opencode.json` or `opencode.jsonc`. Preserve other servers and replace any existing `atomicmemory` entry. Check for project overrides before opening a workspace with a key.
 
-Replace `you@company.com` with a stable, unique test user ID. For **Connected Local**, change `ATOMICMEMORY_API_URL` below to `http://127.0.0.1:17350` before saving. Leave the key reference exactly as shown.
+Replace `you@company.com` with a stable, unique test user ID. For **Connected Local**, add `"ATOMICMEMORY_API_URL": "http://127.0.0.1:17350",` as the first line inside `environment` before saving. Leave the key reference exactly as shown.
 
 ```json
 {
@@ -54,8 +46,6 @@ Replace `you@company.com` with a stable, unique test user ID. For **Connected Lo
         "type": "local",
         "command": ["atomicmemory-mcp"],
         "environment": {
-          "ATOMICMEMORY_PROVIDER": "atomicmemory",
-          "ATOMICMEMORY_API_URL": "https://api.atomicstrata.ai",
           "ATOMICMEMORY_API_KEY": "{env:ATOMICMEMORY_API_KEY}",
           "ATOMICMEMORY_SCOPE_USER": "you@company.com",
           "ATOMICMEMORY_SCOPE_LOCK": "true"

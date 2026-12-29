@@ -64,7 +64,6 @@ The Claude Code plugin is discovered from the public Atomic Memory monorepo. Sou
 The plugin reads its environment on **every launch**. The install-time `unset` affects only that shell. Remove Cloud credentials and URL overrides from shell profiles, `.envrc`, Claude Code `env` settings and IDE launchers used for Local. Set the URL in the same launcher that supplies the token, before loading it on every start:
 
 ```bash
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_API_URL=http://127.0.0.1:17350
 ```
 
@@ -147,7 +146,6 @@ For Docker, use this `.mcp.json`. For `am init --local`, replace `local-dev-key`
     "atomicmemory": {
       "command": "atomicmemory-mcp",
       "env": {
-        "ATOMICMEMORY_PROVIDER": "atomicmemory",
         "ATOMICMEMORY_API_URL": "http://127.0.0.1:17350",
         "ATOMICMEMORY_API_KEY": "local-dev-key"
       }

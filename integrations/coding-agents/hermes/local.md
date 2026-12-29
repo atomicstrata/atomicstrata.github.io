@@ -34,7 +34,6 @@ Remove old Cloud settings from the active Hermes profile's `.env`. In each launc
 
 ```bash
 unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_API_URL="http://127.0.0.1:17350"
 ```
 

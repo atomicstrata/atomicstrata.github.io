@@ -31,19 +31,12 @@ Create `memory.mts` so top-level `await` works even in a CommonJS project:
 ```typescript
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-	providers: {
-		atomicmemory: {
-			apiUrl: 'https://api.atomicstrata.ai',
-			apiKey: process.env.ATOMICMEMORY_API_KEY!,
-		},
-	},
-});
+const memory = new MemoryClient();
 await memory.initialize();
 const scope = { user: 'demo-user' };
 ```
 
-With SDK 1.1.2 or later, you can also use `new MemoryClient()` in Node to use the Cloud URL and read `ATOMICMEMORY_API_KEY` from the server environment. Keep local tokens in `CORE_API_KEY` and use [explicit local configuration](#configure-a-local-backend).
+In Node, SDK 1.1.2 and later read `ATOMICMEMORY_API_KEY` and connect to Cloud automatically. See [environment variables](/cli/environment) for overrides. Keep local tokens in `CORE_API_KEY` and use [explicit local configuration](#configure-a-local-backend).
 
 With one configured provider, it becomes the default. You do not need `defaultProvider`. `demo-user` is for this single-user example; use your authenticated server user in an application.
 
@@ -114,8 +107,6 @@ The AtomicMemory provider defaults to a 30,000 ms timeout and API version `v1`. 
 const configuredMemory = new MemoryClient({
 	providers: {
 		atomicmemory: {
-			apiUrl: 'https://api.atomicstrata.ai',
-			apiKey: process.env.ATOMICMEMORY_API_KEY!,
 			timeout: 10_000,
 		},
 	},
@@ -132,10 +123,7 @@ If you configure multiple providers, use `defaultProvider` to choose which one r
 ```typescript
 const multiProviderMemory = new MemoryClient({
 	providers: {
-		atomicmemory: {
-			apiUrl: 'https://api.atomicstrata.ai',
-			apiKey: process.env.ATOMICMEMORY_API_KEY!,
-		},
+		atomicmemory: {},
 		mem0: { apiUrl: 'http://127.0.0.1:8888', pathPrefix: '', allowPrivateNetworks: true },
 	},
 	defaultProvider: 'atomicmemory',

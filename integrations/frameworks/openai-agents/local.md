@@ -48,7 +48,6 @@ const memory = new MemoryClient({
       apiKey: 'local-dev-key',
     },
   },
-  defaultProvider: 'atomicmemory',
 });
 
 await memory.initialize();

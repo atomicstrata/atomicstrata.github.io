@@ -71,7 +71,6 @@ Example local Core config:
 
 ```json
 {
-  "provider": "atomicmemory",
   "apiUrl": "http://127.0.0.1:17350",
   "scope": {
     "user": "pip",

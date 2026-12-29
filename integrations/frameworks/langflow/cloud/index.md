@@ -2,15 +2,11 @@
 
 Connect Langflow's Atomic Memory components to Hosted Cloud. Cloud does not require Docker or a memory model-provider key.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-am key create langflow
-```
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create langflow` instead.
+
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 Copy the one-time `amc_…` key. Store it in Langflow's secret field, not in an exported flow definition.
 

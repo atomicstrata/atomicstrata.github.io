@@ -4,23 +4,16 @@ The SDKs expose core's artifact-storage API for applications that need to regist
 
 ## TypeScript
 
-Use `AtomicMemoryClient.storage` for artifact operations:
+Use `AtomicMemoryClient.storage` for artifact operations. This example uses your [local Core token](/sdk/quickstart#configure-a-local-backend). Memory and storage share the same connection by default.
 
 ```ts
 import { AtomicMemoryClient } from '@atomicmemory/sdk';
 
 const client = new AtomicMemoryClient({
   apiUrl: 'http://localhost:17350',
-  apiKey: process.env.ATOMICMEMORY_API_KEY!,
+  apiKey: process.env.CORE_API_KEY!,
+  allowPrivateNetworks: true,
   userId: 'demo-user',
-  memory: {
-    providers: {
-      atomicmemory: {
-        apiUrl: 'http://localhost:17350',
-        apiKey: process.env.ATOMICMEMORY_API_KEY!,
-      },
-    },
-  },
 });
 
 const capabilities = await client.storage.capabilities();

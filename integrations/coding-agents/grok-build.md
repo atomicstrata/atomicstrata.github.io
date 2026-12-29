@@ -6,32 +6,19 @@ You need Node.js 22 or newer for the published MCP server.
 
 ## Hosted Cloud
 
-### 1. Initialize Hosted Cloud
+### 1. Get a project key
 
-Choose a test project. If the Quickstart already selected it and `am` is available in this shell, continue to step 2.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create grok` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
-Plain `am init` signs you in, selects a Cloud project, and stores the CLI's project credential. See the [Quickstart](/quickstart) if you want to verify an ingest and search before connecting Grok Build.
-
-Set the Cloud URL before you load any host key.
-
-### 2. Install the server and create a host credential
+### 2. Install the server
 
 ```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
-am key create grok
 ```
 
-Save the one-time secret in your secret manager. Use this setup instead of [`am integrate` on Hosted Cloud](/cli#known-product-defects-am-integrate).
+Use this setup instead of [`am integrate` on Hosted Cloud](/cli#known-product-defects-am-integrate).
 
 Remove stale Core credentials and any `ATOMICMEMORY_SCOPE_AGENT`, `ATOMICMEMORY_SCOPE_THREAD` or `ATOMICMEMORY_SCOPE_NAMESPACE` from shell and IDE launchers before supplying the Cloud key.
 
@@ -41,8 +28,6 @@ Register a user-scoped stdio server. Pass only non-secret assignments with `-e`.
 
 ```bash
 grok mcp add --scope user atomicmemory \
-  -e ATOMICMEMORY_PROVIDER=atomicmemory \
-  -e ATOMICMEMORY_API_URL=https://api.atomicstrata.ai \
   -e ATOMICMEMORY_SCOPE_USER=you@company.com \
   -e ATOMICMEMORY_SCOPE_LOCK=true \
   -- atomicmemory-mcp
@@ -51,7 +36,6 @@ grok mcp add --scope user atomicmemory \
 On every launch, load `ATOMICMEMORY_API_KEY` through your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh), then start Grok Build from that same shell so the server inherits the key:
 
 ```bash
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 # Load ATOMICMEMORY_API_KEY with the hidden prompt, then:
 grok
 ```
@@ -78,14 +62,12 @@ Quit Grok Build, remove the previous registration if present, and follow the [Co
 unset ATOMICMEMORY_API_KEY CORE_API_KEY
 export ATOMICMEMORY_API_URL=http://127.0.0.1:17350
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
 ```
 
 In a private terminal, `am instance status --show-secrets` reveals your `CORE_API_KEY`. Use this token for Local. Set the URL in the registration before loading the token: a key without a URL can select Hosted Cloud. Replace `you@company.com` with your user ID.
 
 ```bash
 grok mcp add --scope user atomicmemory \
-  -e ATOMICMEMORY_PROVIDER=atomicmemory \
   -e ATOMICMEMORY_API_URL=http://127.0.0.1:17350 \
   -e ATOMICMEMORY_SCOPE_USER=you@company.com \
   -e ATOMICMEMORY_SCOPE_LOCK=true \
@@ -104,7 +86,7 @@ Repeat the same ingest, fresh-session recall, and trip-code check used for Hoste
 ## Troubleshoot
 
 -   `atomicmemory-mcp` is missing: reinstall `@atomicmemory/mcp-server@0.1.6` and confirm `command -v atomicmemory-mcp`.
--   `grok mcp list-tools atomicmemory` fails: confirm the user-scoped registration, restart Grok Build from a shell that inherited `ATOMICMEMORY_API_KEY`, and check that the URL was set before the key.
+-   `grok mcp list-tools atomicmemory` fails: confirm the user-scoped registration, restart Grok Build from a shell that inherited `ATOMICMEMORY_API_KEY`, and check for a stale URL override. For Local, set the Core URL before loading the token.
 -   Tools run as the wrong user: set a unique `ATOMICMEMORY_SCOPE_USER` and `ATOMICMEMORY_SCOPE_LOCK=true`, then start a fresh session.
 -   The key appears in `~/.grok/config.toml`: remove that assignment, revoke the exposed key, create a new host credential, and load it only through the hidden prompt or your secret manager.
 -   Recall misses after ingest: start a new Grok Build session with the same user scope and search again with the same trip code.

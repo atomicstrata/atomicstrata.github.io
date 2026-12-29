@@ -28,14 +28,7 @@ Create the client once on the server. Derive `userId` from the authenticated ses
 import { MemoryClient } from '@atomicmemory/sdk';
 import { ingestTurn, retrieve } from '@atomicmemory/vercel-ai';
 
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: 'https://api.atomicstrata.ai',
-      apiKey: process.env.ATOMICMEMORY_API_KEY!,
-    },
-  },
-});
+const memory = new MemoryClient();
 await memory.initialize();
 
 export async function recall(userId: string, query: string) {

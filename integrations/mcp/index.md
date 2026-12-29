@@ -4,7 +4,7 @@ Tell your agent a preference once. In a new chat, ask it to look up that prefere
 
 ## 1. Choose your agent
 
-Start with **Hosted Cloud** for managed storage. Choose **Connected Local** if you already run Core on your machine. Both options use an agent on your computer and Node.js 22 or newer.
+Start with **Hosted Cloud** for managed storage. Choose **Connected Local** if you already run Core on your machine. Both options use an agent on your computer and Node.js 22 or newer. For Cloud, get a dedicated [project key](/cloud/how-to/api-keys). You can skip installing `am`. Make sure the agent can read the key before saving anything. Without a key or URL, the server tries local Core.
 
 | Agent | Hosted Cloud | Connected Local |
 | --- | --- | --- |
@@ -81,16 +81,18 @@ MCP makes tools available. To guide when the agent uses them, add a short instru
 
 ## Connection reference
 
+A project key selects Hosted Cloud automatically. See [environment variables](/cli/environment) for custom endpoints, scope controls and switching backends.
+
 The agent launches `atomicmemory-mcp` from `@atomicmemory/mcp-server@0.1.6` over standard input and output (stdio). Cloud refers to the storage backend. An HTTP-only client cannot launch this local process.
 
 | Setting | Hosted Cloud | Connected Local |
 | --- | --- | --- |
-| `ATOMICMEMORY_API_URL` | `https://api.atomicstrata.ai` | Core URL, usually `http://127.0.0.1:17350` |
+| `ATOMICMEMORY_API_URL` | Omit it | Core URL, usually `http://127.0.0.1:17350` |
 | `ATOMICMEMORY_API_KEY` | Dedicated key for your Cloud project | Instance token (`CORE_API_KEY`) |
 | `ATOMICMEMORY_SCOPE_USER` | Stable, unique ID for this person | User ID for the local instance |
 | `ATOMICMEMORY_SCOPE_LOCK` | `"true"` | `"true"` for a fixed user |
 
-Set the URL **before** supplying a key. A key without a URL can send a Local token to Cloud. Keep secrets out of chat, version control and command arguments. Use a trusted workspace: other processes launched by the agent may inherit environment variables.
+For Local, set the Core URL **before** supplying a token. A key without a URL can send a Local token to Cloud. Keep secrets out of chat, version control and command arguments. Use a trusted workspace: other processes launched by the agent may inherit environment variables.
 
 `am init` saves a credential for the CLI. Changing the active CLI profile leaves existing MCP registrations in place. For Hosted Cloud, use the [manual configuration](/cli#agent-host-mcp-manual-install) and leave agent, thread and namespace unset. A scope lock limits the tools on this server. A project key can still access other users in that project.
 

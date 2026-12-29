@@ -43,7 +43,6 @@ If Core uses a custom `CORE_API_KEY`, skip the quickstart registration and launc
 
 ```bash
 codex mcp add atomicmemory \
-  --env ATOMICMEMORY_PROVIDER=atomicmemory \
   --env ATOMICMEMORY_API_URL=http://127.0.0.1:17350 \
   -- npx -y --package=@atomicmemory/mcp-server@0.1.6 atomicmemory-mcp
 ```
@@ -56,7 +55,6 @@ For the Docker quickstart only, replace any previous key with `local-dev-key` an
 
 ```bash
 unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_API_URL=http://127.0.0.1:17350
 export ATOMICMEMORY_API_KEY=local-dev-key
 codex
@@ -148,7 +146,6 @@ command = "atomicmemory-mcp"
 env_vars = ["ATOMICMEMORY_API_KEY"]
 
 [mcp_servers.atomicmemory.env]
-ATOMICMEMORY_PROVIDER = "atomicmemory"
 ATOMICMEMORY_API_URL = "http://127.0.0.1:17350"
 ```
 
@@ -160,7 +157,6 @@ Remove old key exports from shell and IDE settings. On each launch, run `unset A
 
 ```bash
 unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_API_URL=http://127.0.0.1:17350
 ```
 

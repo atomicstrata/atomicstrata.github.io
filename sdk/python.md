@@ -5,25 +5,21 @@ The [`atomicmemory` package on PyPI](https://pypi.org/project/atomicmemory/) is 
 ## Install
 
 ```bash
-pip install atomicmemory                    # core client + local search + SQLite store
-pip install 'atomicmemory[embeddings]'      # adds sentence-transformers for local embeddings
+pip install atomicmemory
 ```
 
 ## Quickstart: Hosted Cloud
 
-Use the API key from `am init` (see the [CLI reference](/cli)) or create one with `am key create`:
+Set `ATOMICMEMORY_API_KEY` in your server environment to a dedicated [Cloud project key](/cloud/how-to/api-keys). Python SDK 1.1.4 requires `api_url`, so keep the address in the client and read the secret at runtime.
 
 ```python
+import os
 from atomicmemory import MemoryClient
 
-with MemoryClient(
-    providers={
-        "atomicmemory": {
-            "api_url": "https://api.atomicstrata.ai",
-            "api_key": "amc_...",
-        }
-    }
-) as memory:
+with MemoryClient(providers={"atomicmemory": {
+    "api_url": "https://api.atomicstrata.ai",
+    "api_key": os.environ["ATOMICMEMORY_API_KEY"],
+}}) as memory:
     memory.initialize()
 
     memory.ingest(
@@ -45,6 +41,8 @@ with MemoryClient(
 ```
 
 `MemoryClient` takes the same provider map as the TypeScript client, in snake\_case. For a self-hosted backend, point `api_url` at your Core instance (`http://localhost:17350` after the [Open Source quickstart](/open-source/quickstart)) and use a key from `am connect env`.
+
+For local embeddings, install `pip install 'atomicmemory[embeddings]'`.
 
 ## The full client: memory plus storage
 

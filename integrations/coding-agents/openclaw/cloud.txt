@@ -8,33 +8,19 @@ Use a dedicated user gateway
 
 Allow only your own accounts to contact the agent. Anyone in a shared channel or permitted to send it a DM could ask it to read or write your memories. For separate users, use separate gateway processes and Cloud projects with their own keys. `scope.user` sets the default user; it is not an authorization boundary for a shared gateway.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-Choose a test project. If the Quickstart already selected it and `am` is available in this shell, continue to step 2.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create openclaw` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
-
-Plain `am init` signs you in, selects a Cloud project, and stores the CLI's project credential. See the [Quickstart](/quickstart) if you want to verify an ingest and search before connecting OpenClaw.
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ## 2. Install the plugin
 
 ```bash
-unset ATOMICMEMORY_API_KEY
 openclaw plugins install @atomicmemory/openclaw-plugin@0.2.3
 ```
 
-## 3. Create a host credential
-
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create openclaw
-```
+## 3. Supply the key
 
 Configure your service manager to inject the one-time `amc_…` secret as `ATOMICMEMORY_API_KEY` into the gateway process. For example, use a protected `EnvironmentFile` for a systemd service. Check that the service can read it before restarting. Setting or clearing a variable in a separate shell does not update a running gateway.
 
@@ -48,9 +34,7 @@ Merge this entry into your [OpenClaw configuration](https://docs.openclaw.ai/gat
     "entries": {
       "atomicmemory": {
         "config": {
-          "apiUrl": "https://api.atomicstrata.ai",
           "apiKey": "${ATOMICMEMORY_API_KEY}",
-          "provider": "atomicmemory",
           "scope": { "user": "you@company.com" }
         }
       }

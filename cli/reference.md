@@ -10,11 +10,11 @@ Install from `get.atomicstrata.ai`. Defaults to `https://api.atomicstrata.ai`.
 
 ### Install
 
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
+
 For Hosted Cloud, install and run `am init` in one step:
 
 ```bash
-unset ATOMICMEMORY_API_KEY ATOMICMEMORY_API_KEY_FORCE
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
 source "$HOME/.atomicmemory/env"
 ```
@@ -68,7 +68,7 @@ Interactive `am init` offers:
 
 Use a private test project for `user_001`. In a shared project replace it with a stable, unique ID. Use the same ID in your agent configuration.
 
-On a remote terminal, use `am init --cloud --device` and follow the sign-in instructions on another device. For automation after login, specify the project:
+On a remote terminal, use `am init --device` and follow the sign-in instructions on another device. For automation after login, specify the project:
 
 ```bash
 am init --yes --project "<cloud-project-id>"
@@ -131,7 +131,7 @@ After `am init`, [connect your agent through MCP](/integrations/mcp). Choose the
 am key create mcp
 ```
 
-You can also create the key on the project's [API Keys](/cloud/how-to/api-keys) page. Save the one-time secret in a secret manager and have it set `ATOMICMEMORY_API_KEY` for the host process. Keep the Cloud URL, stable per-person user ID and scope lock in your personal MCP configuration.
+You can also create the key on the project's [API Keys](/cloud/how-to/api-keys) page. Save the one-time secret in a secret manager and have it set `ATOMICMEMORY_API_KEY` for the host process. Keep a stable per-person user ID and scope lock in your personal MCP configuration.
 
 Use the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh) for a temporary session.
 
@@ -181,7 +181,7 @@ am --scope-user user_001 memory search "seat preference"
 am --scope-user user_001 memory list
 ```
 
-Init-managed Hosted profiles ignore a stale `ATOMICMEMORY_API_KEY` in your shell. To force a one-off override, set `ATOMICMEMORY_API_KEY_FORCE=1`. For hand-created Cloud profiles or SDK/MCP clients outside the CLI, set `ATOMICMEMORY_API_URL=https://api.atomicstrata.ai` and load `ATOMICMEMORY_API_KEY` using a secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh).
+Init-managed Hosted profiles ignore a stale `ATOMICMEMORY_API_KEY` in your shell. To force a one-off override, set `ATOMICMEMORY_API_KEY_FORCE=1`. For hand-created Cloud profiles or SDK/MCP clients outside the CLI, load `ATOMICMEMORY_API_KEY` using a secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh).
 
 See [Memory commands](/cli/memory) for file input, JSON output, automation and safe cleanup. See [Authentication](/cloud/authentication) for credentials.
 
@@ -200,7 +200,7 @@ Config and credentials live under the OS application support directory:
 
 `~/.atomicmemory/env` is PATH activation only — not where API keys are stored.
 
-Override the API URL with `ATOMICMEMORY_API_URL`. Use `am --profile <name>` or `ATOMICMEMORY_PROFILE` for one command, or `am config profile use` to change the saved default. See [Switch Hosted Cloud and Connected Local](/cloud/faq/switch-cli-profiles).
+See [environment variables](/cli/environment) for endpoint and credential overrides. Use `am --profile <name>` or `ATOMICMEMORY_PROFILE` for one command, or `am config profile use` to change the saved default. See [Switch Hosted Cloud and Connected Local](/cloud/faq/switch-cli-profiles).
 
 ### Common commands
 

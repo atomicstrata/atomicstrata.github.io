@@ -4,16 +4,14 @@ Use `am` to save a fact and find it later, even from another terminal. You need 
 
 ## Install
 
-Run this in Bash or zsh. Sign in when the browser opens and select a private test project. No Docker or model-provider key is required.
+Run this in Bash or zsh. Sign in when the browser opens and select a private test project. No Docker or model-provider key is required. If you previously used Local, [clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ```bash
-unset ATOMICMEMORY_API_KEY ATOMICMEMORY_API_KEY_FORCE
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
 source "$HOME/.atomicmemory/env"
 ```
 
-Already installed `am`? Run `am init --cloud` to choose a project. If you already selected one, skip straight to the next step.
+Already installed `am`? Run `am init` to choose a project. If you already selected one, skip straight to the next step.
 
 ## Save a memory
 
@@ -36,6 +34,7 @@ Look for a result that mentions **K72** and **window seat**. You can use differe
 -   [Connect your coding agent](/integrations/mcp) to recall this preference in a new chat.
 -   [Manage memories](/cli/memory) to inspect a record, correct a fact or delete your test data.
 -   [Automate with JSON](/cli/automation) when you need memory in a script.
+-   [Environment variables](/cli/environment) for custom endpoints, credentials and scope.
 -   [CLI reference](/cli/reference) covers flags, profiles, local instances and migration.
 
 ## Setup help
@@ -50,7 +49,7 @@ If `am` is missing, run `source "$HOME/.atomicmemory/env"`. Check `am --version`
 
 #### Load a host key in Bash or zsh
 
-Set the server URL in the agent configuration first. At the hidden prompt, paste the matching Cloud project key or Local Core token:
+For Local only, set the Core URL in the agent configuration first. At the hidden prompt, paste the matching Cloud project key or Local Core token:
 
 ```bash
 printf 'Memory key: '; IFS= read -rs ATOMICMEMORY_API_KEY && export ATOMICMEMORY_API_KEY

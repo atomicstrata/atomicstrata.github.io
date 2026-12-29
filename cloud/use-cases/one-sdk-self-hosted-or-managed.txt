@@ -12,24 +12,16 @@ The SDK contract is identical in both directions. A project is either **Local** 
 
 ## How it works
 
-Only the `apiUrl` differs between Local and Cloud. Everything else - including every `ingest` and `search` call - stays the same:
+For Cloud, set `ATOMICMEMORY_API_KEY` on your Node server. For Local, replace the constructor with the [Core configuration](/sdk/quickstart#configure-a-local-backend) and use your Core token. The calls stay the same.
 
 ```ts
 import { MemoryClient } from "@atomicmemory/sdk";
 
-// Local project → http://localhost:8080
-// Cloud project  → https://api.atomicstrata.ai
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: process.env.ATOMICMEMORY_API_URL,
-      apiKey: process.env.ATOMICMEMORY_API_KEY,
-    },
-  },
-});
-
+const memory = new MemoryClient();
+await memory.initialize();
 await memory.ingest({
-  messages: [{ role: "user", content: "I prefer aisle seats." }],
+  mode: "text",
+  content: "I prefer aisle seats.",
   scope: { user: "user_001" },
 });
 ```
@@ -46,4 +38,4 @@ You prototype against a Local project, ship on the Cloud endpoint, and keep the 
 
 ## Get started
 
-Create a **Local** or **Cloud** project on the [Projects](/cloud/how-to/projects) page, grab a key from [API Keys](/cloud/how-to/api-keys), and point `apiUrl` at your endpoint. Try both from the [Playground](/cloud/how-to/playground), or read [Prototype in the Playground](/cloud/use-cases/prototype-in-the-playground).
+Create a **Local** or **Cloud** project on the [Projects](/cloud/how-to/projects) page and choose the [matching credential](/cloud/authentication). Try both from the [Playground](/cloud/how-to/playground), or read [Prototype in the Playground](/cloud/use-cases/prototype-in-the-playground).

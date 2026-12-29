@@ -15,11 +15,9 @@ am --version
 am config profile show
 ```
 
-For Hosted Cloud, choose a fresh test identity in this shell:
+For Hosted Cloud, use a shell without [scope overrides](/cli/environment#identity-and-scope). Choose a fresh test identity:
 
 ```bash
-unset ATOMICMEMORY_SCOPE_THREAD ATOMICMEMORY_SCOPE_NAMESPACE
-unset ATOMICMEMORY_SCOPE_AGENT_ID ATOMICMEMORY_SCOPE_WORKSPACE
 export ATOMICMEMORY_SCOPE_USER="cli-test-$(date +%s)"
 echo "$ATOMICMEMORY_SCOPE_USER"
 ```

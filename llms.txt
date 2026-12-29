@@ -92,6 +92,7 @@
 - [Atomic Memory CLI](https://docs.atomicstrata.ai/cli.md): Install am and save and recall your first memory in the terminal.
 - [Memory commands](https://docs.atomicstrata.ai/cli/memory.md): Find, inspect, correct and remove individual memories before working with files or packaging context.
 - [Automate the CLI](https://docs.atomicstrata.ai/cli/automation.md): Read JSON results, handle errors and keep track of the exact records a script creates.
+- [Environment variables](https://docs.atomicstrata.ai/cli/environment.md): Look up CLI, MCP, SDK and plugin settings, change the endpoint or switch back to Hosted Cloud.
 - [CLI reference](https://docs.atomicstrata.ai/cli/reference.md): Look up am commands, installation options, profile defaults, migration, diagnostics and removal.
 
 ## MCP and coding agents

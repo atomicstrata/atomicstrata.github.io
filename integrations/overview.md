@@ -28,15 +28,15 @@ Choose a [coding agent](#coding-agents) or [framework](#frameworks). To save a m
 
 ## Start with Hosted Cloud
 
-Hosted Cloud is the default and fastest path. Complete the [Atomic Memory quickstart](/quickstart), then follow your host's guide to install its integration and connect the Cloud backend.
+Choose your agent or framework and create a dedicated [Cloud project key](/cloud/how-to/api-keys). You can connect directly without installing the CLI.
 
 ## Wire MCP manually
 
-Run `am init` and select the Hosted Cloud project you want before creating the host key. You can also create the key directly on the project's [API Keys page](/cloud/how-to/api-keys). Each active key counts toward the [workspace limit](/cloud/how-to/api-keys#workspace-api-key-limits).
+If you already use [the CLI](/cli), you can also run `am key create mcp` in the selected Cloud project. Each active key counts toward the [workspace limit](/cloud/how-to/api-keys#workspace-api-key-limits).
 
 **Do not use `am integrate` on Hosted Cloud** in current CLI releases. It sets a namespace filter that ingest does not write, so recall can miss new facts, and it locks scope to the OS username with no working override. See [CLI → Agent host MCP](/cli#agent-host-mcp-manual-install).
 
-The [host guides](#coding-agents) pin `@atomicmemory/mcp-server@0.1.6` for manual installs. Save `ATOMICMEMORY_API_URL=https://api.atomicstrata.ai`, your unique `ATOMICMEMORY_SCOPE_USER` and `ATOMICMEMORY_SCOPE_LOCK=true` in your personal server configuration. Supply only the matching key at launch. The lock restricts tool calls on that server. Anyone with a project key can query other user IDs in the project. Use separate projects for privacy.
+The [host guides](#coding-agents) pin `@atomicmemory/mcp-server@0.1.6` for manual installs. A project key selects Hosted Cloud. Save your unique `ATOMICMEMORY_SCOPE_USER` and `ATOMICMEMORY_SCOPE_LOCK=true` in your personal server configuration. Supply only the matching key at launch. The lock restricts tool calls on that server. Anyone with a project key can query other user IDs in the project. Use separate projects for privacy.
 
 The [Claude Code plugin](/integrations/coding-agents/claude-code/cloud#plugin-with-automatic-capture) manages its own server and requires a dedicated single-person Cloud project and key.
 

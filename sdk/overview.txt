@@ -18,14 +18,7 @@ Working in Python? The same surface ships as the [`atomicmemory` package on PyPI
 ```ts
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-	providers: {
-		atomicmemory: {
-			apiUrl: 'https://api.atomicstrata.ai',
-			apiKey: process.env.ATOMICMEMORY_API_KEY!,
-		},
-	},
-});
+const memory = new MemoryClient();
 await memory.initialize();
 
 await memory.ingest({
@@ -64,15 +57,6 @@ const client = new AtomicMemoryClient({
   apiKey: storageApiKey,
   allowPrivateNetworks: true,
   userId: 'u1',
-  memory: {
-    providers: {
-      atomicmemory: {
-        apiUrl: 'http://localhost:17350',
-        apiKey: storageApiKey,
-        allowPrivateNetworks: true,
-      },
-    },
-  },
 });
 
 const artifact = await client.storage.put({

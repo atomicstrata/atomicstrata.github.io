@@ -43,12 +43,7 @@ The Dashboard API's `POST /api/projects/{project_id}/api-keys` returns HTTP `429
 
 ## How it works
 
-The full secret is shown a single time in a reveal banner the moment a key is created or rotated — copy it then, because it is never displayed again. For a **Cloud project**, your application supplies the key alongside the Cloud memory API URL:
-
-```bash
-export ATOMICMEMORY_API_KEY="<paste-your-secret>"
-export ATOMICMEMORY_API_URL="https://api.atomicstrata.ai"
-```
+The full secret is shown a single time in a reveal banner the moment a key is created or rotated — copy it then, because it is never displayed again. For a **Cloud project**, supply the secret as `ATOMICMEMORY_API_KEY` to the [Node SDK](/sdk/quickstart) or [MCP server](/integrations/mcp) through your secret manager. Both use the Cloud address automatically.
 
 For a **Local project**, use [your Core token](/cloud/authentication#which-credential-do-i-need) for memory requests to your Core instance.
 

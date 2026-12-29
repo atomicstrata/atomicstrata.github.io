@@ -12,17 +12,13 @@ Keys are scoped to a project. A key created in one project cannot reach another 
 
 ## How it works
 
-Create a key on a project's **API Keys** page with a name. The secret is shown once - store it in your service's configuration:
+Create a key on a project's **API Keys** page with a name. The secret is shown once - set `ATOMICMEMORY_API_KEY` in your Node service through a secret manager:
 
 ```ts
-const memory = new MemoryClient({
-  providers: {
-    atomicmemory: {
-      apiUrl: "https://api.atomicstrata.ai",
-      apiKey: process.env.ATOMICMEMORY_API_KEY,
-    },
-  },
-});
+import { MemoryClient } from '@atomicmemory/sdk';
+
+const memory = new MemoryClient();
+await memory.initialize();
 ```
 
 That key reaches only its project. Within the project, pass `scope` on each call to isolate memory per user or agent. If a key leaks or a service is decommissioned, revoke it - or rotate it to issue a fresh secret and retire the old one in a single step.

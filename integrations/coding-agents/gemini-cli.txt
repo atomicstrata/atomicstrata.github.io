@@ -11,10 +11,7 @@ Upgrading an existing Local setup
 Set `ATOMICMEMORY_API_URL` to your Core URL in the active server entry before upgrading. With a key and no URL, MCP server 0.1.6 defaults to Hosted Cloud and can send your Core token there.
 
 ```bash
-unset ATOMICMEMORY_API_KEY ATOMICMEMORY_API_URL CORE_API_KEY
-unset ATOMICMEMORY_SCOPE_AGENT ATOMICMEMORY_SCOPE_THREAD ATOMICMEMORY_SCOPE_NAMESPACE
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
 ```
 
 ## 2. Choose one backend
@@ -25,22 +22,9 @@ Replace `you@company.com` with a stable, unique test user ID. Keep `${ATOMICMEMO
 
 ### Hosted Cloud
 
-Choose a disposable Cloud project during setup. If the [Quickstart](/quickstart) already selected it and `am` is in your shell, skip this first block.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create gemini-cli` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
-
-`am init` stores the CLI's own credential. Create a dedicated Gemini CLI key for the selected project and save the one-time secret in your secret manager.
-
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create gemini-cli
-```
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ```json
 {
@@ -48,8 +32,6 @@ am key create gemini-cli
     "atomicmemory": {
       "command": "atomicmemory-mcp",
       "env": {
-        "ATOMICMEMORY_PROVIDER": "atomicmemory",
-        "ATOMICMEMORY_API_URL": "https://api.atomicstrata.ai",
         "ATOMICMEMORY_API_KEY": "${ATOMICMEMORY_API_KEY}",
         "ATOMICMEMORY_SCOPE_USER": "you@company.com",
         "ATOMICMEMORY_SCOPE_LOCK": "true"
@@ -69,7 +51,6 @@ Follow the [Connected Local quickstart](/open-source/quickstart) to run `am init
     "atomicmemory": {
       "command": "atomicmemory-mcp",
       "env": {
-        "ATOMICMEMORY_PROVIDER": "atomicmemory",
         "ATOMICMEMORY_API_URL": "http://127.0.0.1:17350",
         "ATOMICMEMORY_API_KEY": "${ATOMICMEMORY_API_KEY}",
         "ATOMICMEMORY_SCOPE_USER": "you@company.com",
@@ -84,7 +65,7 @@ In a private terminal, use `am instance status --show-secrets` to get the `CORE_
 
 ## 3. Launch and verify recall
 
-When switching backends, quit Gemini CLI and run `unset ATOMICMEMORY_API_KEY` before changing the URL. On each launch, check the saved URL and supply only the matching key as `ATOMICMEMORY_API_KEY` through your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh). Start Gemini CLI from that shell in a trusted test folder.
+When switching backends, quit Gemini CLI and run `unset ATOMICMEMORY_API_KEY` before changing the URL. On each launch, check the selected backend and supply only the matching key as `ATOMICMEMORY_API_KEY` through your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh). Start Gemini CLI from that shell in a trusted test folder.
 
 ```bash
 gemini mcp list

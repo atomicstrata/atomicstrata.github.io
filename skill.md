@@ -51,6 +51,7 @@ The HTML form (without the suffix) is for human readers; cite that URL when link
 | Cloud CLI (`am init`, Connected Local, Atomic Memory) | `/cli`, `/quickstart` |
 | Save, search, inspect and delete memories | `/cli/memory` |
 | JSON output and scripts | `/cli/automation` |
+| Environment variables and overrides | `/cli/environment` |
 | Profiles, diagnostics and legacy npm CLI | `/cli/reference` |
 | Connect an agent and verify cross-session recall | `/integrations/mcp` |
 | Cloud console, auth, billing, how-to | `/cloud/...` |
@@ -74,7 +75,7 @@ Source code lives in the public monorepo at `https://github.com/atomicstrata/ato
 Start with `/integrations/mcp.md`. Use the host guide for exact settings.
 The stdio server exposes `memory_search`, `memory_ingest`, `memory_package`
 and `memory_list`. Use a dedicated key and the same project and user ID
-across the CLI and MCP. Set the backend URL before loading any credential.
+across the CLI and MCP. Use plain `am init` for Cloud. With a Cloud key, omit URL and provider in stdio MCP. For Local, set the Core URL before loading a token.
 Discovery descriptor: `/.well-known/mcp.json`.
 
 ## Out of scope for these docs

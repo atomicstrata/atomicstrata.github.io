@@ -12,28 +12,13 @@ For the first run, choose **tools only**. The [optional plugin](#plugin-with-aut
 
 Both paths need Node.js 22 or newer and `curl`. The plugin also needs `jq` and a dedicated single-person project.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-Choose a test project for verification. If the Quickstart already selected it and `am` is available in this shell, continue to step 2.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create mcp` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
-Plain `am init` signs you in, selects a Cloud project, and stores the CLI's project credential. See the [Quickstart](/quickstart) if you want to verify an ingest and search before connecting Claude Code.
-
-## 2. Create a host credential
-
-Check that you selected the right project for your setup. Clear any old key before installation and save the new one-time secret in your secret manager.
-
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-am key create mcp
-```
+## 2. Choose a user ID
 
 In your chosen setup, replace `you@company.com` with a stable, unique user ID. Clear any old agent, thread or namespace overrides from your launcher to keep [user-only scope](/sdk/concepts/scopes-and-identity).
 
@@ -49,7 +34,6 @@ Disable the plugin and remove standalone Atomic Memory hooks **before** register
 
 ```bash
 npm install -g @atomicmemory/mcp-server@0.1.6
-command -v atomicmemory-mcp
 ```
 
 From your project root, create a personal registration. `--scope local` means private to you in this directory; the backend is Cloud. Keep the single quotes so the shell stores the key placeholder, not the secret.
@@ -58,8 +42,6 @@ From your project root, create a personal registration. `--scope local` means pr
 claude mcp add-json --scope local atomicmemory '{
   "command": "atomicmemory-mcp",
   "env": {
-    "ATOMICMEMORY_PROVIDER": "atomicmemory",
-    "ATOMICMEMORY_API_URL": "https://api.atomicstrata.ai",
     "ATOMICMEMORY_API_KEY": "${ATOMICMEMORY_API_KEY:-}",
     "ATOMICMEMORY_SCOPE_USER": "you@company.com",
     "ATOMICMEMORY_SCOPE_LOCK": "true"
@@ -97,8 +79,6 @@ claude plugin install claude-code@atomicmemory --scope local
 Save these non-secret settings in your personal Cloud launcher so they apply on every start. They reduce capture but still allow compaction summaries and qualifying task records:
 
 ```bash
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_SCOPE_USER="you@company.com"
 export ATOMICMEMORY_SCOPE_LOCK=true
 unset ATOMICMEMORY_SCOPE_NAMESPACE ATOMICMEMORY_SCOPE_THREAD ATOMICMEMORY_SCOPE_AGENT

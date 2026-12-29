@@ -11,14 +11,13 @@ The **Dashboard** is the first thing you see when you open a project. It answers
 
 ## How it works
 
-Each stat maps to a concrete API surface - for example, ingest requests count successful `POST /v1/ingest` calls - so the numbers are auditable, not estimates. For a **Cloud** project, the tool snippets are pre-filled with this project's API URL and a Cloud project API key; drop one into the tool you already use:
+Each stat maps to a concrete API surface - for example, ingest requests count successful `POST /v1/ingest` calls - so the numbers are auditable, not estimates. For a **Cloud** project, create a dedicated key and set `ATOMICMEMORY_API_KEY` on your server. The [Node SDK](/sdk/quickstart) connects to the project automatically:
 
 ```ts
 import { MemoryClient } from '@atomicmemory/sdk'
 
-const memory = new MemoryClient({
-  providers: { atomicmemory: { apiUrl: '<your-api-url>', apiKey: process.env.ATOMICMEMORY_API_KEY } },
-})
+const memory = new MemoryClient()
+await memory.initialize()
 ```
 
 **Local projects** render a different overview: a live connection pill that pings your Core directly (not through the Cloud gateway), and the same tool snippets pointed at your local Core URL with your Core token / `CORE_API_KEY` instead of a Cloud API key. Connected Local sends a runtime heartbeat and operation traces to the console for visibility, but memory contents stay on your Core — so stats that would require reading memory content directly (like stored-memory counts) still show `n/a` placeholders.

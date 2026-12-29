@@ -79,7 +79,6 @@ const memory = new MemoryClient({
   providers: {
     'my-provider': { endpoint: 'https://memory.internal.example.com' },
   },
-  defaultProvider: 'my-provider',
 });
 ```
 

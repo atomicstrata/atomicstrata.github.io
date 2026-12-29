@@ -82,12 +82,7 @@ curl -X POST https://api.atomicstrata.ai/v1/memories/search/fast \
 
 ### SDK and MCP
 
-Point integrations at the Cloud API URL:
-
-```bash
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-export ATOMICMEMORY_API_KEY=amc_dev_xxxxxxxxxxxxxxxx
-```
+Supply `ATOMICMEMORY_API_KEY` from your secret manager to the Node SDK or stdio MCP server. Both select Cloud with a project key. See [environment variables](/cli/environment) for Local and custom servers.
 
 MCP tools (`memory_ingest`, `memory_search`, `memory_list`, `memory_package`) hit the same `/v1/memories/*` routes through this gateway.
 

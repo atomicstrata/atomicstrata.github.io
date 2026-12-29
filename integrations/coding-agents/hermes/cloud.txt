@@ -10,35 +10,24 @@ Choose what Hermes sends to Cloud
 
 The default `hybrid` mode sends queries for background recall and syncs both the user's message and the assistant's response to Cloud after a turn. `context` does the same but hides the tools. Start in `tools` mode for explicit tool calls only, with no background recall or turn sync.
 
-## 1. Initialize Hosted Cloud
+## 1. Get a project key
 
-Select a test project for the gateway checks and use a dedicated test identity. If the Quickstart already selected that project and `am` is available in this shell, continue to step 2.
+In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create hermes` instead.
 
-```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
-```
+Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
 
-Plain `am init` signs you in, selects a Cloud project, and stores the CLI's project credential. See the [Quickstart](/quickstart) if you want to verify an ingest and search before connecting Hermes.
-
-## 2. Install the provider and create a credential
+## 2. Install the provider
 
 The npm installer copies provider files. In the Python 3.10+ environment that runs Hermes, install the provider's SDK dependency if it's missing:
 
 ```bash
-unset ATOMICMEMORY_API_KEY
-export ATOMICMEMORY_API_URL=https://api.atomicstrata.ai
 python -m pip install "atomicmemory>=1.1.2,<2"
 npx -y @atomicmemory/hermes-plugin@0.2.3 install
-am key create hermes
-export ATOMICMEMORY_PROVIDER=atomicmemory
 export ATOMICMEMORY_SCOPE_USER="hermes-test-a"
 export ATOMICMEMORY_MEMORY_MODE=tools
 ```
 
-Use your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh) to set `ATOMICMEMORY_API_KEY` to the one-time secret printed by `am key create`.
+Use your secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh) to set `ATOMICMEMORY_API_KEY` to the project key from step 1.
 
 ## 3. Select the provider
 
@@ -49,7 +38,7 @@ hermes memory status
 
 Select `atomicmemory`, enter the test identity for `scope_user` and choose `shared` (the setup default) for `memory_scope`. Check that `hermes memory status` shows the provider as available. This checks the CLI profile, not the identity of a gateway session.
 
-For a gateway, set all five variables from step 2 in the service environment or the active profile's `.env` **if the service loads it**. Protect that file. Shell exports do not update a running service. Keep the key out of JSON.
+For a gateway, set the key, user ID and memory mode from step 2 in the service environment or the active profile's `.env` **if the service loads it**. Protect that file. Shell exports do not update a running service. Keep the key out of JSON.
 
 ## 4. Check the effective user and mode before starting a session
 
