@@ -34,7 +34,7 @@ Choose your agent or framework and create a dedicated [Cloud project key](/cloud
 
 If you already use [the CLI](/cli), you can also run `am key create mcp` in the selected Cloud project. Each active key counts toward the [workspace limit](/cloud/how-to/api-keys#workspace-api-key-limits).
 
-**Do not use `am integrate` on Hosted Cloud** in current CLI releases. It sets a namespace filter that ingest does not write, so recall can miss new facts, and it locks scope to the OS username with no working override. See [CLI → Agent host MCP](/cli#agent-host-mcp-manual-install).
+For Hosted Cloud with `am` 0.5.0, use manual setup instead of `am integrate`. If you already ran it, [check the user ID and search filters](/cli/reference#repair-cloud-mcp).
 
 The [host guides](#coding-agents) pin `@atomicmemory/mcp-server@0.1.6` for manual installs. A project key selects Hosted Cloud. Save your unique `ATOMICMEMORY_SCOPE_USER` and `ATOMICMEMORY_SCOPE_LOCK=true` in your personal server configuration. Supply only the matching key at launch. The lock restricts tool calls on that server. Anyone with a project key can query other user IDs in the project. Use separate projects for privacy.
 

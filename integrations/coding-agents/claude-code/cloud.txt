@@ -24,7 +24,7 @@ In your chosen setup, replace `you@company.com` with a stable, unique user ID. C
 
 ## 3. Choose one setup
 
-Skip [`am integrate` on Hosted Cloud](/cli#known-product-defects-am-integrate).
+With `am` 0.5.0, use manual setup instead of `am integrate`. Already ran it? [Check your existing entry](/cli/reference#repair-cloud-mcp).
 
 Before either setup, [clear old registrations](/integrations/coding-agents/claude-code/local#clear-old-registrations) in the target project. Revoke any old key stored inline.
 

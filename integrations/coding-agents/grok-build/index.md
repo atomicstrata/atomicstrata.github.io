@@ -18,7 +18,7 @@ Switching from Local or a custom endpoint? [Clear old settings first](/cli/envir
 npm install -g @atomicmemory/mcp-server@0.1.6
 ```
 
-Use this setup instead of [`am integrate` on Hosted Cloud](/cli#known-product-defects-am-integrate).
+Register Grok Build manually. You can skip installing the CLI.
 
 Remove stale Core credentials and any `ATOMICMEMORY_SCOPE_AGENT`, `ATOMICMEMORY_SCOPE_THREAD` or `ATOMICMEMORY_SCOPE_NAMESPACE` from shell and IDE launchers before supplying the Cloud key.
 

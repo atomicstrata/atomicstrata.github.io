@@ -123,7 +123,7 @@ Memory-only — trace history doesn't move. Full walkthrough: [Migrate to Atomic
 
 ### Agent host MCP: manual install
 
-After `am init`, [connect your agent through MCP](/integrations/mcp). Choose the manual configuration for your host. Do **not** use `am integrate` on **Hosted Cloud** in current CLI releases. See [Known product defects](#known-product-defects-am-integrate) below.
+For Hosted Cloud with `am` 0.5.0, follow your [agent's MCP guide](/integrations/mcp) to configure the server manually. If you already ran `am integrate`, [check the existing configuration](#repair-cloud-mcp).
 
 `am init` saves a per-install CLI key for `am memory *`, but it does **not** print that secret. Follow the [host guide](/integrations/overview#coding-agents) to install the server and create a dedicated key. If you already created one for this host, reuse it. Otherwise, for example:
 
@@ -135,14 +135,17 @@ You can also create the key on the project's [API Keys](/cloud/how-to/api-keys) 
 
 Use the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh) for a temporary session.
 
-#### Known product defects (am integrate)
+#### Repair Cloud MCP
 
-Use manual configuration for Hosted Cloud with `am` 0.5.0 for two reasons:
+Check `am --version`. On 0.5.0, `am integrate` uses `USER`, then `USERNAME`, then `default` if neither is set, even if you pass `--scope-user`. Two people in the same project can end up using the same ID. It also filters searches by project ID as a namespace, which can hide newly saved memories.
 
--   **Namespace asymmetry:** the generator sets `ATOMICMEMORY_SCOPE_NAMESPACE=<project_id>` and `ATOMICMEMORY_SCOPE_LOCK=true`, but ingest omits that namespace while search filters by it, so ingested facts can be invisible to recall.
--   **Scope user lock:** the generator derives `ATOMICMEMORY_SCOPE_USER` from `$USER`, `$USERNAME`, or `default` and locks it. The documented `--scope-user` flag is rejected in the integrate subcommand position and ignored even when passed at the top level, so common OS usernames (`ubuntu`, `runner`, `default`) can collide across people in the same Hosted project.
+1.  Open the existing `atomicmemory` entry in your [agent's configuration](/integrations/mcp). Note the current `ATOMICMEMORY_SCOPE_USER` before replacing the entry with the manual configuration for your host. Keep only one entry.
+2.  Set `ATOMICMEMORY_SCOPE_USER` to a stable ID unique to you in this project and `ATOMICMEMORY_SCOPE_LOCK=true`. Reuse the old ID only if it was yours alone. Changing IDs leaves existing memories under the old ID.
+3.  Remove `ATOMICMEMORY_SCOPE_NAMESPACE`, `ATOMICMEMORY_SCOPE_AGENT` and `ATOMICMEMORY_SCOPE_THREAD` from both the entry and the environment that launches your agent.
+4.  Check for separately installed Atomic Memory hooks. Disable any hook unless you can confirm it uses the same user ID and project without namespace, agent, thread or workspace filters. Editing the MCP entry does not update hooks. Restart the agent.
+5.  [Save and recall a test preference](/integrations/mcp#2-save-a-preference) in separate chats. For CLI searches, put `--scope-user` before `memory` and use the same ID as the agent.
 
-Use manual MCP with an explicit `ATOMICMEMORY_SCOPE_USER`, `ATOMICMEMORY_SCOPE_LOCK=true`, and **omit** `ATOMICMEMORY_SCOPE_NAMESPACE` on Hosted Cloud.
+On 0.5.0, rerunning `am integrate` can restore the old settings. The scope lock limits this server's tool calls. Use separate projects if people with project keys must not be able to read each other's memories.
 
 ### Diagnostics
 

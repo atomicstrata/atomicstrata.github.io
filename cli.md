@@ -57,8 +57,8 @@ printf 'Memory key: '; IFS= read -rs ATOMICMEMORY_API_KEY && export ATOMICMEMORY
 
 Launch the agent from this shell. Run `unset ATOMICMEMORY_API_KEY` when finished and before switching backends.
 
-#### Known product defects (am integrate)
+On Hosted Cloud with `am` 0.5.0, use manual setup instead of `am integrate`. Already connected? [Check your agent's user ID and search filters](/cli/reference#repair-cloud-mcp).
 
-On Hosted Cloud, `am integrate` in 0.5.0 can hide new memories behind a namespace filter and reuse the same OS username for different people. Use [manual setup](/cli/reference#known-product-defects-am-integrate) with an explicit user ID and no namespace.
+### Other installation options
 
 For Docker or Apple Silicon setup, see [Connected Local](/open-source/quickstart). For the separate `atomicmemory` npm command, see [legacy CLI](/cli/reference#core-cli-atomicmemorycli).

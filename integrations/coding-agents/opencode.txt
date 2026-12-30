@@ -12,6 +12,8 @@ Before switching backends, close OpenCode, run `unset ATOMICMEMORY_API_KEY` and 
 
 ### Hosted Cloud
 
+With `am` 0.5.0, use manual setup instead of `am integrate`. Already ran it? [Check your existing entry](/cli/reference#repair-cloud-mcp).
+
 In your Cloud test project, create a dedicated [API key](/cloud/how-to/api-keys) and save it in your secret manager. Already using the [CLI](/cli) with that project? You can run `am key create opencode` instead.
 
 Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).

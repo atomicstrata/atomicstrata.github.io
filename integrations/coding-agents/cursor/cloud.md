@@ -20,7 +20,7 @@ npm install -g @atomicmemory/mcp-server@0.1.6
 
 ## 3. Register the MCP server
 
-Use this setup instead of [`am integrate` on Hosted Cloud](/cli#known-product-defects-am-integrate).
+With `am` 0.5.0, use manual setup instead of `am integrate`. Already ran it? [Check your existing entry](/cli/reference#repair-cloud-mcp).
 
 Merge this entry into your personal `~/.cursor/mcp.json`. Replace `you@company.com` with your stable, unique user ID. Keep the key placeholder literal. Remove any duplicate `atomicmemory` entry from the project's `.cursor/mcp.json` so it cannot override your personal settings.
 

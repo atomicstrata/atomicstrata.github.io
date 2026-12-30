@@ -98,16 +98,9 @@ ATOMICMEMORY_PROFILE="$cloud_profile" am memory search "seat preference"
 
 Agent MCP configs and hooks capture the profile that was active when you installed them. Switching the CLI default later does **not** rewrite those host configs automatically.
 
-After you change the default (or when agents should follow a new profile):
+**Hosted Cloud (0.5.0):** Skip `am integrate`. Before supplying the new key, [clear the old endpoint and credentials](/cli/environment#switch-back-to-cloud) from the host and its launcher. Update the key and user ID in your [manual MCP setup](/integrations/mcp), check any hook settings and restart the host. If you used `am integrate`, [check the saved scope](/cli/reference#repair-cloud-mcp). Verify the change by recalling a test preference in a new chat.
 
-1.  Re-run `am integrate` for Connected Local hosts that were installed that way, **or**
-2.  Update the host MCP / hook env (for example `ATOMICMEMORY_PROFILE`, API URL, and keys) to match the profile you want.
-
-Hosted Cloud and `am integrate`
-
-Do **not** use `am integrate` as the Hosted Cloud install path in current CLI releases — see [CLI → Known product defects](/cli#known-product-defects-am-integrate). For Hosted Cloud agents, update the manual MCP env from the [Integrations](/integrations/overview) guides after you switch profiles.
-
-Confirm host wiring against the active profile:
+**Connected Local:** If you installed with `am integrate`, rerun it with the Local profile active. For manual setups, update the Core URL and matching token together. Restart the host. For CLI-managed entries, check the profile with:
 
 ```bash
 am integrate doctor

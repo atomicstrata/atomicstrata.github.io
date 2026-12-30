@@ -20,7 +20,7 @@ npm install -g @atomicmemory/mcp-server@0.1.6
 
 ## 3. Register the MCP server
 
-Use this setup instead of [`am integrate` on Hosted Cloud](/cli#known-product-defects-am-integrate).
+With `am` 0.5.0, use manual setup instead of `am integrate`. Already ran it? [Check your existing entry](/cli/reference#repair-cloud-mcp).
 
 [Disable any Local Atomic Memory hooks](/integrations/coding-agents/codex/local#cli-generated-hooks) and remove stale Core credentials from shell and IDE launchers before supplying the Cloud key.
 
