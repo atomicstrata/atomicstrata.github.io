@@ -10,7 +10,7 @@ An unversioned `--package=@atomicmemory/mcp-server` can already load 0.1.6. Chec
 
 Already ran am init --local?
 
-`am init --local` starts Core with OpenAI for both extraction and embeddings (`LLM_PROVIDER=openai`) — not Codex account auth, and not this guide's local `transformers` embeddings. If you want either (account-auth extraction via `LLM_PROVIDER=codex` with no separate OpenAI key, or local embeddings with no OpenAI embedding key), keep running Core with the Docker command in step 1 below instead of the one `am init` started. If OpenAI for both is fine for you, skip steps 1–3. Follow the [instance token setup](#connected-local-and-self-hosted-core), then resume at step 4.
+`am init --local` starts Core with OpenAI for both extraction and embeddings (`LLM_PROVIDER=openai`) — not Codex account auth, and not this guide's local `transformers` embeddings. If you want either (account-auth extraction via `LLM_PROVIDER=codex` with no separate OpenAI key, or local embeddings with no OpenAI embedding key), keep running Core with the Docker command in step 1 below instead of the one `am init --local` started. If OpenAI for both is fine for you, skip steps 1–3. Follow the [instance token setup](#connected-local-and-self-hosted-core), then resume at step 4.
 
 ## Quick start
 
@@ -119,9 +119,13 @@ Use MCP-only mode when you want explicit memory tools without agent skill instru
 
 Codex can load lifecycle hooks when `features.codex_hooks = true`. Hooks run outside MCP and do not inherit its `env` table. Only install them if every Codex launcher sets `ATOMICMEMORY_API_URL` to the matching Core URL before loading the Core token. Disable these hooks before switching providers.
 
+If you already have the [deprecated `atomicmemory` npm CLI](/cli/reference#core-cli-atomicmemorycli), this command prints a configuration snippet. It doesn't edit your files:
+
 ```bash
 atomicmemory hooks install --host codex --runtime node
 ```
+
+Review the snippet and merge it into your Codex configuration. The hooks call `atomicmemory` on every event, so it must be on the `PATH` Codex uses.
 
 To disable the generated hooks, quit Codex and check both `~/.codex/config.toml` and the project's `.codex/config.toml`. Remove only the Atomic Memory command entries under `UserPromptSubmit`, `PostCompact` and `Stop` before switching providers. Setting `codex_hooks = false` under `[features]` in every active config pauses **all** Codex hooks until re-enabled. It does not remove them. Restart Codex after changing the configuration.
 
@@ -165,13 +169,11 @@ Only then have your secret manager supply the matching `ATOMICMEMORY_API_KEY`. F
 Optional scope overrides for Connected Local or self-hosted Core:
 
 ```bash
-export ATOMICMEMORY_SCOPE_USER="pip"
-export ATOMICMEMORY_SCOPE_AGENT="codex"
-export ATOMICMEMORY_SCOPE_NAMESPACE="repo-or-project"
-export ATOMICMEMORY_SCOPE_THREAD="thread-id"
+export ATOMICMEMORY_SCOPE_USER="you@company.com"
+export ATOMICMEMORY_SCOPE_LOCK=true
 ```
 
-Put stable values such as user and agent in `[mcp_servers.atomicmemory.env]` as well as in each hook launcher. Add only per-launch names such as `ATOMICMEMORY_SCOPE_THREAD` to `env_vars` alongside the key.
+Replace `you@company.com` with your stable, unique user ID. Put both values in `[mcp_servers.atomicmemory.env]`, since Codex doesn't forward these exports to the server. Set the same user in each hook launcher. Leave namespace and thread unset for recall across chats. A namespace filters searches but isn't saved with new memories, so it can hide them.
 
 ### Default local extraction through Codex login
 

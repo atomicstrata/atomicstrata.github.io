@@ -9,8 +9,8 @@ Every provider must implement these methods. No exceptions.
 | Method | Obligation |
 | --- | --- |
 | `name: string` | Stable identifier used for registry lookup and capability reports. Match the key used in `MemoryClient`'s `providers` config. |
-| `ingest(input)` | Accept one of the declared `ingestModes` (`text`, `messages`, `memory`). Return `IngestResult` describing what was created / updated / unchanged. |
-| `search(request)` | Return a `SearchResultPage`. Honour `limit`, `cursor`, `scope`. Scope-invisible data must not surface. |
+| `ingest(input)` | Accept one of the declared `ingestModes` (`text`, `messages`, `verbatim`). Return `IngestResult` describing what was created / updated / unchanged. |
+| `search(request)` | Return a `SearchResultPage`. Honour `limit` and `scope`. Scope-invisible data must not surface. |
 | `get(ref)` | Return the memory or `null`, never throw for "not found". |
 | `delete(ref)` | Idempotent. Deleting a missing memory is not an error. |
 | `list(request)` | Paginate via `cursor`. Respect `scope` and `filter`. |
@@ -32,10 +32,9 @@ The default `getExtension<T>(name)` on `BaseMemoryProvider`:
 
 1.  Looks up `name` in `capabilities().extensions`.
 2.  If the flag is `true`, returns `this` (your subclass, which must implement the extension's methods).
-3.  Otherwise checks `capabilities().customExtensions` and returns the registered object.
-4.  Otherwise returns `undefined`.
+3.  Otherwise returns `undefined`. `customExtensions` describes metadata only. Override `getExtension` to return your custom handles and delegate standard keys to `super.getExtension`.
 
-Subclasses override `getExtension` only when they need to return a different object for a standard extension, rare. The typical path is: declare the capability, implement the methods on your subclass, inherit the default resolution.
+For standard extensions implemented on the subclass itself, declare the capability and inherit the default resolution. Override `getExtension` for custom handles or when a standard extension lives on a different object.
 
 ## Extension interfaces (reference list)
 

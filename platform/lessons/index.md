@@ -63,20 +63,18 @@ Every search runs through `checkLessons` before results are returned. The check 
 -   `warnings: string[]` - one short warning per matched lesson, suitable for surfacing in a UI ("flagged previously: …").
 -   `highestSeverity: 'none' | 'low' | 'medium' | 'high' | 'critical'` - so callers can decide their own gating without parsing the warnings.
 
-The full block also appears on the search response (`lessonCheck` / `lesson_check`), so application code can render it without making a second round-trip. In the SDK it shows up on `SearchResult.lessonCheck`; on the wire it's the `lesson_check` field on the search response.
+The full block also appears on the search response (`lessonCheck` / `lesson_check`), so application code can render it without making a second round-trip. Look for `lesson_check` in the full search response when your deployment includes it.
 
 ## The four HTTP endpoints
 
-All four endpoints live under `/v1/memories/lessons*` and are user-scoped
-
--   every read and every write requires a `userId` query parameter, mirroring the rest of the memories surface.
+All four Core endpoints are user-scoped. For GET and DELETE, pass `user_id` in the query string. For POST, send `user_id` and `pattern` in the JSON body.
 
 ### GET /v1/memories/lessons - list
 
 Returns all active lessons for a user, newest first. Use it to:
 
 -   power an admin or trust-and-safety dashboard,
--   debug a blocked retrieval (the `lessonCheck` from search names matched lesson IDs; this endpoint resolves them),
+-   investigate a blocked retrieval by reviewing active patterns,
 -   audit what your ingest pipeline has been recording over time.
 
 The pattern text is included in each row, so the response can be sensitive - treat the endpoint the same way you treat memory contents.
@@ -148,18 +146,16 @@ A few practical patterns:
 
 ## SDK access
 
-The TypeScript SDK exposes the four endpoints on the [`atomicmemory` namespace handle](/sdk/api/memory-provider), under `client.memory.lessons`:
+After initializing a TypeScript `MemoryClient` named `client` with the AtomicMemory provider, use its [namespace handle](/sdk/api/memory-provider). Start with a read for the authenticated user:
 
 ```ts
-const { lessons, count } = await client.memory.lessons.list(userId);
-const stats = await client.memory.lessons.stats(userId);
-const { lessonId } = await client.memory.lessons.report({
-  userId, pattern, sourceMemoryIds, severity: 'high',
-});
-await client.memory.lessons.delete(lessonId, userId);
+const api = client.atomicmemory?.lessons;
+if (!api) throw new Error('Initialize the AtomicMemory provider first');
+const { lessons, count } = await api.list(userId);
+const stats = await api.stats(userId);
 ```
 
-`SearchResult.lessonCheck` carries the per-query check inline (camelCase fields: `safe`, `warnings`, `highestSeverity`, `matchedCount`), so most applications never have to call the list endpoint to react to a flagged query.
+To record a reviewed pattern, call `await api.report(userId, pattern, sourceMemoryIds, 'high')`. Keep the returned `lessonId`. To retire that lesson later, call `await api.delete(lessonId, userId)`.
 
 ## See also
 

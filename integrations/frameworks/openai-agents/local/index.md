@@ -2,38 +2,16 @@
 
 Give OpenAI Agents SDK applications persistent memory backed by Open Source. The adapter searches long-term memory before `run()`, injects retrieved context into model-visible input, and ingests the completed turn after the run finishes.
 
-Already ran am init --local?
-
-`am init --local` uses OpenAI for both extraction and embeddings. If you want this guide's local `transformers` embeddings (embeddings are computed locally; no embedding API calls), keep running Core with the Docker command in step 1 below. Otherwise, skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` instead of `local-dev-key`.
-
 ## Quick start
 
 ### 1. Start Core
 
-Start local core first. It should be reachable at `http://127.0.0.1:17350`.
-
-```bash
-export OPENAI_API_KEY="sk-..."
-
-docker run -d --pull always \
-  --name atomicmemory-core \
-  -p 127.0.0.1:17350:17350 \
-  -e LLM_PROVIDER=openai \
-  -e OPENAI_API_KEY=$OPENAI_API_KEY \
-  -e EMBEDDING_PROVIDER=transformers \
-  -e EMBEDDING_DIMENSIONS=384 \
-  -v $HOME/.atomicstrata/atomicmemory-docker:/var/lib/atomicmemory/postgres \
-  ghcr.io/atomicstrata/atomicmemory-core:latest
-```
-
-Important note
-
-This quickstart uses the free local `transformers` embedding model so it can run without a separate embedding API key. For production or higher-recall use, switch core to a stronger paid embedding provider as soon as you are ready.
+Follow the [Open Source quickstart](/open-source/quickstart) once. By default, `am init --local` uses OpenAI for extraction and embeddings. In a private terminal, run `am instance status --show-secrets`. Set `CORE_API_KEY` in your server environment to the local instance token. Use the instance URL if it differs from `http://127.0.0.1:17350`.
 
 ### 2. Install the adapter
 
 ```bash
-npm install @atomicmemory/openai-agents @atomicmemory/sdk
+npm install @atomicmemory/openai-agents @atomicmemory/sdk @openai/agents@^0.8.5
 ```
 
 ### 3. Configure memory
@@ -45,19 +23,19 @@ const memory = new MemoryClient({
   providers: {
     atomicmemory: {
       apiUrl: 'http://127.0.0.1:17350',
-      apiKey: 'local-dev-key',
+      apiKey: process.env.CORE_API_KEY!,
     },
   },
 });
 
 await memory.initialize();
 
-const scope = {
-  namespace: projectId,
-};
+const scope = { user: 'openai-agents-test-user' };
 ```
 
 ### 4. Wrap a run
+
+Set `OPENAI_API_KEY` for the model. In an app, derive `scope.user` from the authenticated session.
 
 ```ts
 import { Agent, run } from '@openai/agents';
@@ -72,7 +50,7 @@ const { result, retrieved } = await runWithMemory({
   client: memory,
   scope,
   input: 'What did we decide about billing retries?',
-  run: (input) => run(agent, input),
+  run: (input) => run(agent, [...input]),
 });
 ```
 
@@ -97,17 +75,18 @@ Use split primitives when your app already controls streaming, sessions, guardra
 import { run } from '@openai/agents';
 import { augmentInputWithMemory, ingestAgentTurn } from '@atomicmemory/openai-agents';
 
+const original = 'Summarize this customer account.';
 const { input, retrieved } = await augmentInputWithMemory(memory, {
   scope,
-  input: 'Summarize this customer account.',
+  input: original,
   limit: 8,
 });
 
-const result = await run(agent, input, { context: { customerId } });
+const result = await run(agent, input);
 
 await ingestAgentTurn(memory, {
   scope,
-  input,
+  input: original,
   result,
   metadata: { source: 'openai-agents', event: 'run_completed' },
 });
@@ -125,10 +104,9 @@ const agent = new Agent({
   name: 'Memory-aware assistant',
   instructions:
     'Use memory_search when prior context may matter. Use memory_ingest for durable user preferences, decisions, or stable facts.',
-  tools: createMemoryTools(memory, {
+  tools: [...createMemoryTools(memory, {
     scope,
-    metadata: { source: 'openai-agents-tool' },
-  }),
+  })],
 });
 ```
 
@@ -151,7 +129,7 @@ System inputs are excluded by default because they usually contain app instructi
 | --- | --- |
 | Retrieved memory is not visible to the model | Confirm you pass the augmented input to `run()`, not only local `context`. |
 | Streamed output is missing from memory | Wait for the stream to complete before calling `ingestAgentTurn()`. |
-| Unexpected memory sharing | Use a narrower `scope.namespace`, `scope.agent`, or `scope.thread`. |
+| Unexpected memory sharing | Verify the authenticated `scope.user` on both operations. Namespace and agent do not isolate writes. |
 
 ## Development
 

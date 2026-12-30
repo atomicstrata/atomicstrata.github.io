@@ -21,7 +21,7 @@ unset ATOMICMEMORY_SCOPE_USER ATOMICMEMORY_SCOPE_AGENT ATOMICMEMORY_SCOPE_THREAD
 unset ATOMICMEMORY_SCOPE_NAMESPACE ATOMICMEMORY_SCOPE_WORKSPACE ATOMICMEMORY_SCOPE_AGENT_ID
 ```
 
-If you already have `am`, run `am config profile list`. [Select the Cloud profile](/cloud/faq/switch-cli-profiles) or run `am init` to create one. Confirm the project and base URL with `am config profile show` before creating a key. Restore your agent's intended user ID and scope lock, then supply the matching Cloud key and restart the agent.
+If you already have `am`, run `am config profile list`. [Select the Cloud profile](/cloud/faq/switch-cli-profiles) or run `am init` to create one. Confirm the saved project with `am config profile show` and the effective Cloud URL with `am config env show`. A profile name missing from the list can resolve to Cloud defaults. Use an exact name from the list. Restore your agent's intended user ID and scope lock, then supply the matching Cloud key and restart the agent.
 
 ## Change the endpoint
 
@@ -37,7 +37,7 @@ Keep this pair out of your global shell profile. Use a trusted HTTPS URL for a r
 | Variable | Effect |
 | --- | --- |
 | `ATOMICMEMORY_API_URL` | Overrides the CLI base URL (`--base-url`), MCP endpoint or supported plugin endpoint. The Mem0 migration script also reads it. |
-| `ATOMICMEMORY_API_KEY` | Project key for Cloud; for Local MCP, the token belonging to the explicit Core URL. |
+| `ATOMICMEMORY_API_KEY` | Cloud project key. An init-managed CLI profile prefers its matching saved key but can fall back to this variable. For Local MCP, pair a Core token with the explicit Core URL. |
 | `ATOMICMEMORY_API_KEY_FORCE` | `1` lets an environment key override an `am init` managed Cloud credential. Leave unset otherwise. |
 | `ATOMICMEMORY_PROFILE` | Selects a saved CLI profile (`--profile`) for this process. |
 | `ATOMICMEMORY_ENV` | CLI environment preset (`--environment`); the public binary supports `prod`. |
@@ -52,9 +52,9 @@ Use the same stable user ID in each client. A project key can access other users
 | --- | --- |
 | `ATOMICMEMORY_SCOPE_USER` | CLI `--scope-user` and MCP user. Cloud CLI falls back to `default`; stdio MCP can infer the OS user from `USER` or `USERNAME`. Set it explicitly for shared recall. |
 | `ATOMICMEMORY_SCOPE_LOCK` | MCP defaults to unlocked. Set `true` to prevent tool calls from switching users. Does not restrict plugin hooks. |
-| `ATOMICMEMORY_SCOPE_THREAD` | CLI `--scope-thread` or MCP session scope. Leave unset for cross-session recall. |
+| `ATOMICMEMORY_SCOPE_THREAD` | CLI `--scope-thread` or MCP session scope. Leave unset on Cloud v1. An explicit thread [replaces the user as the memory subject](/sdk/concepts/scopes-and-identity#atomicmemory-provider-boundaries). |
 | `ATOMICMEMORY_SCOPE_NAMESPACE` | MCP namespace or CLI `--scope-namespace` for search and package. Omit on Cloud so writes and reads match. |
-| `ATOMICMEMORY_SCOPE_AGENT` | MCP or plugin agent identity. Leave unset for user-only Cloud scope. |
+| `ATOMICMEMORY_SCOPE_AGENT` | MCP or plugin agent identity. SDK 1.1.2 omits it on generic AtomicMemory ingest and search. It cannot isolate those operations. |
 | `ATOMICMEMORY_SCOPE_AGENT_ID`, `ATOMICMEMORY_SCOPE_WORKSPACE` | CLI Core workspace pair (`--scope-agent-id`, `--scope-workspace`). The agent ID must be a UUID. |
 
 ## CLI and local instances

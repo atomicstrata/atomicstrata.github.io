@@ -16,7 +16,7 @@ async function withProvider(defaultProvider: 'atomicmemory' | 'mem0') {
     providers: {
       atomicmemory: {
         apiUrl: 'http://localhost:17350',
-        apiKey: 'local-dev-key',
+        apiKey: process.env.CORE_API_KEY!,
       },
       mem0: { apiUrl: 'http://localhost:8000' },
     },
@@ -39,7 +39,7 @@ If you have an in-flight operation on the old client, let it complete before the
 
 ## Migration: moving memories between providers
 
-Use `list` on the source, `ingest` on the target. Example:
+Use this example only for approved content and a target that permits raw verbatim writes. It omits metadata. Mem0 and Hindsight require re-extraction instead; review a sample before migrating.
 
 ```typescript
 async function migrate(
@@ -47,6 +47,9 @@ async function migrate(
   target: MemoryClient,
   scope: { user: string },
 ) {
+  if (!target.capabilities().ingestModes.includes('verbatim')) {
+    throw new Error('Target does not support verbatim migration');
+  }
   let cursor: string | undefined = undefined;
   let migrated = 0;
 
@@ -57,8 +60,7 @@ async function migrate(
         mode: 'verbatim',
         content: record.content,
         kind: record.kind,
-        contentClass: 'summary',
-        metadata: record.metadata,
+        contentClass: 'raw', // Fail closed unless raw storage is permitted.
         scope,
         provenance: { source: 'migration' },
       });
@@ -86,7 +88,7 @@ Always run `source.capabilities()` and `target.capabilities()` before migrating 
 
 ## Stateful caches and retries
 
-If your migration job crashes, resume by finding the last successfully-migrated `memory.id` and starting `source.list` from there. The `cursor` returned by `list` is the natural checkpoint, persist it.
+Persist the next page cursor only after processing a complete page. Track individual source IDs separately to avoid replaying partial pages. A memory ID is not a list cursor.
 
 ## Next
 

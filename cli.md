@@ -1,25 +1,23 @@
 # Atomic Memory CLI
 
-Use `am` to save a fact and find it later, even from another terminal. You need macOS or Linux and an [Atomic Memory account](https://memory.atomicstrata.ai). This example uses Hosted Cloud. To store memories on your machine instead, follow the [Connected Local quickstart](/open-source/quickstart).
+Use `am` to save a fact and find it later, even from another terminal. You need macOS or glibc Linux and an [Atomic Memory account](https://memory.atomicstrata.ai). This example uses Hosted Cloud. To store memories on your machine instead, follow the [Connected Local quickstart](/open-source/quickstart).
 
 ## Install
 
-Run this in Bash or zsh. Sign in when the browser opens and select a private test project. No Docker or model-provider key is required. If you previously used Local, [clear old settings first](/cli/environment#switch-back-to-cloud).
+Run this in an interactive Bash or zsh terminal. Sign in and accept Hosted Cloud. Complete onboarding if prompted. If there's only one Cloud project, `am init` selects it automatically. No Docker or model-provider key is required. If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ```bash
 curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
 source "$HOME/.atomicmemory/env"
 ```
 
-Already installed `am`? Run `am init` to choose a project. If you already selected one, skip straight to the next step.
+Already installed `am`? Run `am init` if you still need to set up a project. Check `am config profile show` before writing. Use `user_001` only in a private test project. In a shared project, substitute your own unique ID in both commands.
 
 ## Save a memory
 
 ```bash
 am --scope-user user_001 memory ingest "For trip K72 I prefer a window seat."
 ```
-
-`user_001` tells Atomic Memory whose preference this is. In a shared project, replace it with a unique ID for the person and reuse that ID on every read.
 
 ## Find it again
 
@@ -45,19 +43,18 @@ If `am` is missing, run `source "$HOME/.atomicmemory/env"`. Check `am --version`
 
 ### Agent host MCP: manual install
 
-`am init` saves a key for the CLI. To connect a coding agent, choose its [MCP guide](/integrations/mcp) and use a separate credential.
+On Hosted Cloud with `am` 0.5.0, skip the `am integrate` suggestion after init. It can select the wrong user and hide saved memories from search. Follow your [agent's MCP guide](/integrations/mcp) with a separate key, or [repair an existing entry](/cli/reference#repair-cloud-mcp).
 
 #### Load a host key in Bash or zsh
 
-For Local only, set the Core URL in the agent configuration first. At the hidden prompt, paste the matching Cloud project key or Local Core token:
+Use a dedicated shell. For Cloud, [clear old overrides](/cli/environment#switch-back-to-cloud). For Local, [set the Core URL first](/cli/environment#change-the-endpoint). Paste the matching Cloud project key or Local Core token at the hidden prompt.
 
 ```bash
-printf 'Memory key: '; IFS= read -rs ATOMICMEMORY_API_KEY && export ATOMICMEMORY_API_KEY
+unset ATOMICMEMORY_API_KEY
+printf 'Memory key: '; IFS= read -rs ATOMICMEMORY_API_KEY && test "${#ATOMICMEMORY_API_KEY}" -gt 0 && export ATOMICMEMORY_API_KEY && printf '\n'
 ```
 
-Launch the agent from this shell. Run `unset ATOMICMEMORY_API_KEY` when finished and before switching backends.
-
-On Hosted Cloud with `am` 0.5.0, use manual setup instead of `am integrate`. Already connected? [Check your agent's user ID and search filters](/cli/reference#repair-cloud-mcp).
+Launch the agent from this shell only after entering the key. Run `unset ATOMICMEMORY_API_KEY` when finished and before switching backends.
 
 ### Other installation options
 

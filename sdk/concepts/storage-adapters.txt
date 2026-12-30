@@ -11,7 +11,7 @@ Storage is a separate concern from the memory **backend**. The backend holds you
 Three parts matter:
 
 -   **`StorageManager`**, the facade applications call. Handles validation, delegates to an adapter, runs the resilience stack.
--   **`StorageAdapter` interface**, the contract a concrete storage mechanism implements. Six operations: `get`, `set`, `delete`, `clear`, `has`, `keys`, plus `batch` and `stats`.
+-   **`StorageAdapter` interface**, the contract for data operations, lifecycle, availability, statistics and capabilities.
 -   **Resilience layer**, retry, circuit breaker, health tracking, and corruption repair. These are on by default and can be tuned per deployment.
 
 ## Shipped adapters
@@ -20,14 +20,14 @@ The SDK exports two adapters out of the box:
 
 | Adapter | When to use | Notes |
 | --- | --- | --- |
-| **`IndexedDBStorageAdapter`** | Browser, browser extension | Native IndexedDB. Supports encryption, health checks, corruption repair. |
+| **`IndexedDBStorageAdapter`** | Browser, browser extension | Native IndexedDB. Do not assume stored values are encrypted. |
 | **`MemoryStorageAdapter`** | Node.js, workers, tests | In-memory. Not persistent. Zero setup. |
 
 ```typescript
 import {
   StorageManager,
   IndexedDBStorageAdapter,
-} from '@atomicmemory/sdk/storage';
+} from '@atomicmemory/sdk/kv-cache';
 
 const adapter = new IndexedDBStorageAdapter();
 await adapter.initialize({ dbName: 'my-app-storage' });
@@ -45,44 +45,20 @@ The SDK does **not** ship a `ChromeStorageAdapter`. Extension authors who want t
 
 ## Writing a custom adapter
 
-The full interface is eight methods. Here's the minimum to implement:
+Use the published interface to check your implementation. For example, a Chrome adapter needs the extension's `storage` permission and must limit `clear` to keys it owns.
 
 ```typescript
-import type { StorageAdapter } from '@atomicmemory/sdk/storage';
+import type { StorageAdapter } from '@atomicmemory/sdk';
+import { StorageManager } from '@atomicmemory/sdk/kv-cache';
 
-export class ChromeStorageAdapter implements StorageAdapter {
-  async initialize() {}
-  async get<T>(key: string): Promise<T | null> {
-    const result = await chrome.storage.local.get(key);
-    return (result[key] as T) ?? null;
-  }
-  async set<T>(key: string, value: T): Promise<void> {
-    await chrome.storage.local.set({ [key]: value });
-  }
-  async delete(key: string): Promise<void> {
-    await chrome.storage.local.remove(key);
-  }
-  async clear(): Promise<void> {
-    await chrome.storage.local.clear();
-  }
-  async has(key: string): Promise<boolean> {
-    const result = await chrome.storage.local.get(key);
-    return key in result;
-  }
-  async keys(): Promise<string[]> {
-    const all = await chrome.storage.local.get(null);
-    return Object.keys(all);
-  }
-  async batch(operations): Promise<void> {
-    // delegate per op
-  }
-  async stats() {
-    return { keyCount: (await this.keys()).length };
-  }
+async function openStorage(adapter: StorageAdapter) {
+  const manager = new StorageManager([adapter]);
+  await manager.initialize();
+  return manager;
 }
 ```
 
-Plug it into `StorageManager` like any other adapter.
+Implement `initialize`, `close`, `isAvailable`, `get`, `set`, `delete`, `has`, `keys`, `clear`, `batch`, `getStats` and `getCapabilities`. `delete` resolves to a boolean indicating whether the key existed. Reject unsupported batch operations instead of reporting success.
 
 ## Resilience: what is on by default
 
@@ -95,5 +71,5 @@ All of this is opt-out, not opt-in. Applications that want stricter failure sema
 
 ## Next
 
--   [Embeddings](/sdk/concepts/embeddings), which uses IndexedDB under the hood for its model cache
+-   [Embeddings](/sdk/concepts/embeddings), how to generate vectors locally
 -   [Browser primitives](/sdk/guides/browser-primitives), composing storage with embeddings and search outside `MemoryClient`

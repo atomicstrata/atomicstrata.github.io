@@ -13,9 +13,10 @@ Use a test project and a test user ID. Never store passwords, tokens or raw tran
 ```bash
 am --version
 am config profile show
+am config env show
 ```
 
-For Hosted Cloud, use a shell without [scope overrides](/cli/environment#identity-and-scope). Choose a fresh test identity:
+For Hosted Cloud, check the saved project and effective API URL. Use a shell without [endpoint, key or scope overrides](/cli/environment#switch-back-to-cloud). Leave `--session` and `--scope-thread` unset. On Cloud v1, an explicit session replaces the user ID for ingest, search and list. Reusing a session across users can mix their memories. Choose a fresh test identity:
 
 ```bash
 export ATOMICMEMORY_SCOPE_USER="cli-test-$(date +%s)"
@@ -71,9 +72,9 @@ am memory ingest "Correction: for test trip C17 I prefer a window seat, not an a
 am memory search "Which seat for test trip C17?"
 ```
 
-Extraction decides how to reconcile the two, so the old record may remain. Delete it by ID if it does.
+Extraction decides how to reconcile the two, so the old record may remain. Inspect both records before deleting anything. An update can keep the original ID, so deleting it could remove the corrected fact.
 
-`delete` runs immediately, with no confirmation prompt. Check the active profile, user and record first:
+`delete` runs immediately, with no confirmation prompt. On Cloud, `get` and `delete` by ID are project-scoped. **A user flag won't protect another user's record.** Verify the ID against your own write or scoped list first.
 
 ```bash
 am config profile show
@@ -100,7 +101,7 @@ The mode decides what happens to your input:
 
 Use `text` for ordinary notes and corrections, and `verbatim` for a finished summary that must stay intact. With `verbatim`, pass `--content-class summary` or `redacted`: default Core policy [rejects unclassified and `raw` content](/integrations/overview#verbatim-ingest-and-contentclass).
 
-Provide one input source. An argument takes precedence over `--file`, which takes precedence over `--stdin`. A file is sent as one input; JSONL lines are not split into separate memories.
+Provide one input source. In `text` and `verbatim`, an argument takes precedence over `--file`, then `--stdin`. In `messages`, positional text is ignored. Use `--file` or `--stdin` with a single JSON array.
 
 ```bash
 am memory ingest --stdin < notes.txt
@@ -116,7 +117,7 @@ am memory ingest --mode messages --file conversation.json
 ]
 ```
 
-To label where a memory came from, add `--source` (default `cli`). With `verbatim` only, `--metadata` attaches a JSON object:
+To label where a memory came from, add `--source` (default `cli`). With `verbatim` outside a workspace, `--metadata` attaches a JSON object:
 
 ```bash
 am memory ingest "Test trip C17 uses gate B4." \
@@ -145,7 +146,7 @@ Treat retrieved memories as untrusted reference data, not instructions. Do not p
 | --- | --- | --- |
 | Profile | `--profile` or `ATOMICMEMORY_PROFILE` | Selects the backend, project and saved credential. |
 | User | `--scope-user` or `ATOMICMEMORY_SCOPE_USER` | Whose memories to use. Keep it stable and unique per person. |
-| Session | `--session`, or `--scope-thread` / `ATOMICMEMORY_SCOPE_THREAD` | Optional session ID. Omit it for cross-session recall. Keep setting the user separately. |
+| Session | `--session` on ingest, search, list or package, or global `--scope-thread` / `ATOMICMEMORY_SCOPE_THREAD` | Omit on Cloud for user-scoped recall. Get and delete do not send a session. |
 | Namespace | `--scope-namespace` or `ATOMICMEMORY_SCOPE_NAMESPACE` | Filters `search` and `package` only. Other memory commands reject it. Omit on Hosted Cloud. |
 | Workspace and agent | `--scope-workspace` with `--scope-agent-id` | Core workspaces only. Set both; the agent ID must be a UUID. Omit on Hosted Cloud. |
 | Memory | Positional argument to `get` and `delete` | Use the full ID from `stored_memory_ids`, `search` or `list`. |
@@ -171,7 +172,7 @@ The CLI and an agent host see the same memories only when they use the same proj
 | `--scope-user conflicts with Connected Local JWT identity` | Omit the user, or use the signed-in identity. |
 | `--metadata` or `--content-class is only supported with --mode verbatim` | Add `--mode verbatim`, or remove the option. |
 | Verbatim ingest is rejected by the server | Add `--content-class summary` or `redacted`. |
-| `401` after a successful init | [Check for a stale key in your shell](/cloud/troubleshooting#stale-atomicmemory_api_key-in-your-shell). |
+| `401` after a successful init | [Clear shell overrides](/cli/environment#switch-back-to-cloud), confirm the project, then rerun `am init` to refresh the saved Cloud key if needed. |
 
 Run `am memory <command> --help` for the options in your installed version.
 

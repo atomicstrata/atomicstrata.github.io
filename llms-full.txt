@@ -144,7 +144,7 @@ The diagram is a mental model, not hidden magic. Your application chooses the sc
 
 ### Scope keeps memory in the right place
 
-A **scope** is the boundary a memory belongs to. Most applications begin with a user scope: one person’s preferences should not appear in another person’s conversation. Teams can add workspace or agent boundaries as their product needs them. Learn more in [Scopes and identity](/sdk/concepts/scopes-and-identity).
+A **scope** is the boundary a memory belongs to. Most applications begin with a user scope. On Hosted Cloud, derive a stable user ID from the signed-in account on your server and leave the thread unset. Anyone with a project key can request other users' memories in that project. Use separate projects when access must be isolated. Check [Scopes and identity](/sdk/concepts/scopes-and-identity) before relying on provider-specific filters.
 
 ### Retrieval brings back only what helps
 
@@ -156,7 +156,7 @@ A **scope** is the boundary a memory belongs to. Most applications begin with a 
 
 ## What you get
 
--   **Console visibility** — every ingest, search, and mutation writes an inspectable trace with its call type, timing, and reconciliation decision. Memory Explorer shows the actual stored content.
+-   **Console visibility** — inspect how ingest reconciled a fact and which memories a search retrieved under **Traces**. See stored content under **Memories**.
 -   **Portable integrations** — the same SDK, MCP tools, and HTTP API back your agents and frameworks. See [Integrations](/integrations/overview).
 -   **Nothing to operate** — no database to run, no engine to upgrade.
 
@@ -174,7 +174,7 @@ Source: https://docs.atomicstrata.ai/quickstart
 
 Save a travel preference and retrieve it from a new terminal. If you prefer to start in a chat, [choose your coding agent](/integrations/mcp).
 
-**You need:** macOS or Linux and an account at [memory.atomicstrata.ai](https://memory.atomicstrata.ai). No Docker required for the default Hosted Cloud path.
+**You need:** an interactive Bash or zsh terminal on macOS or glibc Linux and an account at [memory.atomicstrata.ai](https://memory.atomicstrata.ai). No Docker required for the default Hosted Cloud path.
 
 1.  1Install and initializeRun the installer; plain `am init` sets up Hosted Cloud.
 2.  2Remember a preferenceWrite one durable fact with `am memory ingest`.
@@ -182,13 +182,13 @@ Save a travel preference and retrieve it from a new terminal. If you prefer to s
 
 ## 1. Install and initialize
 
-Start in a fresh shell. If you've used another backend, [clear old settings first](/cli/environment#switch-back-to-cloud).
+Start in a fresh shell. If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ```bash
 curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
 ```
 
-Plain `am init` defaults to **Hosted Cloud**: browser sign-in, Cloud project selection, and a per-installation API key saved in your local profile. No Docker or OpenAI key is required.
+Sign in and accept **Hosted Cloud**, the default for `am init`. Complete onboarding if prompted. With one Cloud project, init selects it automatically. With several, choose a private test project. The CLI saves its own key.
 
 If the installer updated PATH, open a new terminal or run:
 
@@ -196,17 +196,21 @@ If the installer updated PATH, open a new terminal or run:
 source "$HOME/.atomicmemory/env"
 ```
 
-Already installed `am`? Run `am init` and choose a test project. On a machine without a browser, use `am init --device`.
+Already installed `am`? Run `am init` if you need to set up a project. For a remote terminal, install [without `--init`](/cli/reference#install), then run `am init --device` and sign in on another device.
 
 ## 2. Remember a travel preference
+
+Check `am config profile show` before writing. Use `user_001` only in a private test project. In a shared project, substitute your own unique ID throughout, including in the SDK example.
 
 ```bash
 am --scope-user user_001 memory ingest "For trip K72 I prefer a window seat."
 ```
 
-The CLI uses the stored project API key — you do not need to export `ATOMICMEMORY_API_KEY` after init-managed setup. Use `user_001` only in a private test project. In a shared project, substitute a unique ID throughout.
+You don't need to export `ATOMICMEMORY_API_KEY` after init.
 
 ## 3. Retrieve it for the next task
+
+Open a new terminal with the same profile and user ID. If your shell restores old overrides, clear them again before searching.
 
 ```bash
 am --scope-user user_001 memory search "Which seat should I book for trip K72?"
@@ -216,41 +220,50 @@ Look for the window-seat preference in the returned memory. If extraction is sti
 
 ## 4. Inspect the result
 
-Open the console at [memory.atomicstrata.ai](https://memory.atomicstrata.ai). Under **Memories** you see the stored content; under **Traces** you see the ingest and the search, each with its call type, timing, and reconciliation decision.
+Open the console at [memory.atomicstrata.ai](https://memory.atomicstrata.ai). In the same project, open **Memories** to see the stored preference. In **Traces**, inspect how ingest handled the fact and which memories the search retrieved.
 
 Something not working? See [Troubleshooting](/cloud/troubleshooting).
 
 ## Optional: use the same memory in an application
 
-To wire memory into a Node.js app instead of the CLI, install the client and provide a Cloud key in the server environment:
+With Node.js 22 or later, install the SDK in your server project before loading a dedicated Cloud key from the same project's **API Keys** page.
 
 ```bash
-npm install @atomicmemory/sdk
+npm install @atomicmemory/sdk@1.1.2
 ```
 
 ```bash
-printf 'Project key: '; IFS= read -rs ATOMICMEMORY_API_KEY && export ATOMICMEMORY_API_KEY
+unset ATOMICMEMORY_API_KEY
+printf 'Project key: '; IFS= read -rs ATOMICMEMORY_API_KEY && test "${#ATOMICMEMORY_API_KEY}" -gt 0 && export ATOMICMEMORY_API_KEY && printf '\n'
 ```
 
-In Bash or zsh, paste a dedicated project key from **API Keys** at the hidden prompt. The SDK needs its own credentials. Skip the ingest below if you already saved the preference with `am`.
+Paste the key at the hidden prompt. Save this as `recall.mjs`. It searches the memory you already saved with `am`. Pass `--save` only if you skipped the CLI write.
 
-```typescript
+```js
 import { MemoryClient } from '@atomicmemory/sdk';
 
 const memory = new MemoryClient();
 await memory.initialize();
 
-await memory.ingest({
-  mode: 'messages',
-  messages: [{ role: 'user', content: 'For trip K72 I prefer a window seat.' }],
-  scope: { user: 'user_001' },
-});
+const scope = { user: 'user_001' };
+if (process.argv.includes('--save')) {
+  await memory.ingest({
+    mode: 'messages',
+    messages: [{ role: 'user', content: 'For trip K72 I prefer a window seat.' }],
+    scope,
+  });
+}
 
 const page = await memory.search({
   query: 'Which seat should I book for trip K72?',
-  scope: { user: 'user_001' },
+  scope,
 });
 console.log(page.results.map(hit => hit.memory.content));
+```
+
+```bash
+node recall.mjs
+unset ATOMICMEMORY_API_KEY
 ```
 
 The `scope` says who this memory belongs to. Derive it from your signed-in user on the server. Anyone with the project key can request other user IDs.
@@ -327,7 +340,7 @@ Credentials live under the OS application support directory (macOS: `~/Library/A
 
 ## Where do memory calls go?
 
-Only **Cloud** memory routes go through the Cloud gateway. **Local** memory calls (ingest, search) go straight to your own Core — they never touch the Cloud gateway. Your local Core still reports a runtime heartbeat and operation traces to the console for visibility, so the console stays accurate even though your memory content never leaves your machine.
+Only **Cloud** memory routes go through the Cloud gateway. **Local** memory calls (ingest, search) go straight to your own Core — they never touch the Cloud gateway. Your local Core still reports a runtime heartbeat and redacted operation traces to the console. Core can send content to the model providers you configure for extraction and embedding.
 
 | Project type | Memory calls (`ingest`, `search`) | Heartbeat + traces |
 | --- | --- | --- |
@@ -377,8 +390,11 @@ am instance status --show-secrets
 
 That prints the `CORE_API_KEY` `am init --local` generated for your Core. Point any SDK, MCP client, or curl call at your Core's URL (`http://127.0.0.1:17350` by default) with that token — not your Cloud `amc_` key.
 
+Run `--show-secrets` only in a private terminal. Store the value in a secret manager. To load it in Bash without saving it in shell history:
+
 ```bash
-export CORE_API_KEY="<value from am instance status --show-secrets>"
+unset CORE_API_KEY
+printf 'Core API key: '; IFS= read -rs CORE_API_KEY && test "${#CORE_API_KEY}" -gt 0 && export CORE_API_KEY && printf '\n'
 ```
 
 If you run Core yourself outside `am init --local`, set an explicit `CORE_API_KEY` on the process and use that same value in clients.
@@ -452,15 +468,12 @@ All `/app/*` routes require sign-in. The marketing landing page and `/share/*` p
 
 ## First-run onboarding
 
-New users follow a guided path:
+[Sign up](https://memory.atomicstrata.ai/signup), select or create an organization, then choose where to store your memories:
 
-1.  Sign up at [memory.atomicstrata.ai/signup](https://memory.atomicstrata.ai/signup) and select or create an Organization.
-2.  The console provisions a default **Local** project (slug `default`) — Open Source starts with one Connected Local project and no Atomic Memory project.
-3.  **Connect Core**: run `am init` in your terminal. It signs you in, starts Core, connects this project, and verifies the memory pipeline end to end.
-4.  Once the runtime reports **Online**, the console hands off to the project **Overview** — no key to create or redeem first.
-5.  Optional: upgrade to **Basic** (self-serve, $0) from **Billing** to unlock one Atomic Memory project.
+-   **Hosted Cloud:** Follow the [Quickstart](/quickstart) and run `am init`. Open your Cloud project to verify your first memory.
+-   **Connected Local:** Follow the [Open Source Quickstart](/open-source/quickstart) and run `am init --local` on the machine running Docker. Once Core reports **Online**, open your Local project's **Overview**.
 
-See the [Quickstart](/quickstart) for the full walkthrough, from creating a project to verifying your first memory here.
+See [Plans & Billing](/cloud/how-to/billing) for project allowances.
 
 ## Inside a project
 
@@ -928,24 +941,43 @@ Already running a **Local** project? `am migrate export` and `am migrate import`
 ## Prerequisites
 
 -   Your workspace is on **Basic** or higher. Cloud import requires Basic or higher — Open Source doesn't unlock an Atomic Memory project to import into. See [Plans & Billing](/cloud/how-to/billing).
--   Your Local Core is running and connected (`am init` completed — see the [Open Source Quickstart](/open-source/quickstart)). `am migrate export` reads directly from your live Core and creates the JSONL transfer file at export time — it's not a backup file you maintain yourself ahead of time.
+-   Your Connected Local profile is active (`am config profile show`) and Core is running (`am init --local` completed — see the [Open Source Quickstart](/open-source/quickstart)). `am migrate export` reads directly from your live Core and creates the JSONL transfer file at export time — it's not a backup file you maintain yourself ahead of time.
 -   A **Cloud** project already exists to import into — create one from the [Quickstart](/quickstart) if you haven't yet.
 
 ## Export from your Local project
 
 ```bash
-am migrate export --project <local-project-slug>
+export_dir="$(mktemp -d ./am-export.XXXXXXXX)" &&
+  (umask 077 && am migrate export --project "<local-project-slug>" --out "$export_dir/memories.jsonl")
 ```
 
-This reads every memory your Local project's Core has stored (paginated automatically) and writes it to a local JSONL file — one manifest line (export time, project slug, record count) followed by one record per memory, each carrying its original content, scope, and a checksum. By default the file is written to `./migrate-<local-project-slug>.jsonl` in your current directory; pass `--out <path>` to choose a different location. Add `--user-id <id>` if you're exporting a Core namespace other than `default`. Run `am migrate export --help` for the full flag list.
+Each export reads **one user's memories**. It uses your linked Connected Local identity, or `default` without a linked session. A Cloud-issued JWT can only export its own user's memories. With a Core API key, use `--user-id <id>` to select another user you're authorized to migrate.
+
+The command writes a local JSONL file — one manifest line (export time, project slug, record count) followed by one record per memory, each carrying its original content, scope, and a checksum. By default the file is written to `./migrate-<local-project-slug>.jsonl` in your current directory. The example creates a private directory for each export. Stay in the same shell and directory for the next steps. If export fails, stop. Keep the files private and check the manifest count before importing. Run `am migrate export --help` for the full flag list.
 
 ## Import into your Cloud project
 
+Before importing, check the destination user in a private terminal. In `am` 0.5.0, a Local session ID can appear as `scope.user`, which takes precedence over `user_id` on import. Replace the example ID with the same user ID you want on both sides. This `jq` check reads the whole file and verifies the count and both IDs without printing memory content:
+
 ```bash
-am migrate import --file <path-to-export.jsonl> --target-project <cloud-project-slug>
+jq -Rse --arg expected 'user_001' '
+  try (
+    rtrimstr("\n") | split("\n") | map(fromjson) |
+    .[0].type == "manifest" and
+    .[0].record_count == (length - 1) and length > 1 and
+    all(.[1:][]; .user_id == $expected and
+      (.scope.user == null or .scope.user == $expected))
+  ) catch false
+' "${export_dir:?}/memories.jsonl"
 ```
 
-This reads the exported JSONL file and sends its records to your Atomic Memory project, where each one is written into that project's memory store with its original content intact — it isn't re-summarized or re-extracted on the way in. The command reports how many records were imported, skipped, and failed. `--mode merge` is the default and the only mode the current CLI supports (`--mode replace-scope` is rejected). Run `am migrate import --help` for the full flag list.
+Proceed only if the command succeeds and prints `true`. Otherwise stop and keep the original export intact.
+
+```bash
+am migrate import --file "${export_dir:?}/memories.jsonl" --target-project "<cloud-project-slug>"
+```
+
+This reads the exported JSONL file and sends its records to your Atomic Memory project, where each one is written into that project's memory store with its original content intact — it isn't re-summarized or re-extracted on the way in. The command reports how many records were imported, skipped, and failed. Confirm `failed` is zero even if the command exits successfully. `--mode merge` is the default and the only mode the current CLI supports (`--mode replace-scope` is rejected). Run `am migrate import --help` for the full flag list.
 
 ## What actually moves
 
@@ -1352,7 +1384,7 @@ The **Playground** lets you ingest memories and run searches against your projec
 Authenticate with the credential for this project's type, then work in the **Ingest** or **Search** tab.
 
 -   **Cloud project** - paste a Cloud project API key (starts with `amc_`) from [API Keys](/cloud/how-to/api-keys) into the key field. Requests proxy same-origin through the dashboard.
--   **Local project** - paste your project's Local Core token, the same one `am init` configured on your Core (see [Authentication](/cloud/authentication#local-core-token-or-core_api_key)). Requests go straight to your Core instance, not through the Cloud gateway.
+-   **Local project** - paste your project's Local Core token, the same one `am init --local` configured on your Core (see [Authentication](/cloud/authentication#local-core-token-or-core_api_key)). Requests go straight to your Core instance, not through the Cloud gateway.
 
 ### Run a call
 
@@ -1396,14 +1428,14 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/projects
 
 ## How it works
 
-Each project is isolated — its memories, keys, traces, and usage never cross into another project. New projects use the slug `default` (`default-project` is a legacy alias from earlier versions, not something you'll see created today). Where memory data physically lives depends on the project **type** you choose at creation:
+Each project is isolated — its memories, keys, traces, and usage never cross into another project. Use the ID or slug of the project you selected. Where memory data physically lives depends on the project **type** you choose at creation:
 
--   A **Local** project runs against your own Core — connected with `am init`. Memories stay on your machine; the console still receives a runtime heartbeat and operation traces from that Core, so you get inspectable console visibility without your memory content ever leaving your infrastructure.
+-   A **Local** project runs against your own Core, connected with `am init --local`. Core stores memories locally and sends a runtime heartbeat and operation traces to the console. External model providers can receive content for extraction and embedding.
 -   A **Cloud** project is fully managed by Atomic Memory: memories, traces, and heartbeat all live in Atomic Memory, and you authenticate with a project API key from anywhere.
 
 info
 
-A Local project's Core must be reachable from your browser (`am init` wires this up on `http://127.0.0.1:17350` by default). A Cloud project needs none of this — just an API key.
+A Local project's Core must be reachable from your browser (`am init --local` wires this up on `http://127.0.0.1:17350` by default). A Cloud project needs none of this — just an API key.
 
 ## Key capabilities
 
@@ -1546,7 +1578,7 @@ await memory.search({ query: "seat preferences", scope: { user: "user_001" } });
 // excluded, and the exact payload returned.
 ```
 
-**Local** and **Cloud** projects populate this page differently - this page calls them **Connected Local** (Core running on your machine, connected to the console) and **Atomic Memory** (fully managed hosting) once, then uses the shorter **Local**/**Cloud** labels below, matching the console's own labels. A Local project's memory content never leaves your Core, so the trace row the console stores has its claim text and inputs redacted - you get the call type, timing, and outcome, not the underlying content. A Cloud project's content already lives in managed infrastructure, so its traces show full detail; content-level inspection is effectively Cloud-only today.
+**Local** and **Cloud** projects populate this page differently - this page calls them **Connected Local** (Core running on your machine, connected to the console) and **Atomic Memory** (fully managed hosting) once, then uses the shorter **Local**/**Cloud** labels below, matching the console's own labels. A Local project's console trace has its claim text and inputs redacted. You get the call type, timing, and outcome, not the underlying content. A Cloud project's content already lives in managed infrastructure, so its traces show full detail; content-level inspection is effectively Cloud-only today.
 
 Open a **retrieval** trace to see two columns - **Included** and **Excluded** memories - plus the final response payload (redacted for Local projects, as above). Open a **mutation** trace to see the AUDN decision (such as add, update, supersede, or no-op) with its confidence and reason, the previous claim struck through against the new claim, the source evidence, and the incoming input (also redacted for Local projects). Package traces appear in the list and filter; opening one shows its summary card.
 
@@ -1757,13 +1789,9 @@ am init --local
 
 **Recovery:** Resolve the matching check, then re-run `am doctor --smoke`.
 
-## Console dashboard doesn't work in Safari (Connected Local)
+## Open a Connected Local project in Chrome
 
-**Symptom:** A **Local** project's console pages don't fully load in Safari.
-
-**Check:** Local Core must be reachable from your browser at `http://127.0.0.1:17350` by default. Safari's handling of local-network requests from HTTPS pages is the most common cause.
-
-**Recovery:** Use **Google Chrome** for Connected Local console views. Cloud projects are not affected.
+If Safari redirects you to the unsupported browser page, open the same project in **Google Chrome** on the machine running Core. The HTTPS console connects directly to Core at `http://127.0.0.1:17350` by default. Safari blocks that connection. Hosted Cloud projects can stay in Safari.
 
 ## Finding your CORE_API_KEY
 
@@ -2560,11 +2588,11 @@ See [Cloud vs Open Source](/cloud-vs-open-source) for the side-by-side, or switc
 
 ## Start here
 
-1.  1Run the engine`am init` starts Core in Docker and verifies the pipeline.
+1.  1Run the engine`am init --local` starts Core in Docker and verifies the pipeline.
 2.  2Write and retrieveStore one preference and search for it.
 3.  3Go deeperRead the architecture behind the engine.
 
-**→ [Open Source Quickstart](/open-source/quickstart)** — install the CLI, run `am init`, and complete the memory loop locally.
+**→ [Open Source Quickstart](/open-source/quickstart)** — install the CLI, run `am init --local`, and complete the memory loop locally.
 
 ## What you operate
 
@@ -3649,20 +3677,18 @@ Every search runs through `checkLessons` before results are returned. The check 
 -   `warnings: string[]` - one short warning per matched lesson, suitable for surfacing in a UI ("flagged previously: …").
 -   `highestSeverity: 'none' | 'low' | 'medium' | 'high' | 'critical'` - so callers can decide their own gating without parsing the warnings.
 
-The full block also appears on the search response (`lessonCheck` / `lesson_check`), so application code can render it without making a second round-trip. In the SDK it shows up on `SearchResult.lessonCheck`; on the wire it's the `lesson_check` field on the search response.
+The full block also appears on the search response (`lessonCheck` / `lesson_check`), so application code can render it without making a second round-trip. Look for `lesson_check` in the full search response when your deployment includes it.
 
 ## The four HTTP endpoints
 
-All four endpoints live under `/v1/memories/lessons*` and are user-scoped
-
--   every read and every write requires a `userId` query parameter, mirroring the rest of the memories surface.
+All four Core endpoints are user-scoped. For GET and DELETE, pass `user_id` in the query string. For POST, send `user_id` and `pattern` in the JSON body.
 
 ### GET /v1/memories/lessons - list
 
 Returns all active lessons for a user, newest first. Use it to:
 
 -   power an admin or trust-and-safety dashboard,
--   debug a blocked retrieval (the `lessonCheck` from search names matched lesson IDs; this endpoint resolves them),
+-   investigate a blocked retrieval by reviewing active patterns,
 -   audit what your ingest pipeline has been recording over time.
 
 The pattern text is included in each row, so the response can be sensitive - treat the endpoint the same way you treat memory contents.
@@ -3734,18 +3760,16 @@ A few practical patterns:
 
 ## SDK access
 
-The TypeScript SDK exposes the four endpoints on the [`atomicmemory` namespace handle](/sdk/api/memory-provider), under `client.memory.lessons`:
+After initializing a TypeScript `MemoryClient` named `client` with the AtomicMemory provider, use its [namespace handle](/sdk/api/memory-provider). Start with a read for the authenticated user:
 
 ```ts
-const { lessons, count } = await client.memory.lessons.list(userId);
-const stats = await client.memory.lessons.stats(userId);
-const { lessonId } = await client.memory.lessons.report({
-  userId, pattern, sourceMemoryIds, severity: 'high',
-});
-await client.memory.lessons.delete(lessonId, userId);
+const api = client.atomicmemory?.lessons;
+if (!api) throw new Error('Initialize the AtomicMemory provider first');
+const { lessons, count } = await api.list(userId);
+const stats = await api.stats(userId);
 ```
 
-`SearchResult.lessonCheck` carries the per-query check inline (camelCase fields: `safe`, `warnings`, `highestSeverity`, `matchedCount`), so most applications never have to call the list endpoint to react to a flagged query.
+To record a reviewed pattern, call `await api.report(userId, pattern, sourceMemoryIds, 'high')`. Keep the returned `lessonId`. To retire that lesson later, call `await api.delete(lessonId, userId)`.
 
 ## See also
 
@@ -5088,8 +5112,8 @@ Every provider must implement these methods. No exceptions.
 | Method | Obligation |
 | --- | --- |
 | `name: string` | Stable identifier used for registry lookup and capability reports. Match the key used in `MemoryClient`'s `providers` config. |
-| `ingest(input)` | Accept one of the declared `ingestModes` (`text`, `messages`, `memory`). Return `IngestResult` describing what was created / updated / unchanged. |
-| `search(request)` | Return a `SearchResultPage`. Honour `limit`, `cursor`, `scope`. Scope-invisible data must not surface. |
+| `ingest(input)` | Accept one of the declared `ingestModes` (`text`, `messages`, `verbatim`). Return `IngestResult` describing what was created / updated / unchanged. |
+| `search(request)` | Return a `SearchResultPage`. Honour `limit` and `scope`. Scope-invisible data must not surface. |
 | `get(ref)` | Return the memory or `null`, never throw for "not found". |
 | `delete(ref)` | Idempotent. Deleting a missing memory is not an error. |
 | `list(request)` | Paginate via `cursor`. Respect `scope` and `filter`. |
@@ -5111,10 +5135,9 @@ The default `getExtension<T>(name)` on `BaseMemoryProvider`:
 
 1.  Looks up `name` in `capabilities().extensions`.
 2.  If the flag is `true`, returns `this` (your subclass, which must implement the extension's methods).
-3.  Otherwise checks `capabilities().customExtensions` and returns the registered object.
-4.  Otherwise returns `undefined`.
+3.  Otherwise returns `undefined`. `customExtensions` describes metadata only. Override `getExtension` to return your custom handles and delegate standard keys to `super.getExtension`.
 
-Subclasses override `getExtension` only when they need to return a different object for a standard extension, rare. The typical path is: declare the capability, implement the methods on your subclass, inherit the default resolution.
+For standard extensions implemented on the subclass itself, declare the capability and inherit the default resolution. Override `getExtension` for custom handles or when a standard extension lives on a different object.
 
 ## Extension interfaces (reference list)
 
@@ -5220,7 +5243,7 @@ Solid arrows are the request path; dotted arrows are peer subsystems that applic
 | `MemoryService` | Provider routing. Picks the right provider per operation, runs any op-level pipeline. | `src/memory/memory-service.ts` |
 | `MemoryProvider` | Backend I/O. HTTP calls, mapping to/from wire format, declaring capabilities. | `src/memory/provider.ts` and per-provider directories |
 
-`StorageManager` and `EmbeddingGenerator` are standalone subsystems reachable through the `./storage` and `./embedding` subpath exports. They run alongside `MemoryClient` when an application needs client-side persistence or local embeddings, and are independent of the memory backend.
+`StorageManager` and `EmbeddingGenerator` are standalone subsystems reachable through the `./kv-cache` and `./embedding` subpath exports. They run alongside `MemoryClient` when an application needs client-side persistence or local embeddings, and are independent of the memory backend.
 
 ## Ingest, end to end
 
@@ -5255,8 +5278,8 @@ Every provider returns a `Capabilities` object from its `capabilities()` method,
 ```typescript
 const caps = memory.capabilities();
 // {
-//   ingestModes: ['text', 'messages', 'memory'],
-//   requiredScope: { default: ['user'], ingest: ['user', 'namespace'] },
+//   ingestModes: ['text', 'messages', 'verbatim'],
+//   requiredScope: { default: ['user'] },
 //   extensions: { package: true, temporal: true, versioning: true, health: true, ... },
 //   customExtensions: { ... },
 // }
@@ -5264,7 +5287,7 @@ const caps = memory.capabilities();
 
 Three fields matter in practice:
 
--   **`ingestModes`**, which shapes of input the provider accepts. Most providers accept all three; some specialize.
+-   **`ingestModes`**, which shapes of input the provider accepts. Mem0 and Hindsight accept only `text` and `messages`.
 -   **`requiredScope`**, which scope fields must be present in a request. A `default` array lists the fields required across all operations, with optional per-operation overrides keyed by operation name (`ingest`, `search`, `get`, `delete`, `list`, `package`, `update`, ...). A workspace-only provider might require `namespace` in `default`; a personal-memory provider might require only `user`.
 -   **`extensions`**, a record of capability keys to booleans. `package`, `temporal`, `versioning`, `update`, `graph`, `forget`, `profile`, `reflect`, `batch`, `health`. If `extensions.package` is `true`, the provider supports `memory.package()`. If `false`, calling `memory.package()` raises `UnsupportedOperationError`.
 
@@ -5275,7 +5298,7 @@ The public way to get at an extension is `provider.getExtension<T>(name)`:
 ```typescript
 import type { Packager } from '@atomicmemory/sdk';
 
-const packager = provider.getExtension<Packager>('package');
+const packager = provider.getExtension?.<Packager>('package');
 if (packager) {
   const pkg = await packager.package(request);
   // use pkg.text directly as injected context
@@ -5326,7 +5349,7 @@ This is the `/embedding` subpath export. It's independent of `MemoryClient`; the
 
 ## The pipeline
 
-Text goes in, vectors come out, vectors get compared, ranked results come back. The model runs as WASM inside the browser or Node process; on first use it downloads from the Hugging Face CDN and caches in IndexedDB.
+The model runs locally. First use can require a network download for model files and the inference runtime.
 
 ## Default model
 
@@ -5344,14 +5367,12 @@ const generator = new EmbeddingGenerator({
 });
 
 const result = await generator.generateEmbedding('Hello world');
-// result.embedding is a Float32Array of length 384
+// result.embedding is a number[] of length 384
 ```
 
 ## Caching
 
-First-call latency for a new model is dominated by download (~20 MB for the default) and compile. Subsequent calls in the same session are milliseconds. Across sessions, the ONNX weights are cached in IndexedDB by `transformers.js` itself; the SDK does not re-download.
-
-The `cache-safety` helpers in `src/embedding/` guard against corrupted cache entries, they validate, repair, or re-download as needed.
+`EmbeddingGenerator` caches results in memory by default. Model file caching depends on the runtime and its storage settings. Verify offline loading separately before relying on it.
 
 ## WASM loading
 
@@ -5369,7 +5390,7 @@ If you're using `MemoryClient` with `atomicmemory-core`, Mem0, or Hindsight, you
 ## Next
 
 -   [Semantic search primitives](/sdk/guides/browser-primitives), using `EmbeddingGenerator` with `SemanticSearch` for a full client-side pipeline
--   [Storage adapters](/sdk/concepts/storage-adapters), where the model cache and any stored vectors live
+-   [Storage adapters](/sdk/concepts/storage-adapters), for persisting your own vectors
 
 ---
 
@@ -5396,7 +5417,7 @@ new MemoryClient({
   providers: {
     atomicmemory: {
       apiUrl: 'http://localhost:17350',
-      apiKey: 'local-dev-key',
+      apiKey: process.env.CORE_API_KEY!,
     },
     mem0: { apiUrl: 'http://localhost:8000' },
   },
@@ -5416,7 +5437,7 @@ This design is deliberate: extensions are optional, but they are not second-clas
 
 ## Shipped providers
 
--   **`AtomicMemoryProvider`**, HTTP client for `atomicmemory-core`. Implements the core operations plus `Packager`, `TemporalSearch`, `Versioner`, `Updater`, `Health`. See [Using the atomicmemory backend](/sdk/guides/atomicmemory-backend).
+-   **`AtomicMemoryProvider`**, HTTP client for `atomicmemory-core`. Implements the core operations plus `Packager`, `TemporalSearch`, `Versioner`, `Health`. See [Using the atomicmemory backend](/sdk/guides/atomicmemory-backend).
 -   **`Mem0Provider`**, HTTP client for Mem0. Implements core operations plus `Health`. See [Using the Mem0 backend](/sdk/guides/mem0-backend).
 -   **`HindsightProvider`**, HTTP client for Hindsight. Implements core operations plus `Packager`, `Reflect`, `Health`, and two Hindsight-specific extensions (`hindsight.retain`, `hindsight.operations`). See [Using the Hindsight backend](/sdk/guides/hindsight-backend).
 -   **`SnapshotLLMWikiProvider`** and **`LiveLLMWikiProvider`** (from `@atomicmemory/llmwiki`), read-only and writable providers over llm-wiki-compiler wikis. Both implement `Packager`; the live provider adds an explicit `compile()` step. See [Using the llmwiki backends](/sdk/guides/llmwiki-backend).
@@ -5517,7 +5538,7 @@ Storage is a separate concern from the memory **backend**. The backend holds you
 Three parts matter:
 
 -   **`StorageManager`**, the facade applications call. Handles validation, delegates to an adapter, runs the resilience stack.
--   **`StorageAdapter` interface**, the contract a concrete storage mechanism implements. Six operations: `get`, `set`, `delete`, `clear`, `has`, `keys`, plus `batch` and `stats`.
+-   **`StorageAdapter` interface**, the contract for data operations, lifecycle, availability, statistics and capabilities.
 -   **Resilience layer**, retry, circuit breaker, health tracking, and corruption repair. These are on by default and can be tuned per deployment.
 
 ## Shipped adapters
@@ -5526,14 +5547,14 @@ The SDK exports two adapters out of the box:
 
 | Adapter | When to use | Notes |
 | --- | --- | --- |
-| **`IndexedDBStorageAdapter`** | Browser, browser extension | Native IndexedDB. Supports encryption, health checks, corruption repair. |
+| **`IndexedDBStorageAdapter`** | Browser, browser extension | Native IndexedDB. Do not assume stored values are encrypted. |
 | **`MemoryStorageAdapter`** | Node.js, workers, tests | In-memory. Not persistent. Zero setup. |
 
 ```typescript
 import {
   StorageManager,
   IndexedDBStorageAdapter,
-} from '@atomicmemory/sdk/storage';
+} from '@atomicmemory/sdk/kv-cache';
 
 const adapter = new IndexedDBStorageAdapter();
 await adapter.initialize({ dbName: 'my-app-storage' });
@@ -5551,44 +5572,20 @@ The SDK does **not** ship a `ChromeStorageAdapter`. Extension authors who want t
 
 ## Writing a custom adapter
 
-The full interface is eight methods. Here's the minimum to implement:
+Use the published interface to check your implementation. For example, a Chrome adapter needs the extension's `storage` permission and must limit `clear` to keys it owns.
 
 ```typescript
-import type { StorageAdapter } from '@atomicmemory/sdk/storage';
+import type { StorageAdapter } from '@atomicmemory/sdk';
+import { StorageManager } from '@atomicmemory/sdk/kv-cache';
 
-export class ChromeStorageAdapter implements StorageAdapter {
-  async initialize() {}
-  async get<T>(key: string): Promise<T | null> {
-    const result = await chrome.storage.local.get(key);
-    return (result[key] as T) ?? null;
-  }
-  async set<T>(key: string, value: T): Promise<void> {
-    await chrome.storage.local.set({ [key]: value });
-  }
-  async delete(key: string): Promise<void> {
-    await chrome.storage.local.remove(key);
-  }
-  async clear(): Promise<void> {
-    await chrome.storage.local.clear();
-  }
-  async has(key: string): Promise<boolean> {
-    const result = await chrome.storage.local.get(key);
-    return key in result;
-  }
-  async keys(): Promise<string[]> {
-    const all = await chrome.storage.local.get(null);
-    return Object.keys(all);
-  }
-  async batch(operations): Promise<void> {
-    // delegate per op
-  }
-  async stats() {
-    return { keyCount: (await this.keys()).length };
-  }
+async function openStorage(adapter: StorageAdapter) {
+  const manager = new StorageManager([adapter]);
+  await manager.initialize();
+  return manager;
 }
 ```
 
-Plug it into `StorageManager` like any other adapter.
+Implement `initialize`, `close`, `isAvailable`, `get`, `set`, `delete`, `has`, `keys`, `clear`, `batch`, `getStats` and `getCapabilities`. `delete` resolves to a boolean indicating whether the key existed. Reject unsupported batch operations instead of reporting success.
 
 ## Resilience: what is on by default
 
@@ -5601,7 +5598,7 @@ All of this is opt-out, not opt-in. Applications that want stricter failure sema
 
 ## Next
 
--   [Embeddings](/sdk/concepts/embeddings), which uses IndexedDB under the hood for its model cache
+-   [Embeddings](/sdk/concepts/embeddings), how to generate vectors locally
 -   [Browser primitives](/sdk/guides/browser-primitives), composing storage with embeddings and search outside `MemoryClient`
 
 ---
@@ -5776,7 +5773,7 @@ await memory.initialize();
 
 ## Health check
 
-Before traffic flows, confirm the backend is reachable:
+Check local initialization and capabilities. This does not probe the server:
 
 ```typescript
 const caps = memory.capabilities();
@@ -5787,7 +5784,7 @@ console.log(status);
 
 For a deeper liveness check, hit the core `/v1/memories/health` endpoint directly, it returns the full config snapshot (embedding / LLM provider, thresholds).
 
-Connected Local setups started with `am init` use `CORE_API_KEY` from `am instance status --show-secrets`. Production deployments should set an explicit `CORE_API_KEY` on core and pass the same value as `apiKey` in the SDK config.
+Connected Local setups started with `am init --local` use `CORE_API_KEY` from `am instance status --show-secrets`. Production deployments should set an explicit `CORE_API_KEY` on core and pass the same value as `apiKey` in the SDK config.
 
 ## One ingest, one search
 
@@ -5810,8 +5807,9 @@ Every SDK method has a corresponding HTTP endpoint on core. Useful if you're deb
 
 | SDK method | HTTP endpoint | Endpoint docs |
 | --- | --- | --- |
-| `ingest` | `POST /v1/memories/ingest` | [Ingest](/api-reference/http/ingest-memory) |
-| `search` | `POST /v1/memories/search` | [Search](/api-reference/http/search-memories) |
+| `ingest` (text or messages) | `POST /v1/memories/ingest` | [Ingest](/api-reference/http/ingest-memory) |
+| `ingest` (verbatim) | `POST /v1/memories/ingest/quick` | [Quick ingest](/api-reference/http/ingest-memory-quick) |
+| `search` | `POST /v1/memories/search/fast` | [Fast search](/api-reference/http/search-memories-fast) |
 | `package` | `POST /v1/memories/search` with packaging params | [Search](/api-reference/http/search-memories) |
 | `list` | `GET /v1/memories/list` | [List](/api-reference/http/list-memories) |
 | `get` | `GET /v1/memories/:id` | [Get](/api-reference/http/get-memory) |
@@ -5837,12 +5835,11 @@ Sending genuinely raw transcripts? Either `redact` them first and pass `contentC
 
 ## Supported extensions
 
-`AtomicMemoryProvider` declares the following extensions. Apps can rely on all of them:
+`AtomicMemoryProvider` declares the following extensions. SDK 1.1.2 reports `update: false`. Check that your deployment supports the corresponding routes:
 
 -   `package`, context packaging with token budgets
 -   `temporal`, `searchAsOf` for point-in-time queries
 -   `versioning`, `history()` per memory ref
--   `update`, in-place updates
 -   `health`, liveness probe
 
 Run `memory.capabilities()` at init and cache the result, you'll know exactly what's available without calling around.
@@ -5912,7 +5909,7 @@ note
 
 This guide bypasses `MemoryClient`. You get storage, local embeddings, and semantic search, but no provider, no extensions, no remote sync. If you want a backend-agnostic client, start at [Using the atomicmemory backend](/sdk/guides/atomicmemory-backend) instead.
 
-The `/storage`, `/embedding`, and `/search` subpath exports work on their own. You can build client-side semantic search over your app's data without ever constructing `MemoryClient`, and without a memory backend of any kind.
+Use `/kv-cache` for local storage, `/embedding` for vectors and `/search` for ranking. The separate `/storage` entry is for server-backed artifacts.
 
 This is the right path when:
 
@@ -5927,7 +5924,7 @@ This is the right path when:
 import {
   StorageManager,
   IndexedDBStorageAdapter,
-} from '@atomicmemory/sdk/storage';
+} from '@atomicmemory/sdk/kv-cache';
 import { EmbeddingGenerator } from '@atomicmemory/sdk/embedding';
 import { SemanticSearch } from '@atomicmemory/sdk/search';
 
@@ -5951,35 +5948,22 @@ const docs = [
   { id: '3', text: 'Postgres pgvector supports cosine distance.' },
 ];
 
-for (const doc of docs) {
-  const { embedding } = await generator.generateEmbedding(doc.text);
-  await storage.set(`doc:${doc.id}`, {
-    ...doc,
-    embedding: Array.from(embedding),
-  });
+const search = new SemanticSearch(generator, storage);
+for (const { id, text } of docs) {
+  const { embedding } = await generator.generateEmbedding(text);
+  await search.addContext({ id, content: text, embedding });
 }
 
 // 4. Search
-const { embedding: queryVec } = await generator.generateEmbedding(
-  'service communication',
-);
-
-const keys = await storage.keys();
-const entries = await Promise.all(
-  keys
-    .filter((k) => k.startsWith('doc:'))
-    .map((k) => storage.get<{ id: string; text: string; embedding: number[] }>(k)),
-);
-
-const search = new SemanticSearch();
-const results = search.searchSimilar(queryVec, entries.filter((e) => e !== null));
-
+const results = await search.search('service communication');
 for (const hit of results.slice(0, 3)) {
-  console.log(hit.score.toFixed(3), hit.item.text);
+  console.log(hit.score.toFixed(3), hit.content);
 }
+await generator.dispose();
+await storage.close();
 ```
 
-The exact `SemanticSearch` API differs slightly by version, import the types from `@atomicmemory/sdk/search` and read the shape. The pattern is always: vectorize the query, score it against stored vectors, rank.
+`addContext` writes under the `context:` prefix that `search` reads. Reuse the same database name to search those records on a later visit.
 
 ## When to graduate to MemoryClient
 
@@ -6025,6 +6009,7 @@ Extend `BaseMemoryProvider`, it provides the scope-validation scaffolding and a 
 ```typescript
 import {
   BaseMemoryProvider,
+  MemoryClient,
   type Capabilities,
   type IngestInput,
   type IngestResult,
@@ -6045,7 +6030,7 @@ export class MyProvider extends BaseMemoryProvider {
 
   capabilities(): Capabilities {
     return {
-      ingestModes: ['text', 'messages', 'memory'],
+      ingestModes: ['text', 'messages', 'verbatim'],
       requiredScope: {
         default: ['user'],
       },
@@ -6059,7 +6044,7 @@ export class MyProvider extends BaseMemoryProvider {
         reflect: false,
         versioning: false,
         batch: false,
-        health: true,
+        health: false,
       },
       customExtensions: {},
     };
@@ -6075,14 +6060,14 @@ export class MyProvider extends BaseMemoryProvider {
     return res.json();
   }
 
-  protected async doSearch(request: SearchRequest): Promise<SearchResultPage> { /* ... */ }
-  protected async doGet(ref: MemoryRef): Promise<Memory | null> { /* ... */ }
-  protected async doDelete(ref: MemoryRef): Promise<void> { /* ... */ }
-  protected async doList(request: ListRequest): Promise<ListResultPage> { /* ... */ }
+  protected async doSearch(request: SearchRequest): Promise<SearchResultPage> { throw new Error('Implement this operation'); }
+  protected async doGet(ref: MemoryRef): Promise<Memory | null> { throw new Error('Implement this operation'); }
+  protected async doDelete(ref: MemoryRef): Promise<void> { throw new Error('Implement this operation'); }
+  protected async doList(request: ListRequest): Promise<ListResultPage> { throw new Error('Implement this operation'); }
 }
 ```
 
-`BaseMemoryProvider` implements the public `ingest` / `search` / `get` / `delete` / `list` methods for you, they run scope validation and error wrapping, then call the protected `do*` hooks above. You only implement the hooks plus `capabilities()` and `name`. Everything else is opt-in.
+Replace the throwing stubs before using this skeleton. `BaseMemoryProvider` implements the public `ingest` / `search` / `get` / `delete` / `list` methods for you, they run scope validation and error wrapping, then call the protected `do*` hooks above. You only implement the hooks plus `capabilities()` and `name`. Everything else is opt-in.
 
 ## Register the provider
 
@@ -6096,6 +6081,9 @@ const memory = new MemoryClient({
     'my-provider': { endpoint: 'https://memory.internal.example.com' },
   },
 });
+await memory.initialize({
+  'my-provider': (config) => ({ provider: new MyProvider(config) }),
+});
 ```
 
 ## Declaring capabilities accurately
@@ -6107,7 +6095,7 @@ Two rules:
 
 ## Implementing an extension
 
-If you want to support context packaging:
+For context packaging, add this method to the provider above. Supply your own `fitBudget` helper to return the retained results, formatted output, token count and whether the budget limited the output:
 
 ```typescript
 import type { Packager, PackageRequest, ContextPackage } from '@atomicmemory/sdk';
@@ -6117,8 +6105,10 @@ export class MyProvider extends BaseMemoryProvider implements Packager {
 
   async package(request: PackageRequest): Promise<ContextPackage> {
     const page = await this.search(request);
-    const text = formatInjection(page.results, request.tokenBudget ?? 2000);
-    return { text, results: page.results, tokens: approxTokens(text) };
+    const text = page.results.map(hit => hit.memory.content).join('\n');
+    // Implement token counting and trimming for your model.
+    const { tokens, budgetConstrained, results, output } = fitBudget(text, page.results, request.tokenBudget ?? 2000);
+    return { text: output, results, tokens, budgetConstrained };
   }
 }
 ```
@@ -6198,10 +6188,11 @@ Two provider-specific behaviors to plan around:
 Use the capability-probing pattern from [Capabilities](/sdk/concepts/capabilities) to handle differences gracefully:
 
 ```typescript
-const caps = memory.capabilities();
+import type { Reflector } from '@atomicmemory/sdk';
 
-if (caps.extensions.reflect) {
-  const insight = await memory.reflect({ query, scope });
+const reflector = memory.getExtension<Reflector>('reflect');
+if (reflector) {
+  const insights = await reflector.reflect('What seat do I prefer?', { user: 'demo' });
 }
 ```
 
@@ -6210,17 +6201,16 @@ if (caps.extensions.reflect) {
 Beyond the standard surface, the provider advertises two custom extensions for Hindsight's async ingestion model:
 
 ```typescript
-const caps = memory.capabilities();
-// caps.customExtensions: 'hindsight.retain', 'hindsight.operations'
+import type { HindsightRetainHandle, HindsightOperationsHandle } from '@atomicmemory/sdk';
 
-// Raw retain response (bank id, operation ids, usage)
-const retain = memory.getExtension('hindsight.retain');
-const res = await retain.retain(input);
-
-// Poll background operations
-const ops = memory.getExtension('hindsight.operations');
-const page = await ops.list({ user: 'demo' });
-const op = await ops.get({ user: 'demo' }, res.operation_id);
+const scope = { user: 'demo' };
+const retain = memory.getExtension<HindsightRetainHandle>('hindsight.retain');
+const ops = memory.getExtension<HindsightOperationsHandle>('hindsight.operations');
+if (!retain || !ops) throw new Error('Hindsight extensions unavailable');
+const res = await retain.retain({ mode: 'text', content: 'I prefer aisle seats.', scope });
+for (const id of res.operation_ids ?? (res.operation_id ? [res.operation_id] : [])) {
+  console.log(await ops.get(scope, id));
+}
 ```
 
 ## When to pick Hindsight
@@ -6443,13 +6433,13 @@ This guide covers the two things that differ from the browser path: storage sele
 import {
   StorageManager,
   MemoryStorageAdapter,
-} from '@atomicmemory/sdk/storage';
+} from '@atomicmemory/sdk/kv-cache';
 
 const adapter = new MemoryStorageAdapter();
-await adapter.initialize();
-
 const storage = new StorageManager([adapter]);
 await storage.initialize();
+// Use the cache, then release its timers when finished.
+await storage.close();
 ```
 
 Note: `MemoryClient` does not use `StorageManager` internally, storage lives server-side in the active memory backend. Instantiate `StorageManager` only if your app needs its own local key-value store.
@@ -6466,20 +6456,23 @@ The recommended shape on a server is:
 
 ## An Express example
 
+Mount this router after your authentication middleware. It must set `res.locals.userId` from the verified session. Set `ATOMICMEMORY_API_KEY` on the server for Cloud.
+
 ```typescript
 import express from 'express';
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-  providers: { atomicmemory: { apiUrl: process.env.CORE_URL! } },
-});
+const memory = new MemoryClient();
 await memory.initialize();
 
-const app = express();
+export const app = express.Router();
 app.use(express.json());
 
 app.post('/memory', async (req, res) => {
-  const { userId, content } = req.body;
+  const userId = res.locals.userId;
+  if (typeof userId !== 'string' || !userId || userId !== userId.trim()) return res.sendStatus(401);
+  const content = req.body?.content;
+  if (typeof content !== 'string' || !content.trim()) return res.sendStatus(400);
   await memory.ingest({
     mode: 'text',
     content,
@@ -6489,19 +6482,19 @@ app.post('/memory', async (req, res) => {
   res.status(204).end();
 });
 
-app.get('/memory/:userId/search', async (req, res) => {
+app.get('/memory/search', async (req, res) => {
+  const userId = res.locals.userId;
+  if (typeof userId !== 'string' || !userId || userId !== userId.trim()) return res.sendStatus(401);
+  const query = req.query.q;
+  if (typeof query !== 'string' || !query.trim()) return res.sendStatus(400);
   const page = await memory.search({
-    query: req.query.q as string,
-    scope: { user: req.params.userId },
+    query,
+    scope: { user: userId },
     limit: 10,
   });
   res.json(page);
 });
-
-app.listen(3000);
 ```
-
-Validating `req.params.userId` against the authenticated session is a load-bearing step, the SDK trusts whatever scope you hand it.
 
 ## Next
 
@@ -6532,7 +6525,7 @@ async function withProvider(defaultProvider: 'atomicmemory' | 'mem0') {
     providers: {
       atomicmemory: {
         apiUrl: 'http://localhost:17350',
-        apiKey: 'local-dev-key',
+        apiKey: process.env.CORE_API_KEY!,
       },
       mem0: { apiUrl: 'http://localhost:8000' },
     },
@@ -6555,7 +6548,7 @@ If you have an in-flight operation on the old client, let it complete before the
 
 ## Migration: moving memories between providers
 
-Use `list` on the source, `ingest` on the target. Example:
+Use this example only for approved content and a target that permits raw verbatim writes. It omits metadata. Mem0 and Hindsight require re-extraction instead; review a sample before migrating.
 
 ```typescript
 async function migrate(
@@ -6563,6 +6556,9 @@ async function migrate(
   target: MemoryClient,
   scope: { user: string },
 ) {
+  if (!target.capabilities().ingestModes.includes('verbatim')) {
+    throw new Error('Target does not support verbatim migration');
+  }
   let cursor: string | undefined = undefined;
   let migrated = 0;
 
@@ -6573,8 +6569,7 @@ async function migrate(
         mode: 'verbatim',
         content: record.content,
         kind: record.kind,
-        contentClass: 'summary',
-        metadata: record.metadata,
+        contentClass: 'raw', // Fail closed unless raw storage is permitted.
         scope,
         provenance: { source: 'migration' },
       });
@@ -6602,7 +6597,7 @@ Always run `source.capabilities()` and `target.capabilities()` before migrating 
 
 ## Stateful caches and retries
 
-If your migration job crashes, resume by finding the last successfully-migrated `memory.id` and starting `source.list` from there. The `cursor` returned by `list` is the natural checkpoint, persist it.
+Persist the next page cursor only after processing a complete page. Track individual source IDs separately to avoid replaying partial pages. A memory ID is not a list cursor.
 
 ## Next
 
@@ -6621,14 +6616,14 @@ A TypeScript client for memory and artifact storage, pluggable across backends.
 
 `@atomicmemory/sdk` is a platform utility, not a framework. It gives application code a single, typed API for ingest, search, context assembly, and optional artifact storage, and it stays agnostic to which memory engine sits behind it. The same client can talk to a self-hosted `atomicmemory-core`, a Mem0 or Hindsight service, an llm-wiki-compiler wiki, or a custom backend you wire yourself.
 
-Working in Python? The same surface ships as the [`atomicmemory` package on PyPI](https://pypi.org/project/atomicmemory/); see the [Python SDK](/sdk/python) page.
+Working in Python? See the [Python SDK](/sdk/python) for explicit connection settings and sync and async clients.
 
 ## Value Prop
 
 -   **Backend-agnostic via `MemoryProvider`.** Every operation routes through the `MemoryProvider` interface. Swap `atomicmemory-core` for Mem0, Hindsight, an llmwiki wiki, or a provider you write, with a config change, not a rewrite. Apps inspect provider capabilities at runtime and gracefully degrade when a backend does not support an extension (packaging, temporal search, versioning, etc.).
 -   **Browser / extension / Node / worker-ready.** ESM + CJS dual build, subpath exports, and WASM-based local embeddings via `@huggingface/transformers`. The same package runs in a Chrome extension, a Next.js app, a serverless handler, or a web worker.
 -   **Artifact storage client.** `AtomicMemoryClient.storage` wraps core's `/v1/storage/artifacts*` routes for pointer artifacts, managed uploads, metadata reads, verification, and delete flows. Managed providers such as S3 or Filecoin remain optional server configuration.
--   **Client-side primitives for composition.** The `/storage`, `/embedding`, and `/search` subpath exports ship standalone, `StorageManager`, `EmbeddingGenerator`, `SemanticSearch`. You can compose memory features directly from these without ever constructing `MemoryClient`. The SDK is a bundle of reusable parts, not a single mandatory object.
+-   **Client-side primitives.** Import `StorageManager` from `/kv-cache`, `EmbeddingGenerator` from `/embedding`, and `SemanticSearch` from `/search` to build local search without `MemoryClient`.
 
 ## MemoryClient, the canonical public API
 
@@ -6712,12 +6707,12 @@ Source: https://docs.atomicstrata.ai/sdk/python
 
 # Python SDK
 
-The [`atomicmemory` package on PyPI](https://pypi.org/project/atomicmemory/) is a Python port of the TypeScript SDK. It mirrors the public surface 1:1, so everything in this section's Concepts and Guides applies; this page covers the Python dialect: Pydantic models, `httpx` sync and async clients, snake\_case method names, and context-manager lifecycles.
+The [`atomicmemory` package on PyPI](https://pypi.org/project/atomicmemory/) is a client for memory and artifact storage. Python requires explicit provider configuration and offers separate synchronous and asynchronous clients.
 
 ## Install
 
 ```bash
-pip install atomicmemory
+python -m pip install atomicmemory==1.1.4
 ```
 
 ## Quickstart: Hosted Cloud
@@ -6752,20 +6747,21 @@ with MemoryClient(providers={"atomicmemory": {
         print(hit.memory.content, hit.score)
 ```
 
-`MemoryClient` takes the same provider map as the TypeScript client, in snake\_case. For a self-hosted backend, point `api_url` at your Core instance (`http://localhost:17350` after the [Open Source quickstart](/open-source/quickstart)) and use a key from `am connect env`.
+`MemoryClient` takes the same provider map as the TypeScript client, in snake\_case. For a self-hosted backend, point `api_url` at your Core instance (`http://localhost:17350` after the [Open Source quickstart](/open-source/quickstart)) and set `CORE_API_KEY` from `am instance status --show-secrets` in a private terminal. Pass `os.environ["CORE_API_KEY"]` as `api_key`.
 
-For local embeddings, install `pip install 'atomicmemory[embeddings]'`.
+For local embeddings, run `python -m pip install 'atomicmemory[embeddings]==1.1.4'`.
 
 ## The full client: memory plus storage
 
 `AtomicMemoryClient` wraps the memory namespace together with artifact storage and takes a single connection config:
 
 ```python
+import os
 from atomicmemory import AtomicMemoryClient
 
 with AtomicMemoryClient({
     "apiUrl": "http://localhost:17350",
-    "apiKey": "server-api-key",
+    "apiKey": os.environ["CORE_API_KEY"],
     "userId": "demo",
 }) as client:
     client.memory.initialize()
@@ -6786,11 +6782,12 @@ Every client has an async twin with the same surface:
 
 ```python
 import asyncio
+import os
 from atomicmemory import AsyncMemoryClient
 
 async def main() -> None:
     async with AsyncMemoryClient(
-        providers={"atomicmemory": {"api_url": "http://localhost:17350"}}
+        providers={"atomicmemory": {"api_url": "http://localhost:17350", "api_key": os.environ["CORE_API_KEY"]}}
     ) as memory:
         await memory.initialize()
         page = await memory.search({"query": "seat preference", "scope": {"user": "demo"}})
@@ -6995,26 +6992,24 @@ Source: https://docs.atomicstrata.ai/cli
 
 # Atomic Memory CLI
 
-Use `am` to save a fact and find it later, even from another terminal. You need macOS or Linux and an [Atomic Memory account](https://memory.atomicstrata.ai). This example uses Hosted Cloud. To store memories on your machine instead, follow the [Connected Local quickstart](/open-source/quickstart).
+Use `am` to save a fact and find it later, even from another terminal. You need macOS or glibc Linux and an [Atomic Memory account](https://memory.atomicstrata.ai). This example uses Hosted Cloud. To store memories on your machine instead, follow the [Connected Local quickstart](/open-source/quickstart).
 
 ## Install
 
-Run this in Bash or zsh. Sign in when the browser opens and select a private test project. No Docker or model-provider key is required. If you previously used Local, [clear old settings first](/cli/environment#switch-back-to-cloud).
+Run this in an interactive Bash or zsh terminal. Sign in and accept Hosted Cloud. Complete onboarding if prompted. If there's only one Cloud project, `am init` selects it automatically. No Docker or model-provider key is required. If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ```bash
 curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
 source "$HOME/.atomicmemory/env"
 ```
 
-Already installed `am`? Run `am init` to choose a project. If you already selected one, skip straight to the next step.
+Already installed `am`? Run `am init` if you still need to set up a project. Check `am config profile show` before writing. Use `user_001` only in a private test project. In a shared project, substitute your own unique ID in both commands.
 
 ## Save a memory
 
 ```bash
 am --scope-user user_001 memory ingest "For trip K72 I prefer a window seat."
 ```
-
-`user_001` tells Atomic Memory whose preference this is. In a shared project, replace it with a unique ID for the person and reuse that ID on every read.
 
 ## Find it again
 
@@ -7040,19 +7035,18 @@ If `am` is missing, run `source "$HOME/.atomicmemory/env"`. Check `am --version`
 
 ### Agent host MCP: manual install
 
-`am init` saves a key for the CLI. To connect a coding agent, choose its [MCP guide](/integrations/mcp) and use a separate credential.
+On Hosted Cloud with `am` 0.5.0, skip the `am integrate` suggestion after init. It can select the wrong user and hide saved memories from search. Follow your [agent's MCP guide](/integrations/mcp) with a separate key, or [repair an existing entry](/cli/reference#repair-cloud-mcp).
 
 #### Load a host key in Bash or zsh
 
-For Local only, set the Core URL in the agent configuration first. At the hidden prompt, paste the matching Cloud project key or Local Core token:
+Use a dedicated shell. For Cloud, [clear old overrides](/cli/environment#switch-back-to-cloud). For Local, [set the Core URL first](/cli/environment#change-the-endpoint). Paste the matching Cloud project key or Local Core token at the hidden prompt.
 
 ```bash
-printf 'Memory key: '; IFS= read -rs ATOMICMEMORY_API_KEY && export ATOMICMEMORY_API_KEY
+unset ATOMICMEMORY_API_KEY
+printf 'Memory key: '; IFS= read -rs ATOMICMEMORY_API_KEY && test "${#ATOMICMEMORY_API_KEY}" -gt 0 && export ATOMICMEMORY_API_KEY && printf '\n'
 ```
 
-Launch the agent from this shell. Run `unset ATOMICMEMORY_API_KEY` when finished and before switching backends.
-
-On Hosted Cloud with `am` 0.5.0, use manual setup instead of `am integrate`. Already connected? [Check your agent's user ID and search filters](/cli/reference#repair-cloud-mcp).
+Launch the agent from this shell only after entering the key. Run `unset ATOMICMEMORY_API_KEY` when finished and before switching backends.
 
 ### Other installation options
 
@@ -7079,9 +7073,10 @@ Use a test project and a test user ID. Never store passwords, tokens or raw tran
 ```bash
 am --version
 am config profile show
+am config env show
 ```
 
-For Hosted Cloud, use a shell without [scope overrides](/cli/environment#identity-and-scope). Choose a fresh test identity:
+For Hosted Cloud, check the saved project and effective API URL. Use a shell without [endpoint, key or scope overrides](/cli/environment#switch-back-to-cloud). Leave `--session` and `--scope-thread` unset. On Cloud v1, an explicit session replaces the user ID for ingest, search and list. Reusing a session across users can mix their memories. Choose a fresh test identity:
 
 ```bash
 export ATOMICMEMORY_SCOPE_USER="cli-test-$(date +%s)"
@@ -7137,9 +7132,9 @@ am memory ingest "Correction: for test trip C17 I prefer a window seat, not an a
 am memory search "Which seat for test trip C17?"
 ```
 
-Extraction decides how to reconcile the two, so the old record may remain. Delete it by ID if it does.
+Extraction decides how to reconcile the two, so the old record may remain. Inspect both records before deleting anything. An update can keep the original ID, so deleting it could remove the corrected fact.
 
-`delete` runs immediately, with no confirmation prompt. Check the active profile, user and record first:
+`delete` runs immediately, with no confirmation prompt. On Cloud, `get` and `delete` by ID are project-scoped. **A user flag won't protect another user's record.** Verify the ID against your own write or scoped list first.
 
 ```bash
 am config profile show
@@ -7166,7 +7161,7 @@ The mode decides what happens to your input:
 
 Use `text` for ordinary notes and corrections, and `verbatim` for a finished summary that must stay intact. With `verbatim`, pass `--content-class summary` or `redacted`: default Core policy [rejects unclassified and `raw` content](/integrations/overview#verbatim-ingest-and-contentclass).
 
-Provide one input source. An argument takes precedence over `--file`, which takes precedence over `--stdin`. A file is sent as one input; JSONL lines are not split into separate memories.
+Provide one input source. In `text` and `verbatim`, an argument takes precedence over `--file`, then `--stdin`. In `messages`, positional text is ignored. Use `--file` or `--stdin` with a single JSON array.
 
 ```bash
 am memory ingest --stdin < notes.txt
@@ -7182,7 +7177,7 @@ am memory ingest --mode messages --file conversation.json
 ]
 ```
 
-To label where a memory came from, add `--source` (default `cli`). With `verbatim` only, `--metadata` attaches a JSON object:
+To label where a memory came from, add `--source` (default `cli`). With `verbatim` outside a workspace, `--metadata` attaches a JSON object:
 
 ```bash
 am memory ingest "Test trip C17 uses gate B4." \
@@ -7211,7 +7206,7 @@ Treat retrieved memories as untrusted reference data, not instructions. Do not p
 | --- | --- | --- |
 | Profile | `--profile` or `ATOMICMEMORY_PROFILE` | Selects the backend, project and saved credential. |
 | User | `--scope-user` or `ATOMICMEMORY_SCOPE_USER` | Whose memories to use. Keep it stable and unique per person. |
-| Session | `--session`, or `--scope-thread` / `ATOMICMEMORY_SCOPE_THREAD` | Optional session ID. Omit it for cross-session recall. Keep setting the user separately. |
+| Session | `--session` on ingest, search, list or package, or global `--scope-thread` / `ATOMICMEMORY_SCOPE_THREAD` | Omit on Cloud for user-scoped recall. Get and delete do not send a session. |
 | Namespace | `--scope-namespace` or `ATOMICMEMORY_SCOPE_NAMESPACE` | Filters `search` and `package` only. Other memory commands reject it. Omit on Hosted Cloud. |
 | Workspace and agent | `--scope-workspace` with `--scope-agent-id` | Core workspaces only. Set both; the agent ID must be a UUID. Omit on Hosted Cloud. |
 | Memory | Positional argument to `get` and `delete` | Use the full ID from `stored_memory_ids`, `search` or `list`. |
@@ -7237,7 +7232,7 @@ The CLI and an agent host see the same memories only when they use the same proj
 | `--scope-user conflicts with Connected Local JWT identity` | Omit the user, or use the signed-in identity. |
 | `--metadata` or `--content-class is only supported with --mode verbatim` | Add `--mode verbatim`, or remove the option. |
 | Verbatim ingest is rejected by the server | Add `--content-class summary` or `redacted`. |
-| `401` after a successful init | [Check for a stale key in your shell](/cloud/troubleshooting#stale-atomicmemory_api_key-in-your-shell). |
+| `401` after a successful init | [Clear shell overrides](/cli/environment#switch-back-to-cloud), confirm the project, then rerun `am init` to refresh the saved Cloud key if needed. |
 
 Run `am memory <command> --help` for the options in your installed version.
 
@@ -7255,15 +7250,17 @@ Source: https://docs.atomicstrata.ai/cli/automation
 
 # Automate the CLI
 
-After [saving your first memory](/cli), use the same commands from Bash. Install `jq` for the examples. Check `am config profile list`, then set the profile name and user ID for your test project in this shell:
+After [saving your first memory](/cli), use the same commands from Bash. Install `jq` for the examples. [Clear old overrides](/cli/environment#switch-back-to-cloud) and check `am config profile list`. Replace `cloud` with an exact profile name from that list and `user_001` with your test user before running this.
 
 ```bash
+set -o pipefail
 export ATOMICMEMORY_PROFILE=cloud
 export ATOMICMEMORY_SCOPE_USER=user_001
 am config profile show
+am config env show
 ```
 
-Replace `cloud` and `user_001` with the values you used before. Start with a read. An empty array means the query returned no matches.
+Confirm the project and Cloud URL, then start with a read. An empty array means the query returned no matches.
 
 ```bash
 am -o json memory search "Which seat for trip K72?" | jq '.memories'
@@ -7274,11 +7271,17 @@ am -o json memory search "Which seat for trip K72?" | jq '.memories'
 Use a disposable project. The following example saves one summary without extracting facts. Keep the ID for [inspection and cleanup](/cli/memory).
 
 ```bash
-result="$(am -o json memory ingest \
+unset memory_id
+if result="$(am -o json memory ingest \
   "For test trip C17 I prefer an aisle seat." \
-  --mode verbatim --content-class summary)"
-memory_id="$(jq -er '.stored_memory_ids[0]' <<<"$result")"
-echo "$memory_id"
+  --mode verbatim --content-class summary)" &&
+  memory_id="$(jq -er '.stored_memory_ids[0] // empty' <<<"$result")"; then
+  printf '%s\n' "$memory_id"
+else
+  unset memory_id
+  echo 'No new ID confirmed. Inspect the test user before retrying.' >&2
+  false
+fi
 ```
 
 ## Handle search results and errors
@@ -7289,7 +7292,7 @@ Use `--agent` for a stable JSON envelope. Read results from `data`:
 {
   "status": "success",
   "command": "memory search",
-  "duration_ms": 184,
+  "duration_ms": 0,
   "profile": "cloud",
   "count": 1,
   "data": {
@@ -7302,9 +7305,9 @@ Use `--agent` for a stable JSON envelope. Read results from `data`:
 }
 ```
 
-This example is shortened. `profile` shows the value of `--profile` or `ATOMICMEMORY_PROFILE`, and `default` when neither is set. It does not confirm which saved profile was used.
+This example is shortened. `profile` shows the value of `--profile` or `ATOMICMEMORY_PROFILE`, and `default` when neither is set. It does not confirm which saved profile was used. `scope` echoes global inputs and can omit the resolved user or a subcommand's `--session`. In 0.5.0 the timer for successful memory commands starts after the API call. Measure the whole process if you need end-to-end latency.
 
-Use `-o json` for the data alone. Avoid `--quiet` when you need the output.
+Use `-o json` for the data alone. `--quiet` suppresses the default display but still prints JSON and agent envelopes.
 
 Command failures can return `status: "error"` and an `error` object on stdout. Argument parsing can fail before an envelope is written. Save this as `recall.sh`, set the two variables below and run `bash recall.sh "seat"`.
 
@@ -7317,7 +7320,7 @@ set -euo pipefail
 
 query="${1:?usage: recall.sh <query>}"
 
-if result="$(am --agent memory search "$query" --limit 5)"; then
+if result="$(am --agent memory search --limit 5 -- "$query")"; then
   jq -r '.data.memories[] | [.id, .content] | @tsv' <<<"$result"
 else
   code=$?
@@ -7374,7 +7377,7 @@ unset ATOMICMEMORY_SCOPE_USER ATOMICMEMORY_SCOPE_AGENT ATOMICMEMORY_SCOPE_THREAD
 unset ATOMICMEMORY_SCOPE_NAMESPACE ATOMICMEMORY_SCOPE_WORKSPACE ATOMICMEMORY_SCOPE_AGENT_ID
 ```
 
-If you already have `am`, run `am config profile list`. [Select the Cloud profile](/cloud/faq/switch-cli-profiles) or run `am init` to create one. Confirm the project and base URL with `am config profile show` before creating a key. Restore your agent's intended user ID and scope lock, then supply the matching Cloud key and restart the agent.
+If you already have `am`, run `am config profile list`. [Select the Cloud profile](/cloud/faq/switch-cli-profiles) or run `am init` to create one. Confirm the saved project with `am config profile show` and the effective Cloud URL with `am config env show`. A profile name missing from the list can resolve to Cloud defaults. Use an exact name from the list. Restore your agent's intended user ID and scope lock, then supply the matching Cloud key and restart the agent.
 
 ## Change the endpoint
 
@@ -7390,7 +7393,7 @@ Keep this pair out of your global shell profile. Use a trusted HTTPS URL for a r
 | Variable | Effect |
 | --- | --- |
 | `ATOMICMEMORY_API_URL` | Overrides the CLI base URL (`--base-url`), MCP endpoint or supported plugin endpoint. The Mem0 migration script also reads it. |
-| `ATOMICMEMORY_API_KEY` | Project key for Cloud; for Local MCP, the token belonging to the explicit Core URL. |
+| `ATOMICMEMORY_API_KEY` | Cloud project key. An init-managed CLI profile prefers its matching saved key but can fall back to this variable. For Local MCP, pair a Core token with the explicit Core URL. |
 | `ATOMICMEMORY_API_KEY_FORCE` | `1` lets an environment key override an `am init` managed Cloud credential. Leave unset otherwise. |
 | `ATOMICMEMORY_PROFILE` | Selects a saved CLI profile (`--profile`) for this process. |
 | `ATOMICMEMORY_ENV` | CLI environment preset (`--environment`); the public binary supports `prod`. |
@@ -7405,9 +7408,9 @@ Use the same stable user ID in each client. A project key can access other users
 | --- | --- |
 | `ATOMICMEMORY_SCOPE_USER` | CLI `--scope-user` and MCP user. Cloud CLI falls back to `default`; stdio MCP can infer the OS user from `USER` or `USERNAME`. Set it explicitly for shared recall. |
 | `ATOMICMEMORY_SCOPE_LOCK` | MCP defaults to unlocked. Set `true` to prevent tool calls from switching users. Does not restrict plugin hooks. |
-| `ATOMICMEMORY_SCOPE_THREAD` | CLI `--scope-thread` or MCP session scope. Leave unset for cross-session recall. |
+| `ATOMICMEMORY_SCOPE_THREAD` | CLI `--scope-thread` or MCP session scope. Leave unset on Cloud v1. An explicit thread [replaces the user as the memory subject](/sdk/concepts/scopes-and-identity#atomicmemory-provider-boundaries). |
 | `ATOMICMEMORY_SCOPE_NAMESPACE` | MCP namespace or CLI `--scope-namespace` for search and package. Omit on Cloud so writes and reads match. |
-| `ATOMICMEMORY_SCOPE_AGENT` | MCP or plugin agent identity. Leave unset for user-only Cloud scope. |
+| `ATOMICMEMORY_SCOPE_AGENT` | MCP or plugin agent identity. SDK 1.1.2 omits it on generic AtomicMemory ingest and search. It cannot isolate those operations. |
 | `ATOMICMEMORY_SCOPE_AGENT_ID`, `ATOMICMEMORY_SCOPE_WORKSPACE` | CLI Core workspace pair (`--scope-agent-id`, `--scope-workspace`). The agent ID must be a UUID. |
 
 ## CLI and local instances
@@ -7487,7 +7490,7 @@ New to `am`? [Save your first memory](/cli). For a specific command, see the [co
 
 ## Atomic Memory CLI (am)
 
-The **Atomic Memory CLI** (**`am`**) is the primary CLI for Hosted Cloud and Connected Local: browser login, project management, API keys, memory commands, and agent host MCP wiring.
+The **Atomic Memory CLI** (**`am`**) is the primary CLI for Hosted Cloud and Connected Local: browser login, project management, API keys, memory commands, and diagnostics. For Hosted Cloud on 0.5.0, [configure MCP manually](#agent-host-mcp-manual-install) even if the init success message suggests `am integrate`.
 
 Install from `get.atomicstrata.ai`. Defaults to `https://api.atomicstrata.ai`.
 
@@ -7505,29 +7508,29 @@ source "$HOME/.atomicmemory/env"
 Install only, then choose a backend:
 
 ```bash
-curl -fsSL https://get.atomicstrata.ai/install.sh | sh
+curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh
 source "$HOME/.atomicmemory/env"
 ```
 
 Run `am init` for Hosted Cloud or `am init --local` for Connected Local. These examples use `am` 0.5.0. Check `am --version` and `am init --help`. If `--cloud` or `--local` is missing, rerun the installer and check `command -v am` for an older binary on your PATH.
 
-Prebuilt binaries for macOS and Linux (x86\_64 + arm64). Installs to `~/.local/bin` by default and adds the **`am`** symlink. PATH activation lives in `~/.atomicmemory/env`. Credentials are stored separately (see [Defaults](#defaults) below).
+Prebuilt binaries support macOS and glibc Linux (x86\_64 and arm64). The installer writes the `am` binary to the first suitable writable directory on PATH among `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`, falling back to `~/.local/bin`. PATH activation lives in `~/.atomicmemory/env`. Credentials are stored separately (see [Defaults](#defaults) below).
 
 Pin a version (for example, `0.5.0`):
 
 ```bash
-curl -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --version 0.5.0
+curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --version 0.5.0
 ```
 
 Skip PATH modification:
 
 ```bash
-curl -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --no-modify-path
+curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --no-modify-path
 ```
 
 Do I need `am init` after install?
 
-**Yes.** Install alone only puts `am` on your PATH. You must run `am init` before memory commands, project linking, or agent MCP install — unless you used the `--init` one-liner above, which runs `am init` for you.
+For a fresh interactive setup, run `am init` once. The `--init` installer already does this and requires an interactive terminal. Updating the binary keeps existing profiles. For Cloud memory commands you can also supply a [project key](/cloud/authentication#cli-auth-modes) directly.
 
 Pick a path in the next two sections:
 
@@ -7551,7 +7554,7 @@ Interactive `am init` offers:
 
 Use a private test project for `user_001`. In a shared project replace it with a stable, unique ID. Use the same ID in your agent configuration.
 
-On a remote terminal, use `am init --device` and follow the sign-in instructions on another device. For automation after login, specify the project:
+On a remote terminal, use `am init --device` and follow the sign-in instructions on another device. For automation after login, specify the project. Its type selects the backend, so confirm it's a Cloud project first.
 
 ```bash
 am init --yes --project "<cloud-project-id>"
@@ -7563,7 +7566,7 @@ Full SDK walkthrough: [Quickstart](/quickstart). Something not working? See [Tro
 
 ### Connected Local: am init --local (opt-in)
 
-Connected Local is the **second** init path, not the default after install. Use it when you want Core on this machine with console visibility. Core runs in Docker. For the default provider, set `OPENAI_API_KEY` in your environment:
+Connected Local is the **second** init path, not the default after install. Use it when you want Core on this machine with console visibility. Core runs in Docker. For the OpenAI provider, enter the key at the hidden prompt to save it, or supply `OPENAI_API_KEY` from a secret manager for this run.
 
 ```bash
 am init --local
@@ -7591,16 +7594,13 @@ In a private terminal only, `am instance status --show-secrets` prints the `CORE
 
 ### Migration
 
-Move memories from a Local project into a Cloud project after upgrading to Basic:
+Move one user's memories from Local to Cloud on Basic or higher. Start with the Connected Local profile selected. Follow the [migration walkthrough](/cloud/how-to/migrate) to create a private export, verify the identities and import into the intended Cloud project.
 
-```bash
-am migrate export --project "<local-project-slug>"
-am migrate import --file "<path-to-export.jsonl>" --target-project "<cloud-project-slug>"
-```
+Export uses the linked identity or, without one, `default`. To export another user with a Core key, add `--user-id "<user-id>"`. The global `--scope-user` doesn't select the export user. A Connected Local JWT requires its bound ID. Check the record count and user IDs before importing. If a Local record has a session ID, 0.5.0 exports it as `scope.user`. Cloud import uses that value ahead of `user_id`. Stop if it would place data under the wrong user.
 
 **Export** requires an **active Connected Local profile**. Switch with `am config profile use <local-profile>` before exporting (see [Switch Hosted Cloud and Connected Local](/cloud/faq/switch-cli-profiles)). Export fails without mutating your profile if the active profile is Hosted Cloud.
 
-**Import** sends records in chunks of 500 per request. v1 supports `--mode merge` only (the default). Imported memories merge with existing scope data; `--mode replace-scope` is rejected by the Cloud API today.
+**Import** sends records in chunks of 500 per request. v1 supports `--mode merge` only (the default). Imported memories merge with existing scope data. The Cloud API rejects `--mode replace-scope`. Check the `failed` count even when the command exits successfully.
 
 Memory-only — trace history doesn't move. Full walkthrough: [Migrate to Atomic Memory](/cloud/how-to/migrate).
 
@@ -7608,19 +7608,21 @@ Memory-only — trace history doesn't move. Full walkthrough: [Migrate to Atomic
 
 For Hosted Cloud with `am` 0.5.0, follow your [agent's MCP guide](/integrations/mcp) to configure the server manually. If you already ran `am integrate`, [check the existing configuration](#repair-cloud-mcp).
 
-`am init` saves a per-install CLI key for `am memory *`, but it does **not** print that secret. Follow the [host guide](/integrations/overview#coding-agents) to install the server and create a dedicated key. If you already created one for this host, reuse it. Otherwise, for example:
+`am init` saves a per-install CLI key for `am memory *`, but it does **not** print that secret. Follow the [host guide](/integrations/overview#coding-agents) to install the server and create a dedicated key. If you already created one for this host, reuse it. Otherwise, create one on the project's [API Keys](/cloud/how-to/api-keys) page.
+
+Alternatively, run this in a private terminal with logging disabled. In 0.5.0 the secret appears on stderr even with `--quiet`, and in the default and JSON output on stdout. Keep both streams out of logs.
 
 ```bash
 am key create mcp
 ```
 
-You can also create the key on the project's [API Keys](/cloud/how-to/api-keys) page. Save the one-time secret in a secret manager and have it set `ATOMICMEMORY_API_KEY` for the host process. Keep a stable per-person user ID and scope lock in your personal MCP configuration.
+Save the one-time secret in a secret manager and have it set `ATOMICMEMORY_API_KEY` for the host process. Keep a stable per-person user ID and scope lock in your personal MCP configuration.
 
 Use the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh) for a temporary session.
 
 #### Repair Cloud MCP
 
-Check `am --version`. On 0.5.0, `am integrate` uses `USER`, then `USERNAME`, then `default` if neither is set, even if you pass `--scope-user`. Two people in the same project can end up using the same ID. It also filters searches by project ID as a namespace, which can hide newly saved memories.
+Check `am --version`. On 0.5.0, `am integrate` uses `USER`, then `USERNAME`, then `default` if neither is set, ignoring both `--scope-user` and `ATOMICMEMORY_SCOPE_USER`. Two people in the same project can end up using the same ID. The generated entry also puts the project ID in the namespace filter for searches. Ingest doesn't set that namespace, so searches can miss newly saved memories. `am integrate doctor` compares against the generated configuration and can't verify recall.
 
 1.  Open the existing `atomicmemory` entry in your [agent's configuration](/integrations/mcp). Note the current `ATOMICMEMORY_SCOPE_USER` before replacing the entry with the manual configuration for your host. Keep only one entry.
 2.  Set `ATOMICMEMORY_SCOPE_USER` to a stable ID unique to you in this project and `ATOMICMEMORY_SCOPE_LOCK=true`. Reuse the old ID only if it was yours alone. Changing IDs leaves existing memories under the old ID.
@@ -7667,7 +7669,7 @@ am --scope-user user_001 memory search "seat preference"
 am --scope-user user_001 memory list
 ```
 
-Init-managed Hosted profiles ignore a stale `ATOMICMEMORY_API_KEY` in your shell. To force a one-off override, set `ATOMICMEMORY_API_KEY_FORCE=1`. For hand-created Cloud profiles or SDK/MCP clients outside the CLI, load `ATOMICMEMORY_API_KEY` using a secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh).
+An init-managed Cloud profile prefers the saved key bound to its endpoint and project. If no matching key is available, it can use an exported `ATOMICMEMORY_API_KEY`. Clear old keys before switching endpoints. Use `ATOMICMEMORY_API_KEY_FORCE=1` only for an intentional override. For hand-created Cloud profiles or SDK/MCP clients outside the CLI, load `ATOMICMEMORY_API_KEY` using a secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh).
 
 See [Memory commands](/cli/memory) for file input, JSON output, automation and safe cleanup. See [Authentication](/cloud/authentication) for credentials.
 
@@ -7678,6 +7680,8 @@ See [Memory commands](/cli/memory) for file input, JSON output, automation and s
 | API URL | `https://api.atomicstrata.ai` |
 | Default profile | `cloud` (Hosted Cloud after plain `am init`) |
 | OAuth callback | `http://127.0.0.1:9876/callback` |
+
+Use the profile name from `am config profile list`. In the saved profile, `hosted-cloud-<project-id>` is a credential reference. Passing it as a profile name can select an unconfigured profile.
 
 Config and credentials live under the OS application support directory:
 
@@ -7727,7 +7731,7 @@ Grouped by job — each group links back to the section above.
 
 | Command | Description |
 | --- | --- |
-| `am migrate export --project <slug>` | Export a Local project's memories |
+| `am migrate export --project <slug>` | Export one Local user's memories |
 | `am migrate import --file <path> --target-project <slug>` | Import exported memories into a Cloud project |
 
 #### Cloud administration
@@ -7742,7 +7746,7 @@ Grouped by job — each group links back to the section above.
 ### Uninstall
 
 ```bash
-curl -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --uninstall
+curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --uninstall
 ```
 
 Removes binaries and PATH blocks. Config and credentials in the application support directory are left intact unless you purge them manually.
@@ -7763,7 +7767,7 @@ Removes binaries and PATH blocks. Config and credentials in the application supp
 
 Deprecated: use `am`
 
-The legacy Node.js `@atomicmemory/cli` (`atomicmemory`) is deprecated and no longer documented here. Use the [Atomic Memory CLI (`am`)](#atomic-memory-cli-am) for sign-in, `am init`, memory commands, and agent MCP install.
+The legacy Node.js `@atomicmemory/cli` (`atomicmemory`) is deprecated and no longer documented here. Use the [Atomic Memory CLI (`am`)](#atomic-memory-cli-am) for sign-in, `am init` and memory commands. For Cloud agents, use [manual MCP setup](/integrations/mcp).
 
 The npm package stays published only for two leftover paths:
 
@@ -7849,7 +7853,7 @@ Check for `gate B4`, then [verify the Cloud user and lock](/integrations/overvie
 | Tool | When to use it |
 | --- | --- |
 | `memory_search` | Find relevant facts by meaning. Supply `query` and optionally `limit`. |
-| `memory_ingest` | Save a note with `mode: "text"`, a conversation with `"messages"`, or one exact summary with `"verbatim"`. |
+| `memory_ingest` | Save a note with `mode: "text"`, a conversation with `"messages"`, or one exact summary with `"verbatim"` and `contentClass: "summary"`. |
 | `memory_package` | Prepare context for a prompt with `query` and `tokenBudget`. |
 | `memory_list` | Inspect recent records in the configured scope. |
 
@@ -7872,7 +7876,7 @@ The agent launches `atomicmemory-mcp` from `@atomicmemory/mcp-server@0.1.6` over
 
 For Local, set the Core URL **before** supplying a token. A key without a URL can send a Local token to Cloud. Keep secrets out of chat, version control and command arguments. Use a trusted workspace: other processes launched by the agent may inherit environment variables.
 
-`am init` saves a credential for the CLI. Changing the active CLI profile leaves existing MCP registrations in place. For Hosted Cloud, use the [manual configuration](/cli#agent-host-mcp-manual-install) and leave agent, thread and namespace unset. A scope lock limits the tools on this server. A project key can still access other users in that project.
+`am init` saves a credential for the CLI. Changing the active CLI profile leaves existing MCP registrations in place. For Hosted Cloud, follow your [agent's guide](#1-choose-your-agent) and leave agent, thread and namespace unset. A scope lock limits the tools on this server. A project key can still access other users in that project.
 
 ## Troubleshoot and disconnect
 
@@ -7920,7 +7924,7 @@ For the first run, choose **tools only**. The [optional plugin](#plugin-with-aut
 
 **Tools only:** Claude sends memory requests when it calls a tool, including writes through `memory_ingest`. The scope lock stops these calls from switching users. Other project key holders can still query your user ID. Use separate projects for private memories.
 
-Both paths need Node.js 22 or newer and `curl`. The plugin also needs `jq` and a dedicated single-person project.
+Both paths need Node.js 22 or newer. The plugin also needs `jq`, `curl` and a dedicated single-person project.
 
 ## 1. Get a project key
 
@@ -8062,6 +8066,8 @@ docker run -d --pull always \
 
 ### 2. Install the plugin
 
+The plugin needs Node.js 22 or newer, `jq` and `curl`. MCP-only mode needs only Node.js.
+
 First [clear old registrations](#clear-old-registrations), even if you're only re-enabling the plugin. For [MCP-only mode](#mcp-only-mode), skip the plugin steps. If you disabled an existing plugin in this project, run `claude plugin enable claude-code@atomicmemory --scope local` with the key unset. For a new install, run from the project root:
 
 ```bash
@@ -8195,11 +8201,13 @@ For either setup, [approve the project MCP server](#claude-code-does-not-show-at
 
 ### CLI-generated hooks
 
-The plugin ships hooks by default. If you maintain your own Claude Code config, the Atomic Memory CLI can generate equivalent hook snippets:
+The plugin ships its own hooks. Use it unless you maintain your own Claude Code config and already have the [deprecated `atomicmemory` npm CLI](/cli/reference#core-cli-atomicmemorycli). This command prints a snippet for `UserPromptSubmit`, `PostCompact` and `Stop` only. It doesn't edit your files:
 
 ```bash
 atomicmemory hooks install --host claude-code --runtime node
 ```
+
+Review and merge the snippet yourself. Don't combine it with the plugin, or both will run on the same events.
 
 Node is the default hook runtime because it shares the TypeScript SDK adapter and CLI packaging. Python hook generation is available for Python-first environments that provide a compatible hook runner.
 
@@ -8223,9 +8231,11 @@ Default behavior:
 Common overrides (**Connected Local / self-hosted only**):
 
 ```bash
-export ATOMICMEMORY_SCOPE_NAMESPACE="repo-or-project"
+export ATOMICMEMORY_SCOPE_USER="you@company.com"
 export ATOMICMEMORY_CAPTURE_LEVEL=balanced
 ```
+
+Replace `you@company.com` with your stable, unique user ID. Leave namespace unset unless you need a search filter: it can hide newly saved memories.
 
 Claude Code hooks and the MCP server use `ATOMICMEMORY_*` values for service URL, scope, and capture policy. When omitted, the local defaults are `ATOMICMEMORY_API_URL=http://127.0.0.1:17350` and `ATOMICMEMORY_API_KEY=local-dev-key`.
 
@@ -8333,7 +8343,7 @@ Do not use `enableAllProjectMcpServers` casually in normal projects. It trusts a
 | `claude-code` provider fails | Run `claude auth login`, then verify with `claude auth status --json`, `claude doctor`, or `claude --version`. Use `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` for hosted or team deployments. |
 | External service connection fails | Verify `ATOMICMEMORY_API_URL` and `ATOMICMEMORY_API_KEY`. |
 | Unexpected memory sharing | Check the user ID and [scope semantics](/sdk/concepts/scopes-and-identity#atomicmemory-provider-boundaries) for your backend. |
-| Hook output is missing | Confirm `atomicmemory` resolves in the Claude Code hook environment with `command -v atomicmemory`. |
+| Hook output is missing | For the plugin, confirm `jq` and `curl` resolve in the Claude Code hook environment. For CLI-generated hooks, check `command -v atomicmemory` there. |
 
 ## Development
 
@@ -8455,7 +8465,7 @@ An unversioned `--package=@atomicmemory/mcp-server` can already load 0.1.6. Chec
 
 Already ran am init --local?
 
-`am init --local` starts Core with OpenAI for both extraction and embeddings (`LLM_PROVIDER=openai`) — not Codex account auth, and not this guide's local `transformers` embeddings. If you want either (account-auth extraction via `LLM_PROVIDER=codex` with no separate OpenAI key, or local embeddings with no OpenAI embedding key), keep running Core with the Docker command in step 1 below instead of the one `am init` started. If OpenAI for both is fine for you, skip steps 1–3. Follow the [instance token setup](#connected-local-and-self-hosted-core), then resume at step 4.
+`am init --local` starts Core with OpenAI for both extraction and embeddings (`LLM_PROVIDER=openai`) — not Codex account auth, and not this guide's local `transformers` embeddings. If you want either (account-auth extraction via `LLM_PROVIDER=codex` with no separate OpenAI key, or local embeddings with no OpenAI embedding key), keep running Core with the Docker command in step 1 below instead of the one `am init --local` started. If OpenAI for both is fine for you, skip steps 1–3. Follow the [instance token setup](#connected-local-and-self-hosted-core), then resume at step 4.
 
 ## Quick start
 
@@ -8564,9 +8574,13 @@ Use MCP-only mode when you want explicit memory tools without agent skill instru
 
 Codex can load lifecycle hooks when `features.codex_hooks = true`. Hooks run outside MCP and do not inherit its `env` table. Only install them if every Codex launcher sets `ATOMICMEMORY_API_URL` to the matching Core URL before loading the Core token. Disable these hooks before switching providers.
 
+If you already have the [deprecated `atomicmemory` npm CLI](/cli/reference#core-cli-atomicmemorycli), this command prints a configuration snippet. It doesn't edit your files:
+
 ```bash
 atomicmemory hooks install --host codex --runtime node
 ```
+
+Review the snippet and merge it into your Codex configuration. The hooks call `atomicmemory` on every event, so it must be on the `PATH` Codex uses.
 
 To disable the generated hooks, quit Codex and check both `~/.codex/config.toml` and the project's `.codex/config.toml`. Remove only the Atomic Memory command entries under `UserPromptSubmit`, `PostCompact` and `Stop` before switching providers. Setting `codex_hooks = false` under `[features]` in every active config pauses **all** Codex hooks until re-enabled. It does not remove them. Restart Codex after changing the configuration.
 
@@ -8610,13 +8624,11 @@ Only then have your secret manager supply the matching `ATOMICMEMORY_API_KEY`. F
 Optional scope overrides for Connected Local or self-hosted Core:
 
 ```bash
-export ATOMICMEMORY_SCOPE_USER="pip"
-export ATOMICMEMORY_SCOPE_AGENT="codex"
-export ATOMICMEMORY_SCOPE_NAMESPACE="repo-or-project"
-export ATOMICMEMORY_SCOPE_THREAD="thread-id"
+export ATOMICMEMORY_SCOPE_USER="you@company.com"
+export ATOMICMEMORY_SCOPE_LOCK=true
 ```
 
-Put stable values such as user and agent in `[mcp_servers.atomicmemory.env]` as well as in each hook launcher. Add only per-launch names such as `ATOMICMEMORY_SCOPE_THREAD` to `env_vars` alongside the key.
+Replace `you@company.com` with your stable, unique user ID. Put both values in `[mcp_servers.atomicmemory.env]`, since Codex doesn't forward these exports to the server. Set the same user in each hook launcher. Leave namespace and thread unset for recall across chats. A namespace filters searches but isn't saved with new memories, so it can hide them.
 
 ### Default local extraction through Codex login
 
@@ -8899,24 +8911,16 @@ Use MCP-only mode when you want explicit memory tools without project rules.
 
 Keep the provider and URL as literals in the [step 2](#2-register-the-mcp-server) `env` object, even when launching from a new shell. For remote Core, use your trusted HTTPS endpoint and `${env:CORE_API_KEY}`. For Mem0, set `ATOMICMEMORY_PROVIDER` to `mem0`, `ATOMICMEMORY_API_URL` to your Mem0 endpoint and `ATOMICMEMORY_API_KEY` to `${env:MEM0_API_KEY}`. Supply only the matching secret through Cursor's environment.
 
-Optional scope values use the same `env` object:
+To fix the user and lock tool calls to it, add these literals to the same `env` object. Replace `you@company.com` with your stable, unique user ID:
 
 ```json
 {
-  "ATOMICMEMORY_SCOPE_USER": "${env:ATOMICMEMORY_SCOPE_USER}",
-  "ATOMICMEMORY_SCOPE_LOCK": "${env:ATOMICMEMORY_SCOPE_LOCK}",
-  "ATOMICMEMORY_SCOPE_AGENT": "${env:ATOMICMEMORY_SCOPE_AGENT}",
-  "ATOMICMEMORY_SCOPE_THREAD": "${env:ATOMICMEMORY_SCOPE_THREAD}"
+  "ATOMICMEMORY_SCOPE_USER": "you@company.com",
+  "ATOMICMEMORY_SCOPE_LOCK": "true"
 }
 ```
 
-For a Connected Local search filter, you may set namespace explicitly:
-
-```json
-{
-  "ATOMICMEMORY_SCOPE_NAMESPACE": "${env:ATOMICMEMORY_SCOPE_NAMESPACE}"
-}
-```
+The server treats any lock value other than `true` or `1` as unlocked, so don't use a placeholder that might not resolve. Leave agent, thread and namespace unset for recall across chats. A namespace filters searches but isn't saved with new memories, so it can hide them.
 
 Optional:
 
@@ -8947,7 +8951,7 @@ Cursor uses a rule file instead of a packaged skill. Keep the rule small and exp
 -   Search when prior project context may matter.
 -   Store durable preferences, constraints, conventions, and decisions.
 -   Use `memory_package` for broad context.
--   Store handoff snapshots with `mode: "verbatim"`.
+-   Store handoff snapshots with `mode: "verbatim"` and `contentClass: "summary"`.
 
 ## Troubleshooting
 
@@ -9300,7 +9304,7 @@ Skip step 1 and use your instance token in step 3. The default `am init --local`
 
 Before upgrading to 0.2.3, set `ATOMICMEMORY_API_URL` to your Core URL in every Hermes launcher and gateway service. A key without a URL selects Hosted Cloud and can send your Core token there.
 
-Use the Python 3.10+ environment that runs Hermes:
+You need Node.js 22 or newer for the installer. Use the Python 3.10+ environment that runs Hermes:
 
 ```bash
 unset ATOMICMEMORY_API_KEY
@@ -9396,7 +9400,7 @@ Secrets stay in the environment, not in the Hermes config file.
 The host's `user_id` overrides saved `scope_user`, which overrides `ATOMICMEMORY_SCOPE_USER`. Remove `scope_user` from the profile's JSON to use the environment fallback, then restart Hermes. For example, set the fallback before starting a new session:
 
 ```bash
-export ATOMICMEMORY_SCOPE_USER="pip"
+export ATOMICMEMORY_SCOPE_USER="you@company.com"
 ```
 
 For local provider development, install from a checkout instead:
@@ -9405,9 +9409,12 @@ For local provider development, install from a checkout instead:
 git clone https://github.com/atomicstrata/atomicmemory.git
 cd atomicmemory
 
-mkdir -p "$HERMES_HOME/plugins"
-ln -s "$(pwd)/plugins/hermes" "$HERMES_HOME/plugins/atomicmemory"
+hermes_home="${HERMES_HOME:-$HOME/.hermes}"
+mkdir -p "$hermes_home/plugins"
+ln -s "$(pwd)/plugins/hermes" "$hermes_home/plugins/atomicmemory"
 ```
+
+If `plugins/atomicmemory` already exists there, move it aside before running `ln`. Otherwise the link is created inside the old directory.
 
 The published npm package is the supported distribution path for the provider itself. Its `plugin.yaml` declares the Python SDK dependency that Hermes should install into its own Python environment.
 
@@ -9453,7 +9460,7 @@ See [Integrations overview](/integrations/overview#verbatim-ingest-and-contentcl
 
 ## Update
 
-After changing the Hermes provider, restart Hermes so it reloads the plugin. For published installs, rerun `npx -y @atomicmemory/hermes-plugin install` after updating the package. For source installs, update the monorepo checkout and refresh the symlink before restarting.
+After changing the Hermes provider, restart Hermes so it reloads the plugin. For published installs, set the Core URL as in [step 2](#2-install-the-provider), then run `npx -y @atomicmemory/hermes-plugin@0.2.3 install`. For source installs, update the monorepo checkout and refresh the symlink before restarting.
 
 ## Development
 
@@ -9629,14 +9636,12 @@ Example local Core config:
 {
   "apiUrl": "http://127.0.0.1:17350",
   "scope": {
-    "user": "pip",
-    "agent": "openclaw",
-    "namespace": "personal-assistant"
+    "user": "you@company.com"
   }
 }
 ```
 
-Put this object under `plugins.entries.atomicmemory.config` in your OpenClaw configuration. Set `scope.user` only when the local machine user is not the right channel-agnostic memory identity. The loopback quickstart accepts `local-dev-key` when `apiKey` is omitted. For `am init --local`, add the literal `"apiKey": "${CORE_API_KEY}"` alongside `apiUrl`. Supply `CORE_API_KEY` in the gateway environment using the token from `am instance status --show-secrets`. For a managed gateway, inject it through the service manager before restarting. An export in a separate terminal does not update the service.
+Put this object under `plugins.entries.atomicmemory.config` in your OpenClaw configuration. Replace `you@company.com` with your stable, unique user ID, or remove `scope` to use the local machine user. Leave `namespace` out: it filters searches but isn't saved with new memories, so it can hide them. The loopback quickstart accepts `local-dev-key` when `apiKey` is omitted. For `am init --local`, add the literal `"apiKey": "${CORE_API_KEY}"` alongside `apiUrl`. Supply `CORE_API_KEY` in the gateway environment using the token from `am instance status --show-secrets`. For a managed gateway, inject it through the service manager before restarting. An export in a separate terminal does not update the service.
 
 The shipped skill allows the Atomic Memory Cloud and local Core origins. For a custom remote origin, review the plugin skill permissions before connecting.
 
@@ -9756,6 +9761,8 @@ warning
 A key with a missing or empty URL can select Hosted Cloud. Set the loopback URL in both OpenCode and the launcher **before** loading a Core token.
 
 ## 2. Configure OpenCode
+
+This guide uses the OpenCode V2 layout, with servers under `mcp.servers`. Check `opencode --version` first.
 
 Merge the following [MCP server](https://opencode.ai/docs/mcp-servers/) into your [user config](https://opencode.ai/docs/config/) at `~/.config/opencode/opencode.json` or `opencode.jsonc`. Preserve other servers and replace any existing `atomicmemory` entry. Check for project overrides before opening a workspace with a key.
 
@@ -10009,9 +10016,14 @@ The allowlist checks hostnames, not protocols or ports, and still permits loopba
 | Session ID | In **Store Message**, set this to the same value as **User ID**. |
 | Scope to session | Leave off in **Search Context**. |
 
-Store Message inherits the current flow session if **Session ID** is blank. Cloud treats that session as the memory subject instead of **User ID**. Setting both fields to the same per-user value makes the write and lookup use the same subject. Do not reuse that value across users. See [Scopes and identity](/sdk/concepts/scopes-and-identity).
+In plugin 0.1.17, open advanced settings to set **Session ID**. Store Message inherits the current flow session if **Session ID** is blank. Cloud treats that session as the memory subject instead of **User ID**. Setting both fields to the same per-user value makes the write and lookup use the same subject. Do not reuse that value across users. See [Scopes and identity](/sdk/concepts/scopes-and-identity).
 
-Use **Store Message** and **Search Context** for this Cloud quickstart. Store a synthetic preference, then search for the same text to verify recall. Turn off **Use packaged context** for this check to see the matched records.
+## 5. Check recall
+
+1.  Send `I prefer dark mode.` to **Store Message**. Check the created and updated counts. Its text output echoes the input even if nothing was saved.
+2.  Run **Search Context** separately with **Use packaged context** off. Enter `What display mode do I prefer?` as **Query** and inspect **Context**. If empty, check the project key and both identity fields before retrying.
+
+If you need distinct conversation IDs, use the [Python SDK](/sdk/python) with only `scope.user` for Cloud memory and keep conversation IDs in your app.
 
 For component behavior and flow patterns, see [Langflow Local](/integrations/frameworks/langflow/local).
 
@@ -10037,63 +10049,46 @@ Add durable, cross-session memory to Langflow flows with Atomic Memory custom co
 -   **Delete Memories in Scope.** Confirm-gated cleanup for test data or user-requested erasure.
 -   **SDK-backed integration.** Components call the Python `atomicmemory` SDK rather than hand-rolled HTTP.
 
-Already ran am init --local?
-
-`am init --local` uses OpenAI for both extraction and embeddings. If you want this guide's local `transformers` embeddings (embeddings are computed locally; no embedding API calls), keep running Core with the Docker command in step 1 below. Otherwise, skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` instead of `local-dev-key`.
-
 ## Quick start
 
 ### 1. Start Core
 
-Start local core before starting Langflow. The default local endpoint is `http://127.0.0.1:17350`. Prefer [Open Source Quickstart](/open-source/quickstart) (`am init --local`) and the `CORE_API_KEY` from `am instance status --show-secrets`. The inline `docker run` below is a minimal local alternative that uses `local-dev-key`.
-
-```bash
-export OPENAI_API_KEY="sk-..."
-
-docker run -d --pull always \
-  --name atomicmemory-core \
-  -p 127.0.0.1:17350:17350 \
-  -e LLM_PROVIDER=openai \
-  -e OPENAI_API_KEY=$OPENAI_API_KEY \
-  -e EMBEDDING_PROVIDER=transformers \
-  -e EMBEDDING_DIMENSIONS=384 \
-  -v $HOME/.atomicstrata/atomicmemory-docker:/var/lib/atomicmemory/postgres \
-  ghcr.io/atomicstrata/atomicmemory-core:latest
-```
-
-Important note
-
-This quickstart uses the free local `transformers` embedding model so it can run without a separate embedding API key. For production or higher-recall use, switch core to a stronger paid embedding provider as soon as you are ready.
+Follow the [Open Source quickstart](/open-source/quickstart) once. By default, `am init --local` uses OpenAI for extraction and embeddings. In a private terminal, run `am instance status --show-secrets` and save `CORE_API_KEY` for step 5. Loopback assumes Langflow and Core share a network namespace.
 
 ### 2. Install the Python package
 
-Use the Python interpreter that runs Langflow, not a separate system Python. Choose a host-supported Python version at least 3.11.5 for patched Soup Sieve. Keep `soupsieve>=4.0.0`: plugin 0.1.17 does not enforce this security requirement.
+**New installation:** use a fresh terminal, an empty directory and a supported Python version at least 3.11.5, such as Python 3.12. Plugin 0.1.17 does not require patched Soup Sieve, so include `soupsieve>=4.0.0` explicitly.
 
-**Existing Langflow host:** keep its interpreter and environment intact for rollback. If it runs Python older than 3.11.5, use the fresh setup below with a separate, supported Python 3.11.5 or newer. Otherwise, recreate the host in a disposable environment with the same Python version and the original lockfile or pinned deployment recipe. Don't copy a virtual environment directory: its launchers can point at the original interpreter.
+```bash
+unset PYTHONHOME PYTHONPATH &&
+  python3.12 -m venv .venv &&
+  .venv/bin/python -m pip --isolated --require-virtualenv install "atomicmemory-langflow[langflow]==0.1.17" "atomicmemory==1.1.4" "soupsieve>=4.0.0" &&
+  .venv/bin/python -m pip --isolated --require-virtualenv check &&
+  export PATH="$PWD/.venv/bin:$PATH"
+```
 
-Compare `python -m pip freeze --all` privately in both environments. Every package version, including pip, must match. The output can contain private URLs and doesn't identify every index or wheel. Verify sources, exact VCS revisions and artifact hashes against the original lockfile or deployment records. If any check fails or can't be verified, use the fresh setup below as a separate installation. Otherwise, preview the change in the disposable environment:
+Continue to step 3 only if all commands succeed. Use the same terminal through startup so `python` and `langflow` use the new environment. A virtual environment isolates Python packages only. Use separate Langflow configuration, database and components for a test instance.
+
+Adding components to an existing Langflow installation
+
+**Existing Langflow host:** keep its interpreter and environment intact for rollback. If it runs Python older than 3.11.5, use the fresh setup above with a separate, supported Python 3.11.5 or newer. Otherwise, recreate the host in a disposable environment with the same Python version and the original lockfile or pinned deployment recipe. Don't copy a virtual environment directory: its launchers can point at the original interpreter.
+
+Compare `python -m pip freeze --all` privately in both environments. Every package version, including pip, must match. The output can contain private URLs and doesn't identify every index or wheel. Verify sources, exact VCS revisions and artifact hashes against the original lockfile or deployment records. If any check fails or can't be verified, use the fresh setup above as a separate installation. Otherwise, preview the change in the disposable environment:
 
 ```bash
 python -m pip check &&
 python -m pip list &&
 host=$(python -c 'from importlib.metadata import version; print(version("langflow"))') &&
-  python -m pip install --dry-run "langflow==$host" "atomicmemory-langflow[langflow]==0.1.17" "soupsieve>=4.0.0"
+  python -m pip install --dry-run "langflow==$host" "atomicmemory-langflow[langflow]==0.1.17" "atomicmemory==1.1.4" "soupsieve>=4.0.0"
 ```
 
-Compare `Would install` with the installed versions. Stop on conflicts or unexpected version changes, including downgrades. A dry run can miss conflicts with other component packs. Fix a broken baseline first or use the fresh setup below. In the recreated environment, repeat the install without `--dry-run`, then run `python -m pip check` again. Discard the test environment if that check fails.
-
-**Fresh virtual environment:** the command below can select a different Langflow version. Install Langflow and the components together:
-
-```bash
-python -m pip install "atomicmemory-langflow[langflow]==0.1.17" "soupsieve>=4.0.0"
-python -m pip check
-```
+Compare `Would install` with the installed versions. Stop on conflicts or unexpected version changes, including downgrades. A dry run can miss conflicts with other component packs. Fix a broken baseline first or use the fresh setup above. In the recreated environment, repeat the install without `--dry-run`, then run `python -m pip check` again. Discard the test environment if that check fails.
 
 Before starting a test instance, give it its own configuration, components directory and database. A new virtual environment alone does not isolate those resources. Back up an existing database before any upgrade. After verifying the components in isolation, record the tested versions in your deployment recipe and redeploy with the intended service settings.
 
 ### 3. Install the Langflow component entry files
 
-Create Langflow's four thin component entry files from the published Python package. For a custom location, first export `LANGFLOW_COMPONENTS_PATH` as one absolute directory you control. Use the same setting at startup.
+The 0.1.17 wheel contains the component classes but omits the four sidebar entry files. Generate them below. For a custom location, first export `LANGFLOW_COMPONENTS_PATH` as one absolute directory you control. Use the same setting at startup.
 
 ```bash
 python - <<'PY'
@@ -10151,7 +10146,7 @@ For local core:
 | --- | --- |
 | Provider | `atomicmemory` |
 | API URL | `http://127.0.0.1:17350` |
-| API Key | `local-dev-key` |
+| API Key | Bind the local `CORE_API_KEY` from step 1 as a secret. |
 | User ID | A stable user id, for example `demo-user` |
 | Session ID | Optional conversation or thread id |
 
@@ -10159,28 +10154,10 @@ Keep `User ID` stable across sessions when you want cross-session recall.
 
 ## Flow pattern
 
-Use explicit write and explicit recall in the flow graph:
+Verify recall with two separate runs. No chat model is required.
 
-```text
-Chat Input
-  -> Store Message (AtomicMemory)
-  -> Search Context (AtomicMemory)
-  -> Prompt
-  -> Model
-  -> Chat Output
-```
-
-Run one session with a user fact:
-
-```text
-Remember that I prefer dark mode and I am allergic to peanuts.
-```
-
-Then run a new session with the same `User ID`:
-
-```text
-What should you keep in mind about me?
-```
+1.  Connect **Chat Input → Store Message → Chat Output**. Send `I prefer dark mode.` Check the component's created and updated counts. **Stored Message** echoes the input even when extraction creates no facts.
+2.  In a new session, connect **Chat Input → Search Context → Chat Output**, bypassing Store Message. Keep the same **User ID**, turn off **Use packaged context**, and ask `What display mode do I prefer?` Look for dark mode in the **Context** output.
 
 `Search Context` is user-scoped across sessions by default. Turn on its advanced `Scope to session` toggle only when retrieval should stay inside the current Langflow session.
 
@@ -10206,7 +10183,7 @@ Ingest runs extraction and embedding in core, so writes can take several seconds
 
 ### Delete Memories in Scope
 
-Use **Delete Memories in Scope** for test cleanup or explicit erasure. It requires confirmation in the component configuration so accidental deletes do not run silently.
+Check **User ID** and **Session ID** before enabling **Confirm**. A blank session inherits the flow session. The component lists visible IDs and deletes them individually. Check the failed count and verify remaining records; this is best-effort cleanup, not a complete user erasure guarantee.
 
 ## Security notes
 
@@ -10345,33 +10322,11 @@ Open Source support for LangGraph JS provides durable semantic memory next to La
 -   **Ingest node.** `createMemoryIngestNode()` persists the completed turn after the model step.
 -   **Backend-agnostic SDK path.** The adapter uses the Atomic Memory SDK provider registry through your `MemoryClient`.
 
-Already ran am init --local?
-
-`am init --local` uses OpenAI for both extraction and embeddings. If you want this guide's local `transformers` embeddings (embeddings are computed locally; no embedding API calls), keep running Core with the Docker command in step 1 below. Otherwise, skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` instead of `local-dev-key`.
-
 ## Quick start
 
 ### 1. Start Core
 
-Start local core first. It should be reachable at `http://127.0.0.1:17350`.
-
-```bash
-export OPENAI_API_KEY="sk-..."
-
-docker run -d --pull always \
-  --name atomicmemory-core \
-  -p 127.0.0.1:17350:17350 \
-  -e LLM_PROVIDER=openai \
-  -e OPENAI_API_KEY=$OPENAI_API_KEY \
-  -e EMBEDDING_PROVIDER=transformers \
-  -e EMBEDDING_DIMENSIONS=384 \
-  -v $HOME/.atomicstrata/atomicmemory-docker:/var/lib/atomicmemory/postgres \
-  ghcr.io/atomicstrata/atomicmemory-core:latest
-```
-
-Important note
-
-This quickstart uses the free local `transformers` embedding model so it can run without a separate embedding API key. For production or higher-recall use, switch core to a stronger paid embedding provider as soon as you are ready.
+Follow the [Open Source quickstart](/open-source/quickstart) once. By default, `am init --local` uses OpenAI for extraction and embeddings. In a private terminal, run `am instance status --show-secrets`. Set `CORE_API_KEY` in your server environment to the local instance token. Use the instance URL if it differs from `http://127.0.0.1:17350`.
 
 ### 2. Install the adapter
 
@@ -10382,8 +10337,6 @@ npm install @atomicmemory/langgraph @atomicmemory/sdk @langchain/langgraph@^0.4.
 ```
 
 ### 3. Add retrieve and ingest nodes
-
-Set `CORE_API_KEY` in your server environment to the local instance token from `am instance status --show-secrets`, or `local-dev-key` for the Docker example above. Use your instance's loopback URL if it differs.
 
 ```ts
 import { MemoryClient } from '@atomicmemory/sdk';
@@ -10504,51 +10457,37 @@ Open Source support for Mastra exposes durable memory search and ingest as Mastr
 -   **Helper functions.** `searchMemory()` and `ingestTurn()` for custom Mastra workflows.
 -   **Backend-agnostic SDK path.** The adapter uses the Atomic Memory SDK provider registry through your `MemoryClient`.
 
-Already ran am init --local?
-
-`am init --local` uses OpenAI for both extraction and embeddings. If you want this guide's local `transformers` embeddings (embeddings are computed locally; no embedding API calls), keep running Core with the Docker command in step 1 below. Otherwise, skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` instead of `local-dev-key`.
-
 ## Quick start
 
 ### 1. Start Core
 
-Start local core first. It should be reachable at `http://127.0.0.1:17350`.
-
-```bash
-export OPENAI_API_KEY="sk-..."
-
-docker run -d --pull always \
-  --name atomicmemory-core \
-  -p 127.0.0.1:17350:17350 \
-  -e LLM_PROVIDER=openai \
-  -e OPENAI_API_KEY=$OPENAI_API_KEY \
-  -e EMBEDDING_PROVIDER=transformers \
-  -e EMBEDDING_DIMENSIONS=384 \
-  -v $HOME/.atomicstrata/atomicmemory-docker:/var/lib/atomicmemory/postgres \
-  ghcr.io/atomicstrata/atomicmemory-core:latest
-```
-
-Important note
-
-This quickstart uses the free local `transformers` embedding model so it can run without a separate embedding API key. For production or higher-recall use, switch core to a stronger paid embedding provider as soon as you are ready.
+Follow the [Open Source quickstart](/open-source/quickstart) once. By default, `am init --local` uses OpenAI for extraction and embeddings. In a private terminal, run `am instance status --show-secrets`. Set `CORE_API_KEY` in your server environment to the local instance token. Use the instance URL if it differs from `http://127.0.0.1:17350`.
 
 ### 2. Install the adapter
 
 ```bash
-npm install @atomicmemory/mastra @atomicmemory/sdk @mastra/core zod
+npm install @atomicmemory/mastra @atomicmemory/sdk @mastra/core@^1.0.0 zod
 ```
 
 ### 3. Register memory tools
 
-```ts
-import { createMemoryTools } from '@atomicmemory/mastra';
+Use Node.js 22.13 or newer. Initialize the local client first:
 
-const { searchTool, ingestTool } = createMemoryTools(memoryClient, {
-  scope: { user: userId, namespace: 'support' },
+```ts
+import { MemoryClient } from '@atomicmemory/sdk';
+
+const memory = new MemoryClient({
+  providers: {
+    atomicmemory: {
+      apiUrl: 'http://127.0.0.1:17350',
+      apiKey: process.env.CORE_API_KEY!,
+    },
+  },
 });
+await memory.initialize();
 ```
 
-Register those tools on the Mastra agent that should be able to retrieve or store durable memory. Scope is fixed when the tools are created, so the model cannot rebind tools to another user.
+Append the [scoped tools example](/integrations/frameworks/mastra/cloud#3-register-scoped-tools) to this module. It uses the local client above. Create a separate agent for each authenticated user.
 
 ## See also
 
@@ -10649,38 +10588,16 @@ Source: https://docs.atomicstrata.ai/integrations/frameworks/openai-agents/local
 
 Give OpenAI Agents SDK applications persistent memory backed by Open Source. The adapter searches long-term memory before `run()`, injects retrieved context into model-visible input, and ingests the completed turn after the run finishes.
 
-Already ran am init --local?
-
-`am init --local` uses OpenAI for both extraction and embeddings. If you want this guide's local `transformers` embeddings (embeddings are computed locally; no embedding API calls), keep running Core with the Docker command in step 1 below. Otherwise, skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` instead of `local-dev-key`.
-
 ## Quick start
 
 ### 1. Start Core
 
-Start local core first. It should be reachable at `http://127.0.0.1:17350`.
-
-```bash
-export OPENAI_API_KEY="sk-..."
-
-docker run -d --pull always \
-  --name atomicmemory-core \
-  -p 127.0.0.1:17350:17350 \
-  -e LLM_PROVIDER=openai \
-  -e OPENAI_API_KEY=$OPENAI_API_KEY \
-  -e EMBEDDING_PROVIDER=transformers \
-  -e EMBEDDING_DIMENSIONS=384 \
-  -v $HOME/.atomicstrata/atomicmemory-docker:/var/lib/atomicmemory/postgres \
-  ghcr.io/atomicstrata/atomicmemory-core:latest
-```
-
-Important note
-
-This quickstart uses the free local `transformers` embedding model so it can run without a separate embedding API key. For production or higher-recall use, switch core to a stronger paid embedding provider as soon as you are ready.
+Follow the [Open Source quickstart](/open-source/quickstart) once. By default, `am init --local` uses OpenAI for extraction and embeddings. In a private terminal, run `am instance status --show-secrets`. Set `CORE_API_KEY` in your server environment to the local instance token. Use the instance URL if it differs from `http://127.0.0.1:17350`.
 
 ### 2. Install the adapter
 
 ```bash
-npm install @atomicmemory/openai-agents @atomicmemory/sdk
+npm install @atomicmemory/openai-agents @atomicmemory/sdk @openai/agents@^0.8.5
 ```
 
 ### 3. Configure memory
@@ -10692,19 +10609,19 @@ const memory = new MemoryClient({
   providers: {
     atomicmemory: {
       apiUrl: 'http://127.0.0.1:17350',
-      apiKey: 'local-dev-key',
+      apiKey: process.env.CORE_API_KEY!,
     },
   },
 });
 
 await memory.initialize();
 
-const scope = {
-  namespace: projectId,
-};
+const scope = { user: 'openai-agents-test-user' };
 ```
 
 ### 4. Wrap a run
+
+Set `OPENAI_API_KEY` for the model. In an app, derive `scope.user` from the authenticated session.
 
 ```ts
 import { Agent, run } from '@openai/agents';
@@ -10719,7 +10636,7 @@ const { result, retrieved } = await runWithMemory({
   client: memory,
   scope,
   input: 'What did we decide about billing retries?',
-  run: (input) => run(agent, input),
+  run: (input) => run(agent, [...input]),
 });
 ```
 
@@ -10744,17 +10661,18 @@ Use split primitives when your app already controls streaming, sessions, guardra
 import { run } from '@openai/agents';
 import { augmentInputWithMemory, ingestAgentTurn } from '@atomicmemory/openai-agents';
 
+const original = 'Summarize this customer account.';
 const { input, retrieved } = await augmentInputWithMemory(memory, {
   scope,
-  input: 'Summarize this customer account.',
+  input: original,
   limit: 8,
 });
 
-const result = await run(agent, input, { context: { customerId } });
+const result = await run(agent, input);
 
 await ingestAgentTurn(memory, {
   scope,
-  input,
+  input: original,
   result,
   metadata: { source: 'openai-agents', event: 'run_completed' },
 });
@@ -10772,10 +10690,9 @@ const agent = new Agent({
   name: 'Memory-aware assistant',
   instructions:
     'Use memory_search when prior context may matter. Use memory_ingest for durable user preferences, decisions, or stable facts.',
-  tools: createMemoryTools(memory, {
+  tools: [...createMemoryTools(memory, {
     scope,
-    metadata: { source: 'openai-agents-tool' },
-  }),
+  })],
 });
 ```
 
@@ -10798,7 +10715,7 @@ System inputs are excluded by default because they usually contain app instructi
 | --- | --- |
 | Retrieved memory is not visible to the model | Confirm you pass the augmented input to `run()`, not only local `context`. |
 | Streamed output is missing from memory | Wait for the stream to complete before calling `ingestAgentTurn()`. |
-| Unexpected memory sharing | Use a narrower `scope.namespace`, `scope.agent`, or `scope.thread`. |
+| Unexpected memory sharing | Verify the authenticated `scope.user` on both operations. Namespace and agent do not isolate writes. |
 
 ## Development
 
@@ -11335,10 +11252,11 @@ The `"raw"` enum value is accepted only on deployments configured with `RAW_CONT
   "content": "Distilled session summary, not a raw transcript.",
   "contentClass": "summary",
   "provenance": { "source": "cursor", "sourceUrl": "cursor://session/<id>" },
-  "metadata": { "dedupe_key": "<stable-id>" },
-  "scope": { "user": "<user>" }
+  "metadata": { "dedupe_key": "<stable-id>" }
 }
 ```
+
+The server adds the user from its configuration. With the scope lock on, a per-call `scope` for a different user fails with `scope is locked`.
 
 See [Using the Open Source backend](/sdk/guides/atomicmemory-backend) for SDK details and `RAW_CONTENT_POLICY`.
 

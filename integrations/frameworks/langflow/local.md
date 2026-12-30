@@ -10,63 +10,46 @@ Add durable, cross-session memory to Langflow flows with Atomic Memory custom co
 -   **Delete Memories in Scope.** Confirm-gated cleanup for test data or user-requested erasure.
 -   **SDK-backed integration.** Components call the Python `atomicmemory` SDK rather than hand-rolled HTTP.
 
-Already ran am init --local?
-
-`am init --local` uses OpenAI for both extraction and embeddings. If you want this guide's local `transformers` embeddings (embeddings are computed locally; no embedding API calls), keep running Core with the Docker command in step 1 below. Otherwise, skip step 1 and use your `CORE_API_KEY` from `am instance status --show-secrets` instead of `local-dev-key`.
-
 ## Quick start
 
 ### 1. Start Core
 
-Start local core before starting Langflow. The default local endpoint is `http://127.0.0.1:17350`. Prefer [Open Source Quickstart](/open-source/quickstart) (`am init --local`) and the `CORE_API_KEY` from `am instance status --show-secrets`. The inline `docker run` below is a minimal local alternative that uses `local-dev-key`.
-
-```bash
-export OPENAI_API_KEY="sk-..."
-
-docker run -d --pull always \
-  --name atomicmemory-core \
-  -p 127.0.0.1:17350:17350 \
-  -e LLM_PROVIDER=openai \
-  -e OPENAI_API_KEY=$OPENAI_API_KEY \
-  -e EMBEDDING_PROVIDER=transformers \
-  -e EMBEDDING_DIMENSIONS=384 \
-  -v $HOME/.atomicstrata/atomicmemory-docker:/var/lib/atomicmemory/postgres \
-  ghcr.io/atomicstrata/atomicmemory-core:latest
-```
-
-Important note
-
-This quickstart uses the free local `transformers` embedding model so it can run without a separate embedding API key. For production or higher-recall use, switch core to a stronger paid embedding provider as soon as you are ready.
+Follow the [Open Source quickstart](/open-source/quickstart) once. By default, `am init --local` uses OpenAI for extraction and embeddings. In a private terminal, run `am instance status --show-secrets` and save `CORE_API_KEY` for step 5. Loopback assumes Langflow and Core share a network namespace.
 
 ### 2. Install the Python package
 
-Use the Python interpreter that runs Langflow, not a separate system Python. Choose a host-supported Python version at least 3.11.5 for patched Soup Sieve. Keep `soupsieve>=4.0.0`: plugin 0.1.17 does not enforce this security requirement.
+**New installation:** use a fresh terminal, an empty directory and a supported Python version at least 3.11.5, such as Python 3.12. Plugin 0.1.17 does not require patched Soup Sieve, so include `soupsieve>=4.0.0` explicitly.
 
-**Existing Langflow host:** keep its interpreter and environment intact for rollback. If it runs Python older than 3.11.5, use the fresh setup below with a separate, supported Python 3.11.5 or newer. Otherwise, recreate the host in a disposable environment with the same Python version and the original lockfile or pinned deployment recipe. Don't copy a virtual environment directory: its launchers can point at the original interpreter.
+```bash
+unset PYTHONHOME PYTHONPATH &&
+  python3.12 -m venv .venv &&
+  .venv/bin/python -m pip --isolated --require-virtualenv install "atomicmemory-langflow[langflow]==0.1.17" "atomicmemory==1.1.4" "soupsieve>=4.0.0" &&
+  .venv/bin/python -m pip --isolated --require-virtualenv check &&
+  export PATH="$PWD/.venv/bin:$PATH"
+```
 
-Compare `python -m pip freeze --all` privately in both environments. Every package version, including pip, must match. The output can contain private URLs and doesn't identify every index or wheel. Verify sources, exact VCS revisions and artifact hashes against the original lockfile or deployment records. If any check fails or can't be verified, use the fresh setup below as a separate installation. Otherwise, preview the change in the disposable environment:
+Continue to step 3 only if all commands succeed. Use the same terminal through startup so `python` and `langflow` use the new environment. A virtual environment isolates Python packages only. Use separate Langflow configuration, database and components for a test instance.
+
+Adding components to an existing Langflow installation
+
+**Existing Langflow host:** keep its interpreter and environment intact for rollback. If it runs Python older than 3.11.5, use the fresh setup above with a separate, supported Python 3.11.5 or newer. Otherwise, recreate the host in a disposable environment with the same Python version and the original lockfile or pinned deployment recipe. Don't copy a virtual environment directory: its launchers can point at the original interpreter.
+
+Compare `python -m pip freeze --all` privately in both environments. Every package version, including pip, must match. The output can contain private URLs and doesn't identify every index or wheel. Verify sources, exact VCS revisions and artifact hashes against the original lockfile or deployment records. If any check fails or can't be verified, use the fresh setup above as a separate installation. Otherwise, preview the change in the disposable environment:
 
 ```bash
 python -m pip check &&
 python -m pip list &&
 host=$(python -c 'from importlib.metadata import version; print(version("langflow"))') &&
-  python -m pip install --dry-run "langflow==$host" "atomicmemory-langflow[langflow]==0.1.17" "soupsieve>=4.0.0"
+  python -m pip install --dry-run "langflow==$host" "atomicmemory-langflow[langflow]==0.1.17" "atomicmemory==1.1.4" "soupsieve>=4.0.0"
 ```
 
-Compare `Would install` with the installed versions. Stop on conflicts or unexpected version changes, including downgrades. A dry run can miss conflicts with other component packs. Fix a broken baseline first or use the fresh setup below. In the recreated environment, repeat the install without `--dry-run`, then run `python -m pip check` again. Discard the test environment if that check fails.
-
-**Fresh virtual environment:** the command below can select a different Langflow version. Install Langflow and the components together:
-
-```bash
-python -m pip install "atomicmemory-langflow[langflow]==0.1.17" "soupsieve>=4.0.0"
-python -m pip check
-```
+Compare `Would install` with the installed versions. Stop on conflicts or unexpected version changes, including downgrades. A dry run can miss conflicts with other component packs. Fix a broken baseline first or use the fresh setup above. In the recreated environment, repeat the install without `--dry-run`, then run `python -m pip check` again. Discard the test environment if that check fails.
 
 Before starting a test instance, give it its own configuration, components directory and database. A new virtual environment alone does not isolate those resources. Back up an existing database before any upgrade. After verifying the components in isolation, record the tested versions in your deployment recipe and redeploy with the intended service settings.
 
 ### 3. Install the Langflow component entry files
 
-Create Langflow's four thin component entry files from the published Python package. For a custom location, first export `LANGFLOW_COMPONENTS_PATH` as one absolute directory you control. Use the same setting at startup.
+The 0.1.17 wheel contains the component classes but omits the four sidebar entry files. Generate them below. For a custom location, first export `LANGFLOW_COMPONENTS_PATH` as one absolute directory you control. Use the same setting at startup.
 
 ```bash
 python - <<'PY'
@@ -124,7 +107,7 @@ For local core:
 | --- | --- |
 | Provider | `atomicmemory` |
 | API URL | `http://127.0.0.1:17350` |
-| API Key | `local-dev-key` |
+| API Key | Bind the local `CORE_API_KEY` from step 1 as a secret. |
 | User ID | A stable user id, for example `demo-user` |
 | Session ID | Optional conversation or thread id |
 
@@ -132,28 +115,10 @@ Keep `User ID` stable across sessions when you want cross-session recall.
 
 ## Flow pattern
 
-Use explicit write and explicit recall in the flow graph:
+Verify recall with two separate runs. No chat model is required.
 
-```text
-Chat Input
-  -> Store Message (AtomicMemory)
-  -> Search Context (AtomicMemory)
-  -> Prompt
-  -> Model
-  -> Chat Output
-```
-
-Run one session with a user fact:
-
-```text
-Remember that I prefer dark mode and I am allergic to peanuts.
-```
-
-Then run a new session with the same `User ID`:
-
-```text
-What should you keep in mind about me?
-```
+1.  Connect **Chat Input → Store Message → Chat Output**. Send `I prefer dark mode.` Check the component's created and updated counts. **Stored Message** echoes the input even when extraction creates no facts.
+2.  In a new session, connect **Chat Input → Search Context → Chat Output**, bypassing Store Message. Keep the same **User ID**, turn off **Use packaged context**, and ask `What display mode do I prefer?` Look for dark mode in the **Context** output.
 
 `Search Context` is user-scoped across sessions by default. Turn on its advanced `Scope to session` toggle only when retrieval should stay inside the current Langflow session.
 
@@ -179,7 +144,7 @@ Ingest runs extraction and embedding in core, so writes can take several seconds
 
 ### Delete Memories in Scope
 
-Use **Delete Memories in Scope** for test cleanup or explicit erasure. It requires confirmation in the component configuration so accidental deletes do not run silently.
+Check **User ID** and **Session ID** before enabling **Confirm**. A blank session inherits the flow session. The component lists visible IDs and deletes them individually. Check the failed count and verify remaining records; this is best-effort cleanup, not a complete user erasure guarantee.
 
 ## Security notes
 

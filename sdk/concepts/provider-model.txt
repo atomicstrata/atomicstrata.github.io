@@ -17,7 +17,7 @@ new MemoryClient({
   providers: {
     atomicmemory: {
       apiUrl: 'http://localhost:17350',
-      apiKey: 'local-dev-key',
+      apiKey: process.env.CORE_API_KEY!,
     },
     mem0: { apiUrl: 'http://localhost:8000' },
   },
@@ -37,7 +37,7 @@ This design is deliberate: extensions are optional, but they are not second-clas
 
 ## Shipped providers
 
--   **`AtomicMemoryProvider`**, HTTP client for `atomicmemory-core`. Implements the core operations plus `Packager`, `TemporalSearch`, `Versioner`, `Updater`, `Health`. See [Using the atomicmemory backend](/sdk/guides/atomicmemory-backend).
+-   **`AtomicMemoryProvider`**, HTTP client for `atomicmemory-core`. Implements the core operations plus `Packager`, `TemporalSearch`, `Versioner`, `Health`. See [Using the atomicmemory backend](/sdk/guides/atomicmemory-backend).
 -   **`Mem0Provider`**, HTTP client for Mem0. Implements core operations plus `Health`. See [Using the Mem0 backend](/sdk/guides/mem0-backend).
 -   **`HindsightProvider`**, HTTP client for Hindsight. Implements core operations plus `Packager`, `Reflect`, `Health`, and two Hindsight-specific extensions (`hindsight.retain`, `hindsight.operations`). See [Using the Hindsight backend](/sdk/guides/hindsight-backend).
 -   **`SnapshotLLMWikiProvider`** and **`LiveLLMWikiProvider`** (from `@atomicmemory/llmwiki`), read-only and writable providers over llm-wiki-compiler wikis. Both implement `Packager`; the live provider adds an explicit `compile()` step. See [Using the llmwiki backends](/sdk/guides/llmwiki-backend).

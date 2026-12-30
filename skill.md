@@ -75,7 +75,10 @@ Source code lives in the public monorepo at `https://github.com/atomicstrata/ato
 Start with `/integrations/mcp.md`. Use the host guide for exact settings.
 The stdio server exposes `memory_search`, `memory_ingest`, `memory_package`
 and `memory_list`. Use a dedicated key and the same project and user ID
-across the CLI and MCP. Use plain `am init` for Cloud. With a Cloud key, omit URL and provider in stdio MCP. For Local, set the Core URL before loading a token.
+across the CLI and MCP. Use plain `am init` for Cloud. On `am` 0.5.0 use
+manual Cloud MCP setup. Clear old endpoint and provider overrides before
+loading a Cloud key. For existing installs see `/cli/reference#repair-cloud-mcp`.
+For Local, set the Core URL before loading a token.
 Discovery descriptor: `/.well-known/mcp.json`.
 
 ## Out of scope for these docs

@@ -10,7 +10,7 @@ For the first run, choose **tools only**. The [optional plugin](#plugin-with-aut
 
 **Tools only:** Claude sends memory requests when it calls a tool, including writes through `memory_ingest`. The scope lock stops these calls from switching users. Other project key holders can still query your user ID. Use separate projects for private memories.
 
-Both paths need Node.js 22 or newer and `curl`. The plugin also needs `jq` and a dedicated single-person project.
+Both paths need Node.js 22 or newer. The plugin also needs `jq`, `curl` and a dedicated single-person project.
 
 ## 1. Get a project key
 

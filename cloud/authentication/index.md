@@ -50,7 +50,7 @@ Credentials live under the OS application support directory (macOS: `~/Library/A
 
 ## Where do memory calls go?
 
-Only **Cloud** memory routes go through the Cloud gateway. **Local** memory calls (ingest, search) go straight to your own Core — they never touch the Cloud gateway. Your local Core still reports a runtime heartbeat and operation traces to the console for visibility, so the console stays accurate even though your memory content never leaves your machine.
+Only **Cloud** memory routes go through the Cloud gateway. **Local** memory calls (ingest, search) go straight to your own Core — they never touch the Cloud gateway. Your local Core still reports a runtime heartbeat and redacted operation traces to the console. Core can send content to the model providers you configure for extraction and embedding.
 
 | Project type | Memory calls (`ingest`, `search`) | Heartbeat + traces |
 | --- | --- | --- |
@@ -100,8 +100,11 @@ am instance status --show-secrets
 
 That prints the `CORE_API_KEY` `am init --local` generated for your Core. Point any SDK, MCP client, or curl call at your Core's URL (`http://127.0.0.1:17350` by default) with that token — not your Cloud `amc_` key.
 
+Run `--show-secrets` only in a private terminal. Store the value in a secret manager. To load it in Bash without saving it in shell history:
+
 ```bash
-export CORE_API_KEY="<value from am instance status --show-secrets>"
+unset CORE_API_KEY
+printf 'Core API key: '; IFS= read -rs CORE_API_KEY && test "${#CORE_API_KEY}" -gt 0 && export CORE_API_KEY && printf '\n'
 ```
 
 If you run Core yourself outside `am init --local`, set an explicit `CORE_API_KEY` on the process and use that same value in clients.

@@ -12,13 +12,13 @@ This guide covers the two things that differ from the browser path: storage sele
 import {
   StorageManager,
   MemoryStorageAdapter,
-} from '@atomicmemory/sdk/storage';
+} from '@atomicmemory/sdk/kv-cache';
 
 const adapter = new MemoryStorageAdapter();
-await adapter.initialize();
-
 const storage = new StorageManager([adapter]);
 await storage.initialize();
+// Use the cache, then release its timers when finished.
+await storage.close();
 ```
 
 Note: `MemoryClient` does not use `StorageManager` internally, storage lives server-side in the active memory backend. Instantiate `StorageManager` only if your app needs its own local key-value store.
@@ -35,20 +35,23 @@ The recommended shape on a server is:
 
 ## An Express example
 
+Mount this router after your authentication middleware. It must set `res.locals.userId` from the verified session. Set `ATOMICMEMORY_API_KEY` on the server for Cloud.
+
 ```typescript
 import express from 'express';
 import { MemoryClient } from '@atomicmemory/sdk';
 
-const memory = new MemoryClient({
-  providers: { atomicmemory: { apiUrl: process.env.CORE_URL! } },
-});
+const memory = new MemoryClient();
 await memory.initialize();
 
-const app = express();
+export const app = express.Router();
 app.use(express.json());
 
 app.post('/memory', async (req, res) => {
-  const { userId, content } = req.body;
+  const userId = res.locals.userId;
+  if (typeof userId !== 'string' || !userId || userId !== userId.trim()) return res.sendStatus(401);
+  const content = req.body?.content;
+  if (typeof content !== 'string' || !content.trim()) return res.sendStatus(400);
   await memory.ingest({
     mode: 'text',
     content,
@@ -58,19 +61,19 @@ app.post('/memory', async (req, res) => {
   res.status(204).end();
 });
 
-app.get('/memory/:userId/search', async (req, res) => {
+app.get('/memory/search', async (req, res) => {
+  const userId = res.locals.userId;
+  if (typeof userId !== 'string' || !userId || userId !== userId.trim()) return res.sendStatus(401);
+  const query = req.query.q;
+  if (typeof query !== 'string' || !query.trim()) return res.sendStatus(400);
   const page = await memory.search({
-    query: req.query.q as string,
-    scope: { user: req.params.userId },
+    query,
+    scope: { user: userId },
     limit: 10,
   });
   res.json(page);
 });
-
-app.listen(3000);
 ```
-
-Validating `req.params.userId` against the authenticated session is a load-bearing step, the SDK trusts whatever scope you hand it.
 
 ## Next
 

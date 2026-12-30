@@ -1,11 +1,11 @@
 # Python SDK
 
-The [`atomicmemory` package on PyPI](https://pypi.org/project/atomicmemory/) is a Python port of the TypeScript SDK. It mirrors the public surface 1:1, so everything in this section's Concepts and Guides applies; this page covers the Python dialect: Pydantic models, `httpx` sync and async clients, snake\_case method names, and context-manager lifecycles.
+The [`atomicmemory` package on PyPI](https://pypi.org/project/atomicmemory/) is a client for memory and artifact storage. Python requires explicit provider configuration and offers separate synchronous and asynchronous clients.
 
 ## Install
 
 ```bash
-pip install atomicmemory
+python -m pip install atomicmemory==1.1.4
 ```
 
 ## Quickstart: Hosted Cloud
@@ -40,20 +40,21 @@ with MemoryClient(providers={"atomicmemory": {
         print(hit.memory.content, hit.score)
 ```
 
-`MemoryClient` takes the same provider map as the TypeScript client, in snake\_case. For a self-hosted backend, point `api_url` at your Core instance (`http://localhost:17350` after the [Open Source quickstart](/open-source/quickstart)) and use a key from `am connect env`.
+`MemoryClient` takes the same provider map as the TypeScript client, in snake\_case. For a self-hosted backend, point `api_url` at your Core instance (`http://localhost:17350` after the [Open Source quickstart](/open-source/quickstart)) and set `CORE_API_KEY` from `am instance status --show-secrets` in a private terminal. Pass `os.environ["CORE_API_KEY"]` as `api_key`.
 
-For local embeddings, install `pip install 'atomicmemory[embeddings]'`.
+For local embeddings, run `python -m pip install 'atomicmemory[embeddings]==1.1.4'`.
 
 ## The full client: memory plus storage
 
 `AtomicMemoryClient` wraps the memory namespace together with artifact storage and takes a single connection config:
 
 ```python
+import os
 from atomicmemory import AtomicMemoryClient
 
 with AtomicMemoryClient({
     "apiUrl": "http://localhost:17350",
-    "apiKey": "server-api-key",
+    "apiKey": os.environ["CORE_API_KEY"],
     "userId": "demo",
 }) as client:
     client.memory.initialize()
@@ -74,11 +75,12 @@ Every client has an async twin with the same surface:
 
 ```python
 import asyncio
+import os
 from atomicmemory import AsyncMemoryClient
 
 async def main() -> None:
     async with AsyncMemoryClient(
-        providers={"atomicmemory": {"api_url": "http://localhost:17350"}}
+        providers={"atomicmemory": {"api_url": "http://localhost:17350", "api_key": os.environ["CORE_API_KEY"]}}
     ) as memory:
         await memory.initialize()
         page = await memory.search({"query": "seat preference", "scope": {"user": "demo"}})

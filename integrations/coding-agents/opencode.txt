@@ -35,6 +35,8 @@ A key with a missing or empty URL can select Hosted Cloud. Set the loopback URL 
 
 ## 2. Configure OpenCode
 
+This guide uses the OpenCode V2 layout, with servers under `mcp.servers`. Check `opencode --version` first.
+
 Merge the following [MCP server](https://opencode.ai/docs/mcp-servers/) into your [user config](https://opencode.ai/docs/config/) at `~/.config/opencode/opencode.json` or `opencode.jsonc`. Preserve other servers and replace any existing `atomicmemory` entry. Check for project overrides before opening a workspace with a key.
 
 Replace `you@company.com` with a stable, unique test user ID. For **Connected Local**, add `"ATOMICMEMORY_API_URL": "http://127.0.0.1:17350",` as the first line inside `environment` before saving. Leave the key reference exactly as shown.

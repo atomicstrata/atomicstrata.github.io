@@ -4,7 +4,7 @@ note
 
 This guide bypasses `MemoryClient`. You get storage, local embeddings, and semantic search, but no provider, no extensions, no remote sync. If you want a backend-agnostic client, start at [Using the atomicmemory backend](/sdk/guides/atomicmemory-backend) instead.
 
-The `/storage`, `/embedding`, and `/search` subpath exports work on their own. You can build client-side semantic search over your app's data without ever constructing `MemoryClient`, and without a memory backend of any kind.
+Use `/kv-cache` for local storage, `/embedding` for vectors and `/search` for ranking. The separate `/storage` entry is for server-backed artifacts.
 
 This is the right path when:
 
@@ -19,7 +19,7 @@ This is the right path when:
 import {
   StorageManager,
   IndexedDBStorageAdapter,
-} from '@atomicmemory/sdk/storage';
+} from '@atomicmemory/sdk/kv-cache';
 import { EmbeddingGenerator } from '@atomicmemory/sdk/embedding';
 import { SemanticSearch } from '@atomicmemory/sdk/search';
 
@@ -43,35 +43,22 @@ const docs = [
   { id: '3', text: 'Postgres pgvector supports cosine distance.' },
 ];
 
-for (const doc of docs) {
-  const { embedding } = await generator.generateEmbedding(doc.text);
-  await storage.set(`doc:${doc.id}`, {
-    ...doc,
-    embedding: Array.from(embedding),
-  });
+const search = new SemanticSearch(generator, storage);
+for (const { id, text } of docs) {
+  const { embedding } = await generator.generateEmbedding(text);
+  await search.addContext({ id, content: text, embedding });
 }
 
 // 4. Search
-const { embedding: queryVec } = await generator.generateEmbedding(
-  'service communication',
-);
-
-const keys = await storage.keys();
-const entries = await Promise.all(
-  keys
-    .filter((k) => k.startsWith('doc:'))
-    .map((k) => storage.get<{ id: string; text: string; embedding: number[] }>(k)),
-);
-
-const search = new SemanticSearch();
-const results = search.searchSimilar(queryVec, entries.filter((e) => e !== null));
-
+const results = await search.search('service communication');
 for (const hit of results.slice(0, 3)) {
-  console.log(hit.score.toFixed(3), hit.item.text);
+  console.log(hit.score.toFixed(3), hit.content);
 }
+await generator.dispose();
+await storage.close();
 ```
 
-The exact `SemanticSearch` API differs slightly by version, import the types from `@atomicmemory/sdk/search` and read the shape. The pattern is always: vectorize the query, score it against stored vectors, rank.
+`addContext` writes under the `context:` prefix that `search` reads. Reuse the same database name to search those records on a later visit.
 
 ## When to graduate to MemoryClient
 

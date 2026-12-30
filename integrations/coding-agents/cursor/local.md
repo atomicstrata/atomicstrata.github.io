@@ -107,24 +107,16 @@ Use MCP-only mode when you want explicit memory tools without project rules.
 
 Keep the provider and URL as literals in the [step 2](#2-register-the-mcp-server) `env` object, even when launching from a new shell. For remote Core, use your trusted HTTPS endpoint and `${env:CORE_API_KEY}`. For Mem0, set `ATOMICMEMORY_PROVIDER` to `mem0`, `ATOMICMEMORY_API_URL` to your Mem0 endpoint and `ATOMICMEMORY_API_KEY` to `${env:MEM0_API_KEY}`. Supply only the matching secret through Cursor's environment.
 
-Optional scope values use the same `env` object:
+To fix the user and lock tool calls to it, add these literals to the same `env` object. Replace `you@company.com` with your stable, unique user ID:
 
 ```json
 {
-  "ATOMICMEMORY_SCOPE_USER": "${env:ATOMICMEMORY_SCOPE_USER}",
-  "ATOMICMEMORY_SCOPE_LOCK": "${env:ATOMICMEMORY_SCOPE_LOCK}",
-  "ATOMICMEMORY_SCOPE_AGENT": "${env:ATOMICMEMORY_SCOPE_AGENT}",
-  "ATOMICMEMORY_SCOPE_THREAD": "${env:ATOMICMEMORY_SCOPE_THREAD}"
+  "ATOMICMEMORY_SCOPE_USER": "you@company.com",
+  "ATOMICMEMORY_SCOPE_LOCK": "true"
 }
 ```
 
-For a Connected Local search filter, you may set namespace explicitly:
-
-```json
-{
-  "ATOMICMEMORY_SCOPE_NAMESPACE": "${env:ATOMICMEMORY_SCOPE_NAMESPACE}"
-}
-```
+The server treats any lock value other than `true` or `1` as unlocked, so don't use a placeholder that might not resolve. Leave agent, thread and namespace unset for recall across chats. A namespace filters searches but isn't saved with new memories, so it can hide them.
 
 Optional:
 
@@ -155,7 +147,7 @@ Cursor uses a rule file instead of a packaged skill. Keep the rule small and exp
 -   Search when prior project context may matter.
 -   Store durable preferences, constraints, conventions, and decisions.
 -   Use `memory_package` for broad context.
--   Store handoff snapshots with `mode: "verbatim"`.
+-   Store handoff snapshots with `mode: "verbatim"` and `contentClass: "summary"`.
 
 ## Troubleshooting
 

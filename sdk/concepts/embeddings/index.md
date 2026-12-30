@@ -6,7 +6,7 @@ This is the `/embedding` subpath export. It's independent of `MemoryClient`; the
 
 ## The pipeline
 
-Text goes in, vectors come out, vectors get compared, ranked results come back. The model runs as WASM inside the browser or Node process; on first use it downloads from the Hugging Face CDN and caches in IndexedDB.
+The model runs locally. First use can require a network download for model files and the inference runtime.
 
 ## Default model
 
@@ -24,14 +24,12 @@ const generator = new EmbeddingGenerator({
 });
 
 const result = await generator.generateEmbedding('Hello world');
-// result.embedding is a Float32Array of length 384
+// result.embedding is a number[] of length 384
 ```
 
 ## Caching
 
-First-call latency for a new model is dominated by download (~20 MB for the default) and compile. Subsequent calls in the same session are milliseconds. Across sessions, the ONNX weights are cached in IndexedDB by `transformers.js` itself; the SDK does not re-download.
-
-The `cache-safety` helpers in `src/embedding/` guard against corrupted cache entries, they validate, repair, or re-download as needed.
+`EmbeddingGenerator` caches results in memory by default. Model file caching depends on the runtime and its storage settings. Verify offline loading separately before relying on it.
 
 ## WASM loading
 
@@ -49,4 +47,4 @@ If you're using `MemoryClient` with `atomicmemory-core`, Mem0, or Hindsight, you
 ## Next
 
 -   [Semantic search primitives](/sdk/guides/browser-primitives), using `EmbeddingGenerator` with `SemanticSearch` for a full client-side pipeline
--   [Storage adapters](/sdk/concepts/storage-adapters), where the model cache and any stored vectors live
+-   [Storage adapters](/sdk/concepts/storage-adapters), for persisting your own vectors

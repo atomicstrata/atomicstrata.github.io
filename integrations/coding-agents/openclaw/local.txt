@@ -73,14 +73,12 @@ Example local Core config:
 {
   "apiUrl": "http://127.0.0.1:17350",
   "scope": {
-    "user": "pip",
-    "agent": "openclaw",
-    "namespace": "personal-assistant"
+    "user": "you@company.com"
   }
 }
 ```
 
-Put this object under `plugins.entries.atomicmemory.config` in your OpenClaw configuration. Set `scope.user` only when the local machine user is not the right channel-agnostic memory identity. The loopback quickstart accepts `local-dev-key` when `apiKey` is omitted. For `am init --local`, add the literal `"apiKey": "${CORE_API_KEY}"` alongside `apiUrl`. Supply `CORE_API_KEY` in the gateway environment using the token from `am instance status --show-secrets`. For a managed gateway, inject it through the service manager before restarting. An export in a separate terminal does not update the service.
+Put this object under `plugins.entries.atomicmemory.config` in your OpenClaw configuration. Replace `you@company.com` with your stable, unique user ID, or remove `scope` to use the local machine user. Leave `namespace` out: it filters searches but isn't saved with new memories, so it can hide them. The loopback quickstart accepts `local-dev-key` when `apiKey` is omitted. For `am init --local`, add the literal `"apiKey": "${CORE_API_KEY}"` alongside `apiUrl`. Supply `CORE_API_KEY` in the gateway environment using the token from `am instance status --show-secrets`. For a managed gateway, inject it through the service manager before restarting. An export in a separate terminal does not update the service.
 
 The shipped skill allows the Atomic Memory Cloud and local Core origins. For a custom remote origin, review the plugin skill permissions before connecting.
 

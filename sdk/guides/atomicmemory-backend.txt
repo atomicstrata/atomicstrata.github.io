@@ -21,7 +21,7 @@ await memory.initialize();
 
 ## Health check
 
-Before traffic flows, confirm the backend is reachable:
+Check local initialization and capabilities. This does not probe the server:
 
 ```typescript
 const caps = memory.capabilities();
@@ -32,7 +32,7 @@ console.log(status);
 
 For a deeper liveness check, hit the core `/v1/memories/health` endpoint directly, it returns the full config snapshot (embedding / LLM provider, thresholds).
 
-Connected Local setups started with `am init` use `CORE_API_KEY` from `am instance status --show-secrets`. Production deployments should set an explicit `CORE_API_KEY` on core and pass the same value as `apiKey` in the SDK config.
+Connected Local setups started with `am init --local` use `CORE_API_KEY` from `am instance status --show-secrets`. Production deployments should set an explicit `CORE_API_KEY` on core and pass the same value as `apiKey` in the SDK config.
 
 ## One ingest, one search
 
@@ -55,8 +55,9 @@ Every SDK method has a corresponding HTTP endpoint on core. Useful if you're deb
 
 | SDK method | HTTP endpoint | Endpoint docs |
 | --- | --- | --- |
-| `ingest` | `POST /v1/memories/ingest` | [Ingest](/api-reference/http/ingest-memory) |
-| `search` | `POST /v1/memories/search` | [Search](/api-reference/http/search-memories) |
+| `ingest` (text or messages) | `POST /v1/memories/ingest` | [Ingest](/api-reference/http/ingest-memory) |
+| `ingest` (verbatim) | `POST /v1/memories/ingest/quick` | [Quick ingest](/api-reference/http/ingest-memory-quick) |
+| `search` | `POST /v1/memories/search/fast` | [Fast search](/api-reference/http/search-memories-fast) |
 | `package` | `POST /v1/memories/search` with packaging params | [Search](/api-reference/http/search-memories) |
 | `list` | `GET /v1/memories/list` | [List](/api-reference/http/list-memories) |
 | `get` | `GET /v1/memories/:id` | [Get](/api-reference/http/get-memory) |
@@ -82,12 +83,11 @@ Sending genuinely raw transcripts? Either `redact` them first and pass `contentC
 
 ## Supported extensions
 
-`AtomicMemoryProvider` declares the following extensions. Apps can rely on all of them:
+`AtomicMemoryProvider` declares the following extensions. SDK 1.1.2 reports `update: false`. Check that your deployment supports the corresponding routes:
 
 -   `package`, context packaging with token budgets
 -   `temporal`, `searchAsOf` for point-in-time queries
 -   `versioning`, `history()` per memory ref
--   `update`, in-place updates
 -   `health`, liveness probe
 
 Run `memory.capabilities()` at init and cache the result, you'll know exactly what's available without calling around.

@@ -100,13 +100,9 @@ am init --local
 
 **Recovery:** Resolve the matching check, then re-run `am doctor --smoke`.
 
-## Console dashboard doesn't work in Safari (Connected Local)
+## Open a Connected Local project in Chrome
 
-**Symptom:** A **Local** project's console pages don't fully load in Safari.
-
-**Check:** Local Core must be reachable from your browser at `http://127.0.0.1:17350` by default. Safari's handling of local-network requests from HTTPS pages is the most common cause.
-
-**Recovery:** Use **Google Chrome** for Connected Local console views. Cloud projects are not affected.
+If Safari redirects you to the unsupported browser page, open the same project in **Google Chrome** on the machine running Core. The HTTPS console connects directly to Core at `http://127.0.0.1:17350` by default. Safari blocks that connection. Hosted Cloud projects can stay in Safari.
 
 ## Finding your CORE_API_KEY
 

@@ -93,10 +93,11 @@ The `"raw"` enum value is accepted only on deployments configured with `RAW_CONT
   "content": "Distilled session summary, not a raw transcript.",
   "contentClass": "summary",
   "provenance": { "source": "cursor", "sourceUrl": "cursor://session/<id>" },
-  "metadata": { "dedupe_key": "<stable-id>" },
-  "scope": { "user": "<user>" }
+  "metadata": { "dedupe_key": "<stable-id>" }
 }
 ```
+
+The server adds the user from its configuration. With the scope lock on, a per-call `scope` for a different user fails with `scope is locked`.
 
 See [Using the Open Source backend](/sdk/guides/atomicmemory-backend) for SDK details and `RAW_CONTENT_POLICY`.
 

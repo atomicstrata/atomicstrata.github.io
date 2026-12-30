@@ -2,7 +2,7 @@
 
 Save a travel preference and retrieve it from a new terminal. If you prefer to start in a chat, [choose your coding agent](/integrations/mcp).
 
-**You need:** macOS or Linux and an account at [memory.atomicstrata.ai](https://memory.atomicstrata.ai). No Docker required for the default Hosted Cloud path.
+**You need:** an interactive Bash or zsh terminal on macOS or glibc Linux and an account at [memory.atomicstrata.ai](https://memory.atomicstrata.ai). No Docker required for the default Hosted Cloud path.
 
 1.  1Install and initializeRun the installer; plain `am init` sets up Hosted Cloud.
 2.  2Remember a preferenceWrite one durable fact with `am memory ingest`.
@@ -10,13 +10,13 @@ Save a travel preference and retrieve it from a new terminal. If you prefer to s
 
 ## 1. Install and initialize
 
-Start in a fresh shell. If you've used another backend, [clear old settings first](/cli/environment#switch-back-to-cloud).
+Start in a fresh shell. If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ```bash
 curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
 ```
 
-Plain `am init` defaults to **Hosted Cloud**: browser sign-in, Cloud project selection, and a per-installation API key saved in your local profile. No Docker or OpenAI key is required.
+Sign in and accept **Hosted Cloud**, the default for `am init`. Complete onboarding if prompted. With one Cloud project, init selects it automatically. With several, choose a private test project. The CLI saves its own key.
 
 If the installer updated PATH, open a new terminal or run:
 
@@ -24,17 +24,21 @@ If the installer updated PATH, open a new terminal or run:
 source "$HOME/.atomicmemory/env"
 ```
 
-Already installed `am`? Run `am init` and choose a test project. On a machine without a browser, use `am init --device`.
+Already installed `am`? Run `am init` if you need to set up a project. For a remote terminal, install [without `--init`](/cli/reference#install), then run `am init --device` and sign in on another device.
 
 ## 2. Remember a travel preference
+
+Check `am config profile show` before writing. Use `user_001` only in a private test project. In a shared project, substitute your own unique ID throughout, including in the SDK example.
 
 ```bash
 am --scope-user user_001 memory ingest "For trip K72 I prefer a window seat."
 ```
 
-The CLI uses the stored project API key — you do not need to export `ATOMICMEMORY_API_KEY` after init-managed setup. Use `user_001` only in a private test project. In a shared project, substitute a unique ID throughout.
+You don't need to export `ATOMICMEMORY_API_KEY` after init.
 
 ## 3. Retrieve it for the next task
+
+Open a new terminal with the same profile and user ID. If your shell restores old overrides, clear them again before searching.
 
 ```bash
 am --scope-user user_001 memory search "Which seat should I book for trip K72?"
@@ -44,41 +48,50 @@ Look for the window-seat preference in the returned memory. If extraction is sti
 
 ## 4. Inspect the result
 
-Open the console at [memory.atomicstrata.ai](https://memory.atomicstrata.ai). Under **Memories** you see the stored content; under **Traces** you see the ingest and the search, each with its call type, timing, and reconciliation decision.
+Open the console at [memory.atomicstrata.ai](https://memory.atomicstrata.ai). In the same project, open **Memories** to see the stored preference. In **Traces**, inspect how ingest handled the fact and which memories the search retrieved.
 
 Something not working? See [Troubleshooting](/cloud/troubleshooting).
 
 ## Optional: use the same memory in an application
 
-To wire memory into a Node.js app instead of the CLI, install the client and provide a Cloud key in the server environment:
+With Node.js 22 or later, install the SDK in your server project before loading a dedicated Cloud key from the same project's **API Keys** page.
 
 ```bash
-npm install @atomicmemory/sdk
+npm install @atomicmemory/sdk@1.1.2
 ```
 
 ```bash
-printf 'Project key: '; IFS= read -rs ATOMICMEMORY_API_KEY && export ATOMICMEMORY_API_KEY
+unset ATOMICMEMORY_API_KEY
+printf 'Project key: '; IFS= read -rs ATOMICMEMORY_API_KEY && test "${#ATOMICMEMORY_API_KEY}" -gt 0 && export ATOMICMEMORY_API_KEY && printf '\n'
 ```
 
-In Bash or zsh, paste a dedicated project key from **API Keys** at the hidden prompt. The SDK needs its own credentials. Skip the ingest below if you already saved the preference with `am`.
+Paste the key at the hidden prompt. Save this as `recall.mjs`. It searches the memory you already saved with `am`. Pass `--save` only if you skipped the CLI write.
 
-```typescript
+```js
 import { MemoryClient } from '@atomicmemory/sdk';
 
 const memory = new MemoryClient();
 await memory.initialize();
 
-await memory.ingest({
-  mode: 'messages',
-  messages: [{ role: 'user', content: 'For trip K72 I prefer a window seat.' }],
-  scope: { user: 'user_001' },
-});
+const scope = { user: 'user_001' };
+if (process.argv.includes('--save')) {
+  await memory.ingest({
+    mode: 'messages',
+    messages: [{ role: 'user', content: 'For trip K72 I prefer a window seat.' }],
+    scope,
+  });
+}
 
 const page = await memory.search({
   query: 'Which seat should I book for trip K72?',
-  scope: { user: 'user_001' },
+  scope,
 });
 console.log(page.results.map(hit => hit.memory.content));
+```
+
+```bash
+node recall.mjs
+unset ATOMICMEMORY_API_KEY
 ```
 
 The `scope` says who this memory belongs to. Derive it from your signed-in user on the server. Anyone with the project key can request other user IDs.

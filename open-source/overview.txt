@@ -10,11 +10,11 @@ See [Cloud vs Open Source](/cloud-vs-open-source) for the side-by-side, or switc
 
 ## Start here
 
-1.  1Run the engine`am init` starts Core in Docker and verifies the pipeline.
+1.  1Run the engine`am init --local` starts Core in Docker and verifies the pipeline.
 2.  2Write and retrieveStore one preference and search for it.
 3.  3Go deeperRead the architecture behind the engine.
 
-**→ [Open Source Quickstart](/open-source/quickstart)** — install the CLI, run `am init`, and complete the memory loop locally.
+**→ [Open Source Quickstart](/open-source/quickstart)** — install the CLI, run `am init --local`, and complete the memory loop locally.
 
 ## What you operate
 

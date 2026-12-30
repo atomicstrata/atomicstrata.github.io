@@ -38,9 +38,14 @@ The allowlist checks hostnames, not protocols or ports, and still permits loopba
 | Session ID | In **Store Message**, set this to the same value as **User ID**. |
 | Scope to session | Leave off in **Search Context**. |
 
-Store Message inherits the current flow session if **Session ID** is blank. Cloud treats that session as the memory subject instead of **User ID**. Setting both fields to the same per-user value makes the write and lookup use the same subject. Do not reuse that value across users. See [Scopes and identity](/sdk/concepts/scopes-and-identity).
+In plugin 0.1.17, open advanced settings to set **Session ID**. Store Message inherits the current flow session if **Session ID** is blank. Cloud treats that session as the memory subject instead of **User ID**. Setting both fields to the same per-user value makes the write and lookup use the same subject. Do not reuse that value across users. See [Scopes and identity](/sdk/concepts/scopes-and-identity).
 
-Use **Store Message** and **Search Context** for this Cloud quickstart. Store a synthetic preference, then search for the same text to verify recall. Turn off **Use packaged context** for this check to see the matched records.
+## 5. Check recall
+
+1.  Send `I prefer dark mode.` to **Store Message**. Check the created and updated counts. Its text output echoes the input even if nothing was saved.
+2.  Run **Search Context** separately with **Use packaged context** off. Enter `What display mode do I prefer?` as **Query** and inspect **Context**. If empty, check the project key and both identity fields before retrying.
+
+If you need distinct conversation IDs, use the [Python SDK](/sdk/python) with only `scope.user` for Cloud memory and keep conversation IDs in your app.
 
 For component behavior and flow patterns, see [Langflow Local](/integrations/frameworks/langflow/local).
 

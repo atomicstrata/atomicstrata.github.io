@@ -10,14 +10,14 @@
 
 ## How it works
 
-Each project is isolated — its memories, keys, traces, and usage never cross into another project. New projects use the slug `default` (`default-project` is a legacy alias from earlier versions, not something you'll see created today). Where memory data physically lives depends on the project **type** you choose at creation:
+Each project is isolated — its memories, keys, traces, and usage never cross into another project. Use the ID or slug of the project you selected. Where memory data physically lives depends on the project **type** you choose at creation:
 
--   A **Local** project runs against your own Core — connected with `am init`. Memories stay on your machine; the console still receives a runtime heartbeat and operation traces from that Core, so you get inspectable console visibility without your memory content ever leaving your infrastructure.
+-   A **Local** project runs against your own Core, connected with `am init --local`. Core stores memories locally and sends a runtime heartbeat and operation traces to the console. External model providers can receive content for extraction and embedding.
 -   A **Cloud** project is fully managed by Atomic Memory: memories, traces, and heartbeat all live in Atomic Memory, and you authenticate with a project API key from anywhere.
 
 info
 
-A Local project's Core must be reachable from your browser (`am init` wires this up on `http://127.0.0.1:17350` by default). A Cloud project needs none of this — just an API key.
+A Local project's Core must be reachable from your browser (`am init --local` wires this up on `http://127.0.0.1:17350` by default). A Cloud project needs none of this — just an API key.
 
 ## Key capabilities
 

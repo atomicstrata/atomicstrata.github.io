@@ -18,7 +18,7 @@ Skip step 1 and use your instance token in step 3. The default `am init --local`
 
 Before upgrading to 0.2.3, set `ATOMICMEMORY_API_URL` to your Core URL in every Hermes launcher and gateway service. A key without a URL selects Hosted Cloud and can send your Core token there.
 
-Use the Python 3.10+ environment that runs Hermes:
+You need Node.js 22 or newer for the installer. Use the Python 3.10+ environment that runs Hermes:
 
 ```bash
 unset ATOMICMEMORY_API_KEY
@@ -114,7 +114,7 @@ Secrets stay in the environment, not in the Hermes config file.
 The host's `user_id` overrides saved `scope_user`, which overrides `ATOMICMEMORY_SCOPE_USER`. Remove `scope_user` from the profile's JSON to use the environment fallback, then restart Hermes. For example, set the fallback before starting a new session:
 
 ```bash
-export ATOMICMEMORY_SCOPE_USER="pip"
+export ATOMICMEMORY_SCOPE_USER="you@company.com"
 ```
 
 For local provider development, install from a checkout instead:
@@ -123,9 +123,12 @@ For local provider development, install from a checkout instead:
 git clone https://github.com/atomicstrata/atomicmemory.git
 cd atomicmemory
 
-mkdir -p "$HERMES_HOME/plugins"
-ln -s "$(pwd)/plugins/hermes" "$HERMES_HOME/plugins/atomicmemory"
+hermes_home="${HERMES_HOME:-$HOME/.hermes}"
+mkdir -p "$hermes_home/plugins"
+ln -s "$(pwd)/plugins/hermes" "$hermes_home/plugins/atomicmemory"
 ```
+
+If `plugins/atomicmemory` already exists there, move it aside before running `ln`. Otherwise the link is created inside the old directory.
 
 The published npm package is the supported distribution path for the provider itself. Its `plugin.yaml` declares the Python SDK dependency that Hermes should install into its own Python environment.
 
@@ -171,7 +174,7 @@ See [Integrations overview](/integrations/overview#verbatim-ingest-and-contentcl
 
 ## Update
 
-After changing the Hermes provider, restart Hermes so it reloads the plugin. For published installs, rerun `npx -y @atomicmemory/hermes-plugin install` after updating the package. For source installs, update the monorepo checkout and refresh the symlink before restarting.
+After changing the Hermes provider, restart Hermes so it reloads the plugin. For published installs, set the Core URL as in [step 2](#2-install-the-provider), then run `npx -y @atomicmemory/hermes-plugin@0.2.3 install`. For source installs, update the monorepo checkout and refresh the symlink before restarting.
 
 ## Development
 

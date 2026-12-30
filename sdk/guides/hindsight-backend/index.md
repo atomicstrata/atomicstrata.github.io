@@ -56,10 +56,11 @@ Two provider-specific behaviors to plan around:
 Use the capability-probing pattern from [Capabilities](/sdk/concepts/capabilities) to handle differences gracefully:
 
 ```typescript
-const caps = memory.capabilities();
+import type { Reflector } from '@atomicmemory/sdk';
 
-if (caps.extensions.reflect) {
-  const insight = await memory.reflect({ query, scope });
+const reflector = memory.getExtension<Reflector>('reflect');
+if (reflector) {
+  const insights = await reflector.reflect('What seat do I prefer?', { user: 'demo' });
 }
 ```
 
@@ -68,17 +69,16 @@ if (caps.extensions.reflect) {
 Beyond the standard surface, the provider advertises two custom extensions for Hindsight's async ingestion model:
 
 ```typescript
-const caps = memory.capabilities();
-// caps.customExtensions: 'hindsight.retain', 'hindsight.operations'
+import type { HindsightRetainHandle, HindsightOperationsHandle } from '@atomicmemory/sdk';
 
-// Raw retain response (bank id, operation ids, usage)
-const retain = memory.getExtension('hindsight.retain');
-const res = await retain.retain(input);
-
-// Poll background operations
-const ops = memory.getExtension('hindsight.operations');
-const page = await ops.list({ user: 'demo' });
-const op = await ops.get({ user: 'demo' }, res.operation_id);
+const scope = { user: 'demo' };
+const retain = memory.getExtension<HindsightRetainHandle>('hindsight.retain');
+const ops = memory.getExtension<HindsightOperationsHandle>('hindsight.operations');
+if (!retain || !ops) throw new Error('Hindsight extensions unavailable');
+const res = await retain.retain({ mode: 'text', content: 'I prefer aisle seats.', scope });
+for (const id of res.operation_ids ?? (res.operation_id ? [res.operation_id] : [])) {
+  console.log(await ops.get(scope, id));
+}
 ```
 
 ## When to pick Hindsight

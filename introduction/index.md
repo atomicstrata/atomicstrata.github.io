@@ -39,7 +39,7 @@ The diagram is a mental model, not hidden magic. Your application chooses the sc
 
 ### Scope keeps memory in the right place
 
-A **scope** is the boundary a memory belongs to. Most applications begin with a user scope: one person’s preferences should not appear in another person’s conversation. Teams can add workspace or agent boundaries as their product needs them. Learn more in [Scopes and identity](/sdk/concepts/scopes-and-identity).
+A **scope** is the boundary a memory belongs to. Most applications begin with a user scope. On Hosted Cloud, derive a stable user ID from the signed-in account on your server and leave the thread unset. Anyone with a project key can request other users' memories in that project. Use separate projects when access must be isolated. Check [Scopes and identity](/sdk/concepts/scopes-and-identity) before relying on provider-specific filters.
 
 ### Retrieval brings back only what helps
 
@@ -51,7 +51,7 @@ A **scope** is the boundary a memory belongs to. Most applications begin with a 
 
 ## What you get
 
--   **Console visibility** — every ingest, search, and mutation writes an inspectable trace with its call type, timing, and reconciliation decision. Memory Explorer shows the actual stored content.
+-   **Console visibility** — inspect how ingest reconciled a fact and which memories a search retrieved under **Traces**. See stored content under **Memories**.
 -   **Portable integrations** — the same SDK, MCP tools, and HTTP API back your agents and frameworks. See [Integrations](/integrations/overview).
 -   **Nothing to operate** — no database to run, no engine to upgrade.
 

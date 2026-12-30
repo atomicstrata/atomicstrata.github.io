@@ -15,7 +15,7 @@ The **Playground** lets you ingest memories and run searches against your projec
 Authenticate with the credential for this project's type, then work in the **Ingest** or **Search** tab.
 
 -   **Cloud project** - paste a Cloud project API key (starts with `amc_`) from [API Keys](/cloud/how-to/api-keys) into the key field. Requests proxy same-origin through the dashboard.
--   **Local project** - paste your project's Local Core token, the same one `am init` configured on your Core (see [Authentication](/cloud/authentication#local-core-token-or-core_api_key)). Requests go straight to your Core instance, not through the Cloud gateway.
+-   **Local project** - paste your project's Local Core token, the same one `am init --local` configured on your Core (see [Authentication](/cloud/authentication#local-core-token-or-core_api_key)). Requests go straight to your Core instance, not through the Cloud gateway.
 
 ### Run a call
 

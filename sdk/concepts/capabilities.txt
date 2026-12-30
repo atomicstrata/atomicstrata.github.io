@@ -9,8 +9,8 @@ Every provider returns a `Capabilities` object from its `capabilities()` method,
 ```typescript
 const caps = memory.capabilities();
 // {
-//   ingestModes: ['text', 'messages', 'memory'],
-//   requiredScope: { default: ['user'], ingest: ['user', 'namespace'] },
+//   ingestModes: ['text', 'messages', 'verbatim'],
+//   requiredScope: { default: ['user'] },
 //   extensions: { package: true, temporal: true, versioning: true, health: true, ... },
 //   customExtensions: { ... },
 // }
@@ -18,7 +18,7 @@ const caps = memory.capabilities();
 
 Three fields matter in practice:
 
--   **`ingestModes`**, which shapes of input the provider accepts. Most providers accept all three; some specialize.
+-   **`ingestModes`**, which shapes of input the provider accepts. Mem0 and Hindsight accept only `text` and `messages`.
 -   **`requiredScope`**, which scope fields must be present in a request. A `default` array lists the fields required across all operations, with optional per-operation overrides keyed by operation name (`ingest`, `search`, `get`, `delete`, `list`, `package`, `update`, ...). A workspace-only provider might require `namespace` in `default`; a personal-memory provider might require only `user`.
 -   **`extensions`**, a record of capability keys to booleans. `package`, `temporal`, `versioning`, `update`, `graph`, `forget`, `profile`, `reflect`, `batch`, `health`. If `extensions.package` is `true`, the provider supports `memory.package()`. If `false`, calling `memory.package()` raises `UnsupportedOperationError`.
 
@@ -29,7 +29,7 @@ The public way to get at an extension is `provider.getExtension<T>(name)`:
 ```typescript
 import type { Packager } from '@atomicmemory/sdk';
 
-const packager = provider.getExtension<Packager>('package');
+const packager = provider.getExtension?.<Packager>('package');
 if (packager) {
   const pkg = await packager.package(request);
   // use pkg.text directly as injected context

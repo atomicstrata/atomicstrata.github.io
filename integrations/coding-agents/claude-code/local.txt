@@ -49,6 +49,8 @@ docker run -d --pull always \
 
 ### 2. Install the plugin
 
+The plugin needs Node.js 22 or newer, `jq` and `curl`. MCP-only mode needs only Node.js.
+
 First [clear old registrations](#clear-old-registrations), even if you're only re-enabling the plugin. For [MCP-only mode](#mcp-only-mode), skip the plugin steps. If you disabled an existing plugin in this project, run `claude plugin enable claude-code@atomicmemory --scope local` with the key unset. For a new install, run from the project root:
 
 ```bash
@@ -182,11 +184,13 @@ For either setup, [approve the project MCP server](#claude-code-does-not-show-at
 
 ### CLI-generated hooks
 
-The plugin ships hooks by default. If you maintain your own Claude Code config, the Atomic Memory CLI can generate equivalent hook snippets:
+The plugin ships its own hooks. Use it unless you maintain your own Claude Code config and already have the [deprecated `atomicmemory` npm CLI](/cli/reference#core-cli-atomicmemorycli). This command prints a snippet for `UserPromptSubmit`, `PostCompact` and `Stop` only. It doesn't edit your files:
 
 ```bash
 atomicmemory hooks install --host claude-code --runtime node
 ```
+
+Review and merge the snippet yourself. Don't combine it with the plugin, or both will run on the same events.
 
 Node is the default hook runtime because it shares the TypeScript SDK adapter and CLI packaging. Python hook generation is available for Python-first environments that provide a compatible hook runner.
 
@@ -210,9 +214,11 @@ Default behavior:
 Common overrides (**Connected Local / self-hosted only**):
 
 ```bash
-export ATOMICMEMORY_SCOPE_NAMESPACE="repo-or-project"
+export ATOMICMEMORY_SCOPE_USER="you@company.com"
 export ATOMICMEMORY_CAPTURE_LEVEL=balanced
 ```
+
+Replace `you@company.com` with your stable, unique user ID. Leave namespace unset unless you need a search filter: it can hide newly saved memories.
 
 Claude Code hooks and the MCP server use `ATOMICMEMORY_*` values for service URL, scope, and capture policy. When omitted, the local defaults are `ATOMICMEMORY_API_URL=http://127.0.0.1:17350` and `ATOMICMEMORY_API_KEY=local-dev-key`.
 
@@ -320,7 +326,7 @@ Do not use `enableAllProjectMcpServers` casually in normal projects. It trusts a
 | `claude-code` provider fails | Run `claude auth login`, then verify with `claude auth status --json`, `claude doctor`, or `claude --version`. Use `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` for hosted or team deployments. |
 | External service connection fails | Verify `ATOMICMEMORY_API_URL` and `ATOMICMEMORY_API_KEY`. |
 | Unexpected memory sharing | Check the user ID and [scope semantics](/sdk/concepts/scopes-and-identity#atomicmemory-provider-boundaries) for your backend. |
-| Hook output is missing | Confirm `atomicmemory` resolves in the Claude Code hook environment with `command -v atomicmemory`. |
+| Hook output is missing | For the plugin, confirm `jq` and `curl` resolve in the Claude Code hook environment. For CLI-generated hooks, check `command -v atomicmemory` there. |
 
 ## Development
 

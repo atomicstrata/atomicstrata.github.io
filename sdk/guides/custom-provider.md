@@ -9,6 +9,7 @@ Extend `BaseMemoryProvider`, it provides the scope-validation scaffolding and a 
 ```typescript
 import {
   BaseMemoryProvider,
+  MemoryClient,
   type Capabilities,
   type IngestInput,
   type IngestResult,
@@ -29,7 +30,7 @@ export class MyProvider extends BaseMemoryProvider {
 
   capabilities(): Capabilities {
     return {
-      ingestModes: ['text', 'messages', 'memory'],
+      ingestModes: ['text', 'messages', 'verbatim'],
       requiredScope: {
         default: ['user'],
       },
@@ -43,7 +44,7 @@ export class MyProvider extends BaseMemoryProvider {
         reflect: false,
         versioning: false,
         batch: false,
-        health: true,
+        health: false,
       },
       customExtensions: {},
     };
@@ -59,14 +60,14 @@ export class MyProvider extends BaseMemoryProvider {
     return res.json();
   }
 
-  protected async doSearch(request: SearchRequest): Promise<SearchResultPage> { /* ... */ }
-  protected async doGet(ref: MemoryRef): Promise<Memory | null> { /* ... */ }
-  protected async doDelete(ref: MemoryRef): Promise<void> { /* ... */ }
-  protected async doList(request: ListRequest): Promise<ListResultPage> { /* ... */ }
+  protected async doSearch(request: SearchRequest): Promise<SearchResultPage> { throw new Error('Implement this operation'); }
+  protected async doGet(ref: MemoryRef): Promise<Memory | null> { throw new Error('Implement this operation'); }
+  protected async doDelete(ref: MemoryRef): Promise<void> { throw new Error('Implement this operation'); }
+  protected async doList(request: ListRequest): Promise<ListResultPage> { throw new Error('Implement this operation'); }
 }
 ```
 
-`BaseMemoryProvider` implements the public `ingest` / `search` / `get` / `delete` / `list` methods for you, they run scope validation and error wrapping, then call the protected `do*` hooks above. You only implement the hooks plus `capabilities()` and `name`. Everything else is opt-in.
+Replace the throwing stubs before using this skeleton. `BaseMemoryProvider` implements the public `ingest` / `search` / `get` / `delete` / `list` methods for you, they run scope validation and error wrapping, then call the protected `do*` hooks above. You only implement the hooks plus `capabilities()` and `name`. Everything else is opt-in.
 
 ## Register the provider
 
@@ -80,6 +81,9 @@ const memory = new MemoryClient({
     'my-provider': { endpoint: 'https://memory.internal.example.com' },
   },
 });
+await memory.initialize({
+  'my-provider': (config) => ({ provider: new MyProvider(config) }),
+});
 ```
 
 ## Declaring capabilities accurately
@@ -91,7 +95,7 @@ Two rules:
 
 ## Implementing an extension
 
-If you want to support context packaging:
+For context packaging, add this method to the provider above. Supply your own `fitBudget` helper to return the retained results, formatted output, token count and whether the budget limited the output:
 
 ```typescript
 import type { Packager, PackageRequest, ContextPackage } from '@atomicmemory/sdk';
@@ -101,8 +105,10 @@ export class MyProvider extends BaseMemoryProvider implements Packager {
 
   async package(request: PackageRequest): Promise<ContextPackage> {
     const page = await this.search(request);
-    const text = formatInjection(page.results, request.tokenBudget ?? 2000);
-    return { text, results: page.results, tokens: approxTokens(text) };
+    const text = page.results.map(hit => hit.memory.content).join('\n');
+    // Implement token counting and trimming for your model.
+    const { tokens, budgetConstrained, results, output } = fitBudget(text, page.results, request.tokenBudget ?? 2000);
+    return { text: output, results, tokens, budgetConstrained };
   }
 }
 ```

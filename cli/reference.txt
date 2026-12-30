@@ -4,7 +4,7 @@ New to `am`? [Save your first memory](/cli). For a specific command, see the [co
 
 ## Atomic Memory CLI (am)
 
-The **Atomic Memory CLI** (**`am`**) is the primary CLI for Hosted Cloud and Connected Local: browser login, project management, API keys, memory commands, and agent host MCP wiring.
+The **Atomic Memory CLI** (**`am`**) is the primary CLI for Hosted Cloud and Connected Local: browser login, project management, API keys, memory commands, and diagnostics. For Hosted Cloud on 0.5.0, [configure MCP manually](#agent-host-mcp-manual-install) even if the init success message suggests `am integrate`.
 
 Install from `get.atomicstrata.ai`. Defaults to `https://api.atomicstrata.ai`.
 
@@ -22,29 +22,29 @@ source "$HOME/.atomicmemory/env"
 Install only, then choose a backend:
 
 ```bash
-curl -fsSL https://get.atomicstrata.ai/install.sh | sh
+curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh
 source "$HOME/.atomicmemory/env"
 ```
 
 Run `am init` for Hosted Cloud or `am init --local` for Connected Local. These examples use `am` 0.5.0. Check `am --version` and `am init --help`. If `--cloud` or `--local` is missing, rerun the installer and check `command -v am` for an older binary on your PATH.
 
-Prebuilt binaries for macOS and Linux (x86\_64 + arm64). Installs to `~/.local/bin` by default and adds the **`am`** symlink. PATH activation lives in `~/.atomicmemory/env`. Credentials are stored separately (see [Defaults](#defaults) below).
+Prebuilt binaries support macOS and glibc Linux (x86\_64 and arm64). The installer writes the `am` binary to the first suitable writable directory on PATH among `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`, falling back to `~/.local/bin`. PATH activation lives in `~/.atomicmemory/env`. Credentials are stored separately (see [Defaults](#defaults) below).
 
 Pin a version (for example, `0.5.0`):
 
 ```bash
-curl -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --version 0.5.0
+curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --version 0.5.0
 ```
 
 Skip PATH modification:
 
 ```bash
-curl -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --no-modify-path
+curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --no-modify-path
 ```
 
 Do I need `am init` after install?
 
-**Yes.** Install alone only puts `am` on your PATH. You must run `am init` before memory commands, project linking, or agent MCP install — unless you used the `--init` one-liner above, which runs `am init` for you.
+For a fresh interactive setup, run `am init` once. The `--init` installer already does this and requires an interactive terminal. Updating the binary keeps existing profiles. For Cloud memory commands you can also supply a [project key](/cloud/authentication#cli-auth-modes) directly.
 
 Pick a path in the next two sections:
 
@@ -68,7 +68,7 @@ Interactive `am init` offers:
 
 Use a private test project for `user_001`. In a shared project replace it with a stable, unique ID. Use the same ID in your agent configuration.
 
-On a remote terminal, use `am init --device` and follow the sign-in instructions on another device. For automation after login, specify the project:
+On a remote terminal, use `am init --device` and follow the sign-in instructions on another device. For automation after login, specify the project. Its type selects the backend, so confirm it's a Cloud project first.
 
 ```bash
 am init --yes --project "<cloud-project-id>"
@@ -80,7 +80,7 @@ Full SDK walkthrough: [Quickstart](/quickstart). Something not working? See [Tro
 
 ### Connected Local: am init --local (opt-in)
 
-Connected Local is the **second** init path, not the default after install. Use it when you want Core on this machine with console visibility. Core runs in Docker. For the default provider, set `OPENAI_API_KEY` in your environment:
+Connected Local is the **second** init path, not the default after install. Use it when you want Core on this machine with console visibility. Core runs in Docker. For the OpenAI provider, enter the key at the hidden prompt to save it, or supply `OPENAI_API_KEY` from a secret manager for this run.
 
 ```bash
 am init --local
@@ -108,16 +108,13 @@ In a private terminal only, `am instance status --show-secrets` prints the `CORE
 
 ### Migration
 
-Move memories from a Local project into a Cloud project after upgrading to Basic:
+Move one user's memories from Local to Cloud on Basic or higher. Start with the Connected Local profile selected. Follow the [migration walkthrough](/cloud/how-to/migrate) to create a private export, verify the identities and import into the intended Cloud project.
 
-```bash
-am migrate export --project "<local-project-slug>"
-am migrate import --file "<path-to-export.jsonl>" --target-project "<cloud-project-slug>"
-```
+Export uses the linked identity or, without one, `default`. To export another user with a Core key, add `--user-id "<user-id>"`. The global `--scope-user` doesn't select the export user. A Connected Local JWT requires its bound ID. Check the record count and user IDs before importing. If a Local record has a session ID, 0.5.0 exports it as `scope.user`. Cloud import uses that value ahead of `user_id`. Stop if it would place data under the wrong user.
 
 **Export** requires an **active Connected Local profile**. Switch with `am config profile use <local-profile>` before exporting (see [Switch Hosted Cloud and Connected Local](/cloud/faq/switch-cli-profiles)). Export fails without mutating your profile if the active profile is Hosted Cloud.
 
-**Import** sends records in chunks of 500 per request. v1 supports `--mode merge` only (the default). Imported memories merge with existing scope data; `--mode replace-scope` is rejected by the Cloud API today.
+**Import** sends records in chunks of 500 per request. v1 supports `--mode merge` only (the default). Imported memories merge with existing scope data. The Cloud API rejects `--mode replace-scope`. Check the `failed` count even when the command exits successfully.
 
 Memory-only — trace history doesn't move. Full walkthrough: [Migrate to Atomic Memory](/cloud/how-to/migrate).
 
@@ -125,19 +122,21 @@ Memory-only — trace history doesn't move. Full walkthrough: [Migrate to Atomic
 
 For Hosted Cloud with `am` 0.5.0, follow your [agent's MCP guide](/integrations/mcp) to configure the server manually. If you already ran `am integrate`, [check the existing configuration](#repair-cloud-mcp).
 
-`am init` saves a per-install CLI key for `am memory *`, but it does **not** print that secret. Follow the [host guide](/integrations/overview#coding-agents) to install the server and create a dedicated key. If you already created one for this host, reuse it. Otherwise, for example:
+`am init` saves a per-install CLI key for `am memory *`, but it does **not** print that secret. Follow the [host guide](/integrations/overview#coding-agents) to install the server and create a dedicated key. If you already created one for this host, reuse it. Otherwise, create one on the project's [API Keys](/cloud/how-to/api-keys) page.
+
+Alternatively, run this in a private terminal with logging disabled. In 0.5.0 the secret appears on stderr even with `--quiet`, and in the default and JSON output on stdout. Keep both streams out of logs.
 
 ```bash
 am key create mcp
 ```
 
-You can also create the key on the project's [API Keys](/cloud/how-to/api-keys) page. Save the one-time secret in a secret manager and have it set `ATOMICMEMORY_API_KEY` for the host process. Keep a stable per-person user ID and scope lock in your personal MCP configuration.
+Save the one-time secret in a secret manager and have it set `ATOMICMEMORY_API_KEY` for the host process. Keep a stable per-person user ID and scope lock in your personal MCP configuration.
 
 Use the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh) for a temporary session.
 
 #### Repair Cloud MCP
 
-Check `am --version`. On 0.5.0, `am integrate` uses `USER`, then `USERNAME`, then `default` if neither is set, even if you pass `--scope-user`. Two people in the same project can end up using the same ID. It also filters searches by project ID as a namespace, which can hide newly saved memories.
+Check `am --version`. On 0.5.0, `am integrate` uses `USER`, then `USERNAME`, then `default` if neither is set, ignoring both `--scope-user` and `ATOMICMEMORY_SCOPE_USER`. Two people in the same project can end up using the same ID. The generated entry also puts the project ID in the namespace filter for searches. Ingest doesn't set that namespace, so searches can miss newly saved memories. `am integrate doctor` compares against the generated configuration and can't verify recall.
 
 1.  Open the existing `atomicmemory` entry in your [agent's configuration](/integrations/mcp). Note the current `ATOMICMEMORY_SCOPE_USER` before replacing the entry with the manual configuration for your host. Keep only one entry.
 2.  Set `ATOMICMEMORY_SCOPE_USER` to a stable ID unique to you in this project and `ATOMICMEMORY_SCOPE_LOCK=true`. Reuse the old ID only if it was yours alone. Changing IDs leaves existing memories under the old ID.
@@ -184,7 +183,7 @@ am --scope-user user_001 memory search "seat preference"
 am --scope-user user_001 memory list
 ```
 
-Init-managed Hosted profiles ignore a stale `ATOMICMEMORY_API_KEY` in your shell. To force a one-off override, set `ATOMICMEMORY_API_KEY_FORCE=1`. For hand-created Cloud profiles or SDK/MCP clients outside the CLI, load `ATOMICMEMORY_API_KEY` using a secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh).
+An init-managed Cloud profile prefers the saved key bound to its endpoint and project. If no matching key is available, it can use an exported `ATOMICMEMORY_API_KEY`. Clear old keys before switching endpoints. Use `ATOMICMEMORY_API_KEY_FORCE=1` only for an intentional override. For hand-created Cloud profiles or SDK/MCP clients outside the CLI, load `ATOMICMEMORY_API_KEY` using a secret manager or the [hidden prompt](/cli#load-a-host-key-in-bash-or-zsh).
 
 See [Memory commands](/cli/memory) for file input, JSON output, automation and safe cleanup. See [Authentication](/cloud/authentication) for credentials.
 
@@ -195,6 +194,8 @@ See [Memory commands](/cli/memory) for file input, JSON output, automation and s
 | API URL | `https://api.atomicstrata.ai` |
 | Default profile | `cloud` (Hosted Cloud after plain `am init`) |
 | OAuth callback | `http://127.0.0.1:9876/callback` |
+
+Use the profile name from `am config profile list`. In the saved profile, `hosted-cloud-<project-id>` is a credential reference. Passing it as a profile name can select an unconfigured profile.
 
 Config and credentials live under the OS application support directory:
 
@@ -244,7 +245,7 @@ Grouped by job — each group links back to the section above.
 
 | Command | Description |
 | --- | --- |
-| `am migrate export --project <slug>` | Export a Local project's memories |
+| `am migrate export --project <slug>` | Export one Local user's memories |
 | `am migrate import --file <path> --target-project <slug>` | Import exported memories into a Cloud project |
 
 #### Cloud administration
@@ -259,7 +260,7 @@ Grouped by job — each group links back to the section above.
 ### Uninstall
 
 ```bash
-curl -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --uninstall
+curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --uninstall
 ```
 
 Removes binaries and PATH blocks. Config and credentials in the application support directory are left intact unless you purge them manually.
@@ -280,7 +281,7 @@ Removes binaries and PATH blocks. Config and credentials in the application supp
 
 Deprecated: use `am`
 
-The legacy Node.js `@atomicmemory/cli` (`atomicmemory`) is deprecated and no longer documented here. Use the [Atomic Memory CLI (`am`)](#atomic-memory-cli-am) for sign-in, `am init`, memory commands, and agent MCP install.
+The legacy Node.js `@atomicmemory/cli` (`atomicmemory`) is deprecated and no longer documented here. Use the [Atomic Memory CLI (`am`)](#atomic-memory-cli-am) for sign-in, `am init` and memory commands. For Cloud agents, use [manual MCP setup](/integrations/mcp).
 
 The npm package stays published only for two leftover paths:
 

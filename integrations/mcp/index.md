@@ -71,7 +71,7 @@ Check for `gate B4`, then [verify the Cloud user and lock](/integrations/overvie
 | Tool | When to use it |
 | --- | --- |
 | `memory_search` | Find relevant facts by meaning. Supply `query` and optionally `limit`. |
-| `memory_ingest` | Save a note with `mode: "text"`, a conversation with `"messages"`, or one exact summary with `"verbatim"`. |
+| `memory_ingest` | Save a note with `mode: "text"`, a conversation with `"messages"`, or one exact summary with `"verbatim"` and `contentClass: "summary"`. |
 | `memory_package` | Prepare context for a prompt with `query` and `tokenBudget`. |
 | `memory_list` | Inspect recent records in the configured scope. |
 
@@ -94,7 +94,7 @@ The agent launches `atomicmemory-mcp` from `@atomicmemory/mcp-server@0.1.6` over
 
 For Local, set the Core URL **before** supplying a token. A key without a URL can send a Local token to Cloud. Keep secrets out of chat, version control and command arguments. Use a trusted workspace: other processes launched by the agent may inherit environment variables.
 
-`am init` saves a credential for the CLI. Changing the active CLI profile leaves existing MCP registrations in place. For Hosted Cloud, use the [manual configuration](/cli#agent-host-mcp-manual-install) and leave agent, thread and namespace unset. A scope lock limits the tools on this server. A project key can still access other users in that project.
+`am init` saves a credential for the CLI. Changing the active CLI profile leaves existing MCP registrations in place. For Hosted Cloud, follow your [agent's guide](#1-choose-your-agent) and leave agent, thread and namespace unset. A scope lock limits the tools on this server. A project key can still access other users in that project.
 
 ## Troubleshoot and disconnect
 
