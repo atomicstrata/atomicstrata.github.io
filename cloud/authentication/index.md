@@ -74,10 +74,10 @@ Properties:
 Example:
 
 ```bash
-curl -X POST https://api.atomicstrata.ai/v1/memories/search/fast \
+curl https://api.atomicstrata.ai/v1/memories/search/fast \
   -H "Authorization: Bearer $ATOMICMEMORY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"user_id": "default", "query": "seat preference", "limit": 5}'
+  -H 'Content-Type: application/json' \
+  -d '{"user_id":"default","query":"seat preference"}'
 ```
 
 ### SDK and MCP

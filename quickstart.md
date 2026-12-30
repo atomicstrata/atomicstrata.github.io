@@ -10,21 +10,21 @@ Save a travel preference and retrieve it from a new terminal. If you prefer to s
 
 ## 1. Install and initialize
 
-Start in a fresh shell. If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
+Install `am`:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
+curl -fsS https://get.atomicstrata.ai/install.sh | sh
 ```
 
-Sign in and accept **Hosted Cloud**, the default for `am init`. Complete onboarding if prompted. With one Cloud project, init selects it automatically. With several, choose a private test project. The CLI saves its own key.
-
-If the installer updated PATH, open a new terminal or run:
+Already installed? Start here. If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ```bash
-source "$HOME/.atomicmemory/env"
+am init
 ```
 
-Already installed `am`? Run `am init` if you need to set up a project. For a remote terminal, install [without `--init`](/cli/reference#install), then run `am init --device` and sign in on another device.
+Sign in and accept **Hosted Cloud**. If prompted, choose a private test project. The CLI saves its own key.
+
+If `am` isn't found, open a new terminal and retry. For remote terminals, see [device sign-in](/cloud/troubleshooting#hosted-am-init-needs-a-browser).
 
 ## 2. Remember a travel preference
 

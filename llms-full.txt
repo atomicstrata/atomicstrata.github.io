@@ -182,21 +182,21 @@ Save a travel preference and retrieve it from a new terminal. If you prefer to s
 
 ## 1. Install and initialize
 
-Start in a fresh shell. If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
+Install `am`:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
+curl -fsS https://get.atomicstrata.ai/install.sh | sh
 ```
 
-Sign in and accept **Hosted Cloud**, the default for `am init`. Complete onboarding if prompted. With one Cloud project, init selects it automatically. With several, choose a private test project. The CLI saves its own key.
-
-If the installer updated PATH, open a new terminal or run:
+Already installed? Start here. If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
 
 ```bash
-source "$HOME/.atomicmemory/env"
+am init
 ```
 
-Already installed `am`? Run `am init` if you need to set up a project. For a remote terminal, install [without `--init`](/cli/reference#install), then run `am init --device` and sign in on another device.
+Sign in and accept **Hosted Cloud**. If prompted, choose a private test project. The CLI saves its own key.
+
+If `am` isn't found, open a new terminal and retry. For remote terminals, see [device sign-in](/cloud/troubleshooting#hosted-am-init-needs-a-browser).
 
 ## 2. Remember a travel preference
 
@@ -364,10 +364,10 @@ Properties:
 Example:
 
 ```bash
-curl -X POST https://api.atomicstrata.ai/v1/memories/search/fast \
+curl https://api.atomicstrata.ai/v1/memories/search/fast \
   -H "Authorization: Bearer $ATOMICMEMORY_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"user_id": "default", "query": "seat preference", "limit": 5}'
+  -H 'Content-Type: application/json' \
+  -d '{"user_id":"default","query":"seat preference"}'
 ```
 
 ### SDK and MCP
@@ -686,8 +686,7 @@ If your workspace has a Cloud project, open **Settings → Usage** in that proje
 ```bash
 am auth token --print-token \
   | sed 's/^/Authorization: Bearer /' \
-  | curl --fail --silent --show-error --header @- \
-      https://api.atomicstrata.ai/api/billing/entitlements
+  | curl -fsS -H @- https://api.atomicstrata.ai/api/billing/entitlements
 ```
 
 When the workspace is at its limit, the **Create API key** dialog cannot create a key. Check the **API Keys** page in each project for unused keys. Revoke unused keys until the workspace is below the limit, then create the new key. For a higher limit, see [Plans & Billing](/cloud/how-to/billing). The key limit does not reset monthly. If `am init` reports this limit, see [CLI quota recovery](/cloud/troubleshooting#api-key-quota-full-during-am-init).
@@ -1026,7 +1025,7 @@ The supported path is [`migrate_mem0.py`](/scripts/mem0/migrate_mem0.py), a sing
 
 ```bash
 pip install mem0ai==2.2.1 atomicmemory==1.1.4
-curl -O https://docs.atomicstrata.ai/scripts/mem0/migrate_mem0.py
+curl -fO https://docs.atomicstrata.ai/scripts/mem0/migrate_mem0.py
 
 export MEM0_API_KEY="<your-mem0-key>"
 export ATOMICMEMORY_API_KEY="amc_..."
@@ -1052,7 +1051,7 @@ export ATOMICMEMORY_API_KEY="amc_..."
 
 ```bash
 pip install mem0ai==2.2.1 atomicmemory==1.1.4
-curl -O https://docs.atomicstrata.ai/scripts/mem0/migrate_mem0.py
+curl -fO https://docs.atomicstrata.ai/scripts/mem0/migrate_mem0.py
 python migrate_mem0.py --help
 ```
 
@@ -2541,7 +2540,7 @@ Connected Local`am init --local` — Core on your machine, console shows runtime
 
 |  | **Hosted Cloud** | **Connected Local** |
 | --- | --- | --- |
-| **Setup** | `am init` (default) or installer `--init` | `am init --local` + Docker + OpenAI key |
+| **Setup** | `am init` | `am init --local` + Docker + OpenAI key |
 | **Where memories live** | Atomic Memory-managed hosting | Your machine, in Core |
 | **Console** | Memories, operation traces | Runtime status, memories, operation traces |
 | **Account** | Sign-in + Cloud project | Sign-in creates a free Open Source org |
@@ -2632,12 +2631,16 @@ This guide uses Connected Local (`am init --local`). Plain `am init` without `--
 ## 1. Install and initialize
 
 ```bash
-curl -fsSL https://get.atomicstrata.ai/install.sh | sh
-source "$HOME/.atomicmemory/env"
+curl -fsS https://get.atomicstrata.ai/install.sh | sh
+```
 
-printf 'OpenAI key: '; IFS= read -rs OPENAI_API_KEY && export OPENAI_API_KEY
+Start Core and enter your OpenAI key when prompted:
+
+```bash
 am init --local
 ```
+
+If `am` isn't found, open a new terminal and retry.
 
 `am init --local` opens a browser for secure sign-in, starts Core in Docker, connects your console, and verifies the memory pipeline. Success looks like **Verified** in the terminal and an **Online** runtime in the dashboard.
 
@@ -6996,16 +6999,25 @@ Use `am` to save a fact and find it later, even from another terminal. You need 
 
 ## Install
 
-Run this in an interactive Bash or zsh terminal. Sign in and accept Hosted Cloud. Complete onboarding if prompted. If there's only one Cloud project, `am init` selects it automatically. No Docker or model-provider key is required. If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
+Run this in Bash or zsh:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
+curl -fsS https://get.atomicstrata.ai/install.sh | sh
 ```
 
-Already installed `am`? Run `am init` if you still need to set up a project. Check `am config profile show` before writing. Use `user_001` only in a private test project. In a shared project, substitute your own unique ID in both commands.
+## Sign in
+
+If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
+
+```bash
+am init
+```
+
+Choose **Hosted Cloud** and follow the prompts. If your terminal can't find `am`, [open a new terminal and try again](#init--doctor).
 
 ## Save a memory
+
+Check `am config profile show` before writing. Use `user_001` only in a private test project. In a shared project, substitute your own unique ID in both commands.
 
 ```bash
 am --scope-user user_001 memory ingest "For trip K72 I prefer a window seat."
@@ -7031,7 +7043,7 @@ Look for a result that mentions **K72** and **window seat**. You can use differe
 
 ### Init & doctor
 
-If `am` is missing, run `source "$HOME/.atomicmemory/env"`. Check `am --version` and `am init --help`. These examples use 0.5.0. If `--cloud` or `--local` is missing, [update the installation](/cli/reference#install). Run `am doctor` for connection checks. See [Troubleshooting](/cloud/troubleshooting) for sign-in, key limits and Local smoke tests.
+If `am` is missing, open a new terminal. To keep using the same Bash or zsh session, run `source "$HOME/.atomicmemory/env"`. Check `am --version` and `am init --help`. These examples use 0.5.0. If `--cloud` or `--local` is missing, [update the installation](/cli/reference#install). Run `am doctor` for connection checks. See [Troubleshooting](/cloud/troubleshooting) for sign-in, key limits and Local smoke tests.
 
 ### Agent host MCP: manual install
 
@@ -7496,36 +7508,34 @@ Install from `get.atomicstrata.ai`. Defaults to `https://api.atomicstrata.ai`.
 
 ### Install
 
-Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
-
-For Hosted Cloud, install and run `am init` in one step:
-
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
+curl -fsS https://get.atomicstrata.ai/install.sh | sh
 ```
 
-Install only, then choose a backend:
+Run `am init` for Hosted Cloud or `am init --local` for Connected Local. If `am` isn't found, see [setup help](/cli#init--doctor). Switching back to Cloud? [Clear old settings first](/cli/environment#switch-back-to-cloud).
+
+#### Installation options
+
+To install and sign in to Hosted Cloud in one interactive step:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh
-source "$HOME/.atomicmemory/env"
+curl -fsS https://get.atomicstrata.ai/install.sh | sh -s -- --init
 ```
 
-Run `am init` for Hosted Cloud or `am init --local` for Connected Local. These examples use `am` 0.5.0. Check `am --version` and `am init --help`. If `--cloud` or `--local` is missing, rerun the installer and check `command -v am` for an older binary on your PATH.
+These examples use `am` 0.5.0. Check `am --version` and `am init --help`. If `--cloud` or `--local` is missing, rerun the installer and check `command -v am` for an older binary on your PATH.
 
 Prebuilt binaries support macOS and glibc Linux (x86\_64 and arm64). The installer writes the `am` binary to the first suitable writable directory on PATH among `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`, falling back to `~/.local/bin`. PATH activation lives in `~/.atomicmemory/env`. Credentials are stored separately (see [Defaults](#defaults) below).
 
 Pin a version (for example, `0.5.0`):
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --version 0.5.0
+curl -fsS https://get.atomicstrata.ai/install.sh | sh -s -- --version 0.5.0
 ```
 
 Skip PATH modification:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --no-modify-path
+curl -fsS https://get.atomicstrata.ai/install.sh | sh -s -- --no-modify-path
 ```
 
 Do I need `am init` after install?
@@ -7746,7 +7756,7 @@ Grouped by job — each group links back to the section above.
 ### Uninstall
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --uninstall
+curl -fsS https://get.atomicstrata.ai/install.sh | sh -s -- --uninstall
 ```
 
 Removes binaries and PATH blocks. Config and credentials in the application support directory are left intact unless you purge them manually.

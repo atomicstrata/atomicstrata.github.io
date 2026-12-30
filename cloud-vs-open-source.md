@@ -18,7 +18,7 @@ Connected Local`am init --local` — Core on your machine, console shows runtime
 
 |  | **Hosted Cloud** | **Connected Local** |
 | --- | --- | --- |
-| **Setup** | `am init` (default) or installer `--init` | `am init --local` + Docker + OpenAI key |
+| **Setup** | `am init` | `am init --local` + Docker + OpenAI key |
 | **Where memories live** | Atomic Memory-managed hosting | Your machine, in Core |
 | **Console** | Memories, operation traces | Runtime status, memories, operation traces |
 | **Account** | Sign-in + Cloud project | Sign-in creates a free Open Source org |

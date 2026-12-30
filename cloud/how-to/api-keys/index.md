@@ -33,8 +33,7 @@ If your workspace has a Cloud project, open **Settings → Usage** in that proje
 ```bash
 am auth token --print-token \
   | sed 's/^/Authorization: Bearer /' \
-  | curl --fail --silent --show-error --header @- \
-      https://api.atomicstrata.ai/api/billing/entitlements
+  | curl -fsS -H @- https://api.atomicstrata.ai/api/billing/entitlements
 ```
 
 When the workspace is at its limit, the **Create API key** dialog cannot create a key. Check the **API Keys** page in each project for unused keys. Revoke unused keys until the workspace is below the limit, then create the new key. For a higher limit, see [Plans & Billing](/cloud/how-to/billing). The key limit does not reset monthly. If `am init` reports this limit, see [CLI quota recovery](/cloud/troubleshooting#api-key-quota-full-during-am-init).

@@ -17,7 +17,7 @@ The supported path is [`migrate_mem0.py`](/scripts/mem0/migrate_mem0.py), a sing
 
 ```bash
 pip install mem0ai==2.2.1 atomicmemory==1.1.4
-curl -O https://docs.atomicstrata.ai/scripts/mem0/migrate_mem0.py
+curl -fO https://docs.atomicstrata.ai/scripts/mem0/migrate_mem0.py
 
 export MEM0_API_KEY="<your-mem0-key>"
 export ATOMICMEMORY_API_KEY="amc_..."
@@ -43,7 +43,7 @@ export ATOMICMEMORY_API_KEY="amc_..."
 
 ```bash
 pip install mem0ai==2.2.1 atomicmemory==1.1.4
-curl -O https://docs.atomicstrata.ai/scripts/mem0/migrate_mem0.py
+curl -fO https://docs.atomicstrata.ai/scripts/mem0/migrate_mem0.py
 python migrate_mem0.py --help
 ```
 

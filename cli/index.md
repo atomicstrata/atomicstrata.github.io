@@ -4,16 +4,25 @@ Use `am` to save a fact and find it later, even from another terminal. You need 
 
 ## Install
 
-Run this in an interactive Bash or zsh terminal. Sign in and accept Hosted Cloud. Complete onboarding if prompted. If there's only one Cloud project, `am init` selects it automatically. No Docker or model-provider key is required. If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
+Run this in Bash or zsh:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
+curl -fsS https://get.atomicstrata.ai/install.sh | sh
 ```
 
-Already installed `am`? Run `am init` if you still need to set up a project. Check `am config profile show` before writing. Use `user_001` only in a private test project. In a shared project, substitute your own unique ID in both commands.
+## Sign in
+
+If you've used another backend or set scope variables, [clear old settings first](/cli/environment#switch-back-to-cloud).
+
+```bash
+am init
+```
+
+Choose **Hosted Cloud** and follow the prompts. If your terminal can't find `am`, [open a new terminal and try again](#init--doctor).
 
 ## Save a memory
+
+Check `am config profile show` before writing. Use `user_001` only in a private test project. In a shared project, substitute your own unique ID in both commands.
 
 ```bash
 am --scope-user user_001 memory ingest "For trip K72 I prefer a window seat."
@@ -39,7 +48,7 @@ Look for a result that mentions **K72** and **window seat**. You can use differe
 
 ### Init & doctor
 
-If `am` is missing, run `source "$HOME/.atomicmemory/env"`. Check `am --version` and `am init --help`. These examples use 0.5.0. If `--cloud` or `--local` is missing, [update the installation](/cli/reference#install). Run `am doctor` for connection checks. See [Troubleshooting](/cloud/troubleshooting) for sign-in, key limits and Local smoke tests.
+If `am` is missing, open a new terminal. To keep using the same Bash or zsh session, run `source "$HOME/.atomicmemory/env"`. Check `am --version` and `am init --help`. These examples use 0.5.0. If `--cloud` or `--local` is missing, [update the installation](/cli/reference#install). Run `am doctor` for connection checks. See [Troubleshooting](/cloud/troubleshooting) for sign-in, key limits and Local smoke tests.
 
 ### Agent host MCP: manual install
 

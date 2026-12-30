@@ -10,36 +10,34 @@ Install from `get.atomicstrata.ai`. Defaults to `https://api.atomicstrata.ai`.
 
 ### Install
 
-Switching from Local or a custom endpoint? [Clear old settings first](/cli/environment#switch-back-to-cloud).
-
-For Hosted Cloud, install and run `am init` in one step:
-
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --init
-source "$HOME/.atomicmemory/env"
+curl -fsS https://get.atomicstrata.ai/install.sh | sh
 ```
 
-Install only, then choose a backend:
+Run `am init` for Hosted Cloud or `am init --local` for Connected Local. If `am` isn't found, see [setup help](/cli#init--doctor). Switching back to Cloud? [Clear old settings first](/cli/environment#switch-back-to-cloud).
+
+#### Installation options
+
+To install and sign in to Hosted Cloud in one interactive step:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh
-source "$HOME/.atomicmemory/env"
+curl -fsS https://get.atomicstrata.ai/install.sh | sh -s -- --init
 ```
 
-Run `am init` for Hosted Cloud or `am init --local` for Connected Local. These examples use `am` 0.5.0. Check `am --version` and `am init --help`. If `--cloud` or `--local` is missing, rerun the installer and check `command -v am` for an older binary on your PATH.
+These examples use `am` 0.5.0. Check `am --version` and `am init --help`. If `--cloud` or `--local` is missing, rerun the installer and check `command -v am` for an older binary on your PATH.
 
 Prebuilt binaries support macOS and glibc Linux (x86\_64 and arm64). The installer writes the `am` binary to the first suitable writable directory on PATH among `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`, falling back to `~/.local/bin`. PATH activation lives in `~/.atomicmemory/env`. Credentials are stored separately (see [Defaults](#defaults) below).
 
 Pin a version (for example, `0.5.0`):
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --version 0.5.0
+curl -fsS https://get.atomicstrata.ai/install.sh | sh -s -- --version 0.5.0
 ```
 
 Skip PATH modification:
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --no-modify-path
+curl -fsS https://get.atomicstrata.ai/install.sh | sh -s -- --no-modify-path
 ```
 
 Do I need `am init` after install?
@@ -260,7 +258,7 @@ Grouped by job — each group links back to the section above.
 ### Uninstall
 
 ```bash
-curl --proto '=https' --tlsv1.2 -fsSL https://get.atomicstrata.ai/install.sh | sh -s -- --uninstall
+curl -fsS https://get.atomicstrata.ai/install.sh | sh -s -- --uninstall
 ```
 
 Removes binaries and PATH blocks. Config and credentials in the application support directory are left intact unless you purge them manually.

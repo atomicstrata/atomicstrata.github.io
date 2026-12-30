@@ -13,12 +13,16 @@ This guide uses Connected Local (`am init --local`). Plain `am init` without `--
 ## 1. Install and initialize
 
 ```bash
-curl -fsSL https://get.atomicstrata.ai/install.sh | sh
-source "$HOME/.atomicmemory/env"
+curl -fsS https://get.atomicstrata.ai/install.sh | sh
+```
 
-printf 'OpenAI key: '; IFS= read -rs OPENAI_API_KEY && export OPENAI_API_KEY
+Start Core and enter your OpenAI key when prompted:
+
+```bash
 am init --local
 ```
+
+If `am` isn't found, open a new terminal and retry.
 
 `am init --local` opens a browser for secure sign-in, starts Core in Docker, connects your console, and verifies the memory pipeline. Success looks like **Verified** in the terminal and an **Online** runtime in the dashboard.
 
