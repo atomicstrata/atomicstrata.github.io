@@ -1,5 +1,7 @@
 # Migrate from Mem0 to Atomic Memory
 
+Still deciding whether to switch? [Compare Atomic Memory and Mem0](https://www.atomicstrata.ai/compare/mem0-alternative/) on hosting, APIs and how each handles changes to a saved fact.
+
 Moving an application from Mem0 Platform to Atomic Memory has two parts: copy the memories you already have, then switch your application code to the Atomic Memory SDK. A migration script handles the first part. It reads every memory for the Mem0 users you choose and writes each one to your Atomic Memory project under the same user id, so every end user keeps their own memory partition.
 
 In Atomic Memory, writes in `messages` or `text` mode are reconciled against what is already stored, and every decision is recorded as a trace you can inspect in the console. The migration script does not reconcile by default: it writes each Mem0 memory verbatim, and reconciles only with `--reconcile` (see [Verbatim or reconcile](#verbatim-or-reconcile)).

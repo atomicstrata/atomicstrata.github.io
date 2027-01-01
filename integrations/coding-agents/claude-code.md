@@ -1,5 +1,7 @@
 # Claude Code
 
+Give Claude Code persistent memory across sessions. Once connected, save a sample preference and [verify recall in a fresh chat](/integrations/coding-agents/claude-code/cloud#4-verify) with Atomic Memory Hosted Cloud.
+
 The Claude Code plugin is discovered from the public Atomic Memory monorepo. Source and development live in [`plugins/claude-code`](https://github.com/atomicstrata/atomicmemory/tree/main/plugins/claude-code).
 
 Atomic Memory integrates with Claude Code through the shared MCP server, a memory protocol skill, and Claude-specific lifecycle hooks.

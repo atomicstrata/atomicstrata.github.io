@@ -1008,6 +1008,8 @@ Source: https://docs.atomicstrata.ai/cloud/how-to/migrate-from-mem0
 
 # Migrate from Mem0 to Atomic Memory
 
+Still deciding whether to switch? [Compare Atomic Memory and Mem0](https://www.atomicstrata.ai/compare/mem0-alternative/) on hosting, APIs and how each handles changes to a saved fact.
+
 Moving an application from Mem0 Platform to Atomic Memory has two parts: copy the memories you already have, then switch your application code to the Atomic Memory SDK. A migration script handles the first part. It reads every memory for the Mem0 users you choose and writes each one to your Atomic Memory project under the same user id, so every end user keeps their own memory partition.
 
 In Atomic Memory, writes in `messages` or `text` mode are reconciled against what is already stored, and every decision is recorded as a trace you can inspect in the console. The migration script does not reconcile by default: it writes each Mem0 memory verbatim, and reconciles only with `--reconcile` (see [Verbatim or reconcile](#verbatim-or-reconcile)).
@@ -7898,11 +7900,13 @@ For Local, set the Core URL **before** supplying a token. A key without a URL ca
 
 ---
 
-## Claude Code
+## Persistent memory for Claude Code
 
 Source: https://docs.atomicstrata.ai/integrations/coding-agents/claude-code
 
 # Claude Code
+
+Give Claude Code persistent memory across sessions. Once connected, save a sample preference and [verify recall in a fresh chat](/integrations/coding-agents/claude-code/cloud#4-verify) with Atomic Memory Hosted Cloud.
 
 The Claude Code plugin is discovered from the public Atomic Memory monorepo. Source and development live in [`plugins/claude-code`](https://github.com/atomicstrata/atomicmemory/tree/main/plugins/claude-code).
 

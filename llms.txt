@@ -98,7 +98,7 @@
 ## MCP and coding agents
 
 - [Connect an agent with MCP](https://docs.atomicstrata.ai/integrations/mcp.md): Connect a coding agent to Atomic Memory, recall a fact from the CLI, and verify the project and user in a new session.
-- [Claude Code](https://docs.atomicstrata.ai/integrations/coding-agents/claude-code.md): The Claude Code plugin is discovered from the public Atomic Memory monorepo.
+- [Persistent memory for Claude Code](https://docs.atomicstrata.ai/integrations/coding-agents/claude-code.md): Set up persistent memory in Claude Code with Atomic Memory.
 - [Claude Code Cloud](https://docs.atomicstrata.ai/integrations/coding-agents/claude-code/cloud.md): Connect Claude Code on your computer to Atomic Memory Hosted Cloud.
 - [Claude Code Local](https://docs.atomicstrata.ai/integrations/coding-agents/claude-code/local.md): Give Claude Code persistent, cross-session memory backed by Open Source.
 - [Codex](https://docs.atomicstrata.ai/integrations/coding-agents/codex.md): Atomic Memory gives Codex memory tools through the shared MCP server.
